@@ -358,6 +358,7 @@ export const app: Pick<
     packsBody: "Sumokėkite vieną kartą ir naudokite bet kada. Paketo kreditai nesibaigia.",
     buyPack: "Pirkti {n} {n:automobilį|automobilius|automobilių}",
     manage: "Valdyti prenumeratą",
+    manageInvoices: "Sąskaitos faktūros ir mokėjimo duomenys",
   },
   calc: {
     title: "Maksimalaus statymo skaičiuoklė",

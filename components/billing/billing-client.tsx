@@ -118,7 +118,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
       {hasCustomer && (
         <div className="flex justify-end">
           <Button variant="ghost" disabled={!stripeEnabled || busy !== null} onClick={() => void run("portal", () => go("/api/stripe/portal"))}>
-            {t("billing.manage")}
+            {plan === "FREE" ? t("billing.manageInvoices") : t("billing.manage")}
           </Button>
         </div>
       )}

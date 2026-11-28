@@ -350,6 +350,7 @@ export const app = {
     packsBody: "Pay once and use them any time. Credits from a pack never expire.",
     buyPack: "Buy {n} cars",
     manage: "Manage subscription",
+    manageInvoices: "Invoices and payment details",
   },
   calc: {
     title: "Max-bid calculator",
