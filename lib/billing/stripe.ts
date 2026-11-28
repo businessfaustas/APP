@@ -9,6 +9,7 @@ import { log } from "@/lib/observability/log";
 import { sendAlert } from "@/lib/observability/alert";
 
 import { CHECKOUT_ITEMS, entryFor, entryForLookupKey, type CheckoutItem } from "./catalog";
+import { planPart } from "./credits";
 import { isPackId, PACKS, PLANS, type PlanId } from "./plans";
 
 export { CHECKOUT_ITEMS, type CheckoutItem };
@@ -93,11 +94,11 @@ export async function ensureCustomer(userId: string, opts: { renew?: boolean } =
 async function setPlan(userId: string, plan: PlanId): Promise<void> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) return;
-  const allowance = PLANS[plan].monthlyCredits;
-  const credits = Math.max(user.creditsRemaining, allowance);
+  // Top the plan's own credits up to the allowance; credits bought in packs stay on top of it.
+  const grant = Math.max(0, PLANS[plan].monthlyCredits - planPart(user));
   await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { plan, creditsRemaining: credits, creditsResetAt: new Date() } }),
-    prisma.creditLedger.create({ data: { userId, delta: credits - user.creditsRemaining, reason: `PLAN_${plan}` } }),
+    prisma.user.update({ where: { id: userId }, data: { plan, creditsRemaining: { increment: grant }, creditsResetAt: new Date() } }),
+    prisma.creditLedger.create({ data: { userId, delta: grant, reason: `PLAN_${plan}` } }),
   ]);
 }
 
@@ -130,7 +131,7 @@ async function grantPackCredits(s: Stripe.Checkout.Session, userId: string): Pro
   const reason = `PURCHASE:${s.id}`;
   if (await prisma.creditLedger.findFirst({ where: { reason } })) return;
   await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { creditsRemaining: { increment: credits } } }),
+    prisma.user.update({ where: { id: userId }, data: { creditsRemaining: { increment: credits }, packCredits: { increment: credits } } }),
     prisma.creditLedger.create({ data: { userId, delta: credits, reason } }),
   ]);
 }
@@ -151,7 +152,8 @@ export async function clawBackPack(sessionId: string, userId: string, fraction: 
   const take = Math.min(owed, Math.max(0, user?.creditsRemaining ?? 0));
   if (take > 0) {
     await prisma.$transaction([
-      prisma.user.update({ where: { id: userId }, data: { creditsRemaining: { decrement: take } } }),
+      // the pack part goes down by what is taken back (never below zero, never above the new total)
+      prisma.$executeRaw`UPDATE "User" SET "creditsRemaining" = "creditsRemaining" - ${take}, "packCredits" = LEAST(GREATEST(0, "packCredits" - ${take}), "creditsRemaining" - ${take}) WHERE "id" = ${userId}`,
       prisma.creditLedger.create({ data: { userId, delta: -take, reason: `CLAWBACK:${sessionId}:${tag}` } }),
     ]);
   }
@@ -229,6 +231,8 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
     }
     case "invoice.paid": {
       const inv = event.data.object;
+      // Only a subscription's invoice renews the plan. A pack's invoice (made for business buyers) is also "paid" and must not.
+      if (!inv.billing_reason?.startsWith("subscription")) return;
       const userId = await userIdForCustomer(idOf(inv.customer));
       if (!userId) return;
       const user = await prisma.user.findUnique({ where: { id: userId } });

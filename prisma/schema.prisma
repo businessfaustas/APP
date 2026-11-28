@@ -95,6 +95,7 @@ model User {
   plan             Plan               @default(FREE)
   stripeCustomerId String?            @unique
   creditsRemaining Int                @default(3)
+  packCredits      Int                @default(0) // the part of creditsRemaining that was bought in packs: plan top-ups never absorb it, and it is spent last
   creditsResetAt   DateTime?
   apiTokenHash     String?            @unique // sha256 of the browser-extension token
   ageConfirmedAt   DateTime? // confirmed they are 18 or older (set once, at sign-up)

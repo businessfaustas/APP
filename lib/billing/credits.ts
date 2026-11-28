@@ -20,17 +20,23 @@ export class RateLimitError extends Error {
 
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
+/** The part of a balance that belongs to the plan: what is left once the credits bought in packs are set aside. */
+export function planPart(balance: { creditsRemaining: number; packCredits: number }): number {
+  return Math.max(0, balance.creditsRemaining - balance.packCredits);
+}
+
 /**
- * Lazily tops credits up to the plan allowance once a month (never lowers purchased extras).
+ * Lazily tops the plan's credits up to the allowance once a month. Credits bought in packs are not part of that: they are
+ * kept apart (packCredits), never lowered and never counted toward the allowance, so buying a pack never costs a monthly grant.
  * Compare-and-set on the reset date, so two requests arriving together can't both grant it.
  */
 export async function ensureMonthlyCredits(userId: string): Promise<void> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, creditsRemaining: true, creditsResetAt: true } });
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, creditsRemaining: true, packCredits: true, creditsResetAt: true } });
   if (!user) return;
   const due = !user.creditsResetAt || Date.now() - user.creditsResetAt.getTime() > MONTH_MS;
   if (!due) return;
   const allowance = PLANS[user.plan as PlanId].monthlyCredits;
-  const grant = Math.max(0, allowance - user.creditsRemaining);
+  const grant = Math.max(0, allowance - planPart(user));
   const claimed = await prisma.user.updateMany({
     where: { id: userId, creditsResetAt: user.creditsResetAt },
     data: { creditsRemaining: { increment: grant }, creditsResetAt: new Date() },
@@ -63,8 +69,11 @@ export async function chargeForAnalysis(userId: string, analysisId: string, inpu
     await prisma.creditLedger.create({ data: { userId, delta: 0, reason: "ANALYSIS_CACHED", analysisId } });
     return false;
   }
-  const updated = await prisma.user.updateMany({ where: { id: userId, creditsRemaining: { gt: 0 } }, data: { creditsRemaining: { decrement: 1 } } });
-  if (updated.count === 0) throw new CreditError("You're out of credits. Upgrade your plan or buy a credit pack.");
+  // One atomic statement: take a credit from the plan part first, and only when that is empty from the pack credits.
+  // (In SQL every right-hand side sees the old row, so the new pack count is capped by the new total.)
+  const updated =
+    await prisma.$executeRaw`UPDATE "User" SET "creditsRemaining" = "creditsRemaining" - 1, "packCredits" = LEAST("packCredits", "creditsRemaining" - 1) WHERE "id" = ${userId} AND "creditsRemaining" > 0`;
+  if (updated === 0) throw new CreditError("You're out of credits. Upgrade your plan or buy a credit pack.");
   await prisma.creditLedger.create({ data: { userId, delta: -1, reason: "ANALYSIS", analysisId } });
   return true;
 }

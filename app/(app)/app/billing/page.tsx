@@ -21,7 +21,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const t = await getT();
   const intl = INTL_LOCALE[t.locale];
   const [account, ledger, used] = await Promise.all([
-    prisma.user.findUnique({ where: { id: user.id }, select: { stripeCustomerId: true, creditsResetAt: true } }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { stripeCustomerId: true, creditsResetAt: true, packCredits: true } }),
     prisma.creditLedger.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 12 }),
     prisma.creditLedger.count({
       where: { userId: user.id, reason: "ANALYSIS", createdAt: { gte: daysAgo(30) } },
@@ -46,6 +46,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               {t("billing.resets", { n: PLANS[user.plan].monthlyCredits })}
               {account?.creditsResetAt ? t("billing.lastReset", { date: formatDate(account.creditsResetAt, intl) }) : ""}
             </div>
+            {account && account.packCredits > 0 && <div className="text-muted-foreground text-xs">{t("billing.packPart", { n: account.packCredits })}</div>}
           </CardContent>
         </Card>
         <Card>

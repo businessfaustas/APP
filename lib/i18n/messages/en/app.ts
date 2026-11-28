@@ -329,6 +329,7 @@ export const app = {
     plan: "Plan",
     creditsLeft: "Credits left",
     resets: "Resets to {n} monthly",
+    packPart: "{n} of them come from packs and never expire",
     lastReset: " · last reset {date}",
     reports30: "Reports in the last 30 days",
     activity: "Recent credit activity",

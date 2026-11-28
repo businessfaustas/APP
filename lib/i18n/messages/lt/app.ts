@@ -337,6 +337,7 @@ export const app: Pick<
     plan: "Planas",
     creditsLeft: "Liko kreditų",
     resets: "Kas mėnesį atstatoma iki {n}",
+    packPart: "Iš jų {n} gauta iš paketų, jie nesibaigia",
     lastReset: " · paskutinį kartą {date}",
     reports30: "Ataskaitos per 30 dienų",
     activity: "Naujausi kreditų judėjimai",

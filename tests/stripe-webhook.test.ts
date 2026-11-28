@@ -112,6 +112,78 @@ describe.skipIf(!dbUp)("Stripe webhook handling", () => {
     expect((await u.prisma.user.findUnique({ where: { id: u.id } }))?.plan).toBe("FREE");
   });
 
+  describe("credits bought in a pack are kept apart from the plan's monthly allowance", () => {
+    const balance = async (u: { id: string; prisma: typeof import("@/lib/db/prisma").prisma }) => {
+      const row = await u.prisma.user.findUniqueOrThrow({ where: { id: u.id } });
+      return { total: row.creditsRemaining, pack: row.packCredits, plan: row.plan };
+    };
+    const subInvoice = (u: { customer: string }, reason: string, id: string) => ev("invoice.paid", { id, customer: u.customer, billing_reason: reason });
+
+    it("a Pro customer who buys a pack keeps all of it: the pack's own invoice is not a renewal, and a later top-up counts only the plan part", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const { ensureMonthlyCredits } = await import("@/lib/billing/credits");
+      const u = await makeUser({ plan: "PRO", creditsRemaining: 0, creditsResetAt: new Date() });
+      await handleStripeEvent(pack(u, "cs_pro_pack"), deps(null));
+      expect(await balance(u)).toEqual({ total: 10, pack: 10, plan: "PRO" });
+
+      // the invoice Stripe makes for the pack (billing_reason "manual") used to top the plan up and swallow the pack
+      await handleStripeEvent(subInvoice(u, "manual", "in_pack"), deps(null));
+      expect(await balance(u)).toEqual({ total: 10, pack: 10, plan: "PRO" });
+
+      // a month later: 40 for the plan, and the 10 from the pack are still there
+      await u.prisma.user.update({ where: { id: u.id }, data: { creditsResetAt: new Date(Date.now() - 40 * 86_400_000) } });
+      await ensureMonthlyCredits(u.id);
+      expect(await balance(u)).toEqual({ total: 50, pack: 10, plan: "PRO" });
+    });
+
+    it("a subscription renewal tops the plan part up to the allowance and leaves the pack alone", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser({ plan: "PRO", creditsRemaining: 15, packCredits: 10 }); // 5 left of the plan, 10 from a pack
+      await handleStripeEvent(subInvoice(u, "subscription_cycle", "in_renew"), deps(null));
+      expect(await balance(u)).toEqual({ total: 50, pack: 10, plan: "PRO" });
+      await handleStripeEvent(subInvoice(u, "subscription_cycle", "in_renew2"), deps(null)); // nothing left to top up
+      expect((await balance(u)).total).toBe(50);
+    });
+
+    it("an analysis takes the plan's credits first and the pack's last", async () => {
+      const { chargeForAnalysis } = await import("@/lib/billing/credits");
+      const u = await makeUser({ plan: "PRO", creditsRemaining: 12, packCredits: 10 }); // 2 plan + 10 pack
+      await chargeForAnalysis(u.id, uid("an"), uid("lot"));
+      await chargeForAnalysis(u.id, uid("an"), uid("lot"));
+      expect(await balance(u)).toEqual({ total: 10, pack: 10, plan: "PRO" });
+      await chargeForAnalysis(u.id, uid("an"), uid("lot"));
+      expect(await balance(u)).toEqual({ total: 9, pack: 9, plan: "PRO" });
+    });
+
+    it("a refund takes the pack credits back out of the pack part, even when the plan part is large", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser({ plan: "PRO", creditsRemaining: 40, packCredits: 0 });
+      await handleStripeEvent(pack(u, "cs_pro_refund"), deps(null));
+      expect(await balance(u)).toEqual({ total: 50, pack: 10, plan: "PRO" });
+      await handleStripeEvent(
+        ev("charge.refunded", { id: "ch_p", customer: u.customer, payment_intent: "pi_p", amount: 2900, amount_refunded: 2900 }),
+        deps("cs_pro_refund"),
+      );
+      expect(await balance(u)).toEqual({ total: 40, pack: 0, plan: "PRO" });
+    });
+
+    it("a new subscription grants the allowance on top of a pack already owned", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser({ creditsRemaining: 13, packCredits: 10 }); // free plan: 3 + a pack of 10
+      await handleStripeEvent(
+        ev("checkout.session.completed", {
+          id: "cs_sub",
+          mode: "subscription",
+          client_reference_id: u.id,
+          customer: u.customer,
+          metadata: { plan: "PRO", userId: u.id },
+        }),
+        deps(null),
+      );
+      expect(await balance(u)).toEqual({ total: 50, pack: 10, plan: "PRO" });
+    });
+  });
+
   it("the route applies each Stripe event once and rejects forged signatures", async () => {
     const Stripe = (await import("stripe")).default;
     const { POST } = await import("@/app/api/stripe/webhook/route");
