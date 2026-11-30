@@ -46,7 +46,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.71",
     "@ai-sdk/openai": "4.0.83",
-    "@hookform/resolvers": "5.9.1",
+    "@hookform/resolvers": "7.0.9",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "@react-pdf/renderer": "4.9.0",
