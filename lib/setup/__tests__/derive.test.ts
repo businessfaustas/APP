@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BROKER_FEE_MAX, deriveSettings, EXPORT_REBUILT_FACTOR_BPS, suggestedResale, US_REBUILT_FACTOR_BPS } from "../derive";
+import { BROKER_FEE_MAX, deriveSettings, EXPORT_REBUILT_FACTOR_BPS, OTHER_COUNTRY, suggestedResale, US_REBUILT_FACTOR_BPS } from "../derive";
 
 const profiles = [
   { id: "p-lt", countryCode: "LT" },
@@ -49,9 +49,12 @@ describe("the one-time setup", () => {
   });
 
   it("preselects the answer from the country given at sign-up", () => {
-    expect(suggestedResale("US")).toBe("US");
-    expect(suggestedResale("LV")).toBe("LV");
-    expect(suggestedResale("FR")).toBeNull();
-    expect(suggestedResale(null)).toBeNull();
+    const priced = new Set(["LT", "LV"]);
+    expect(suggestedResale("US", priced)).toBe("US");
+    expect(suggestedResale("lv", priced)).toBe("LV");
+    // any other real country goes to "Don't see your country?", where the buyer confirms it
+    expect(suggestedResale("FR", priced)).toBe(OTHER_COUNTRY);
+    expect(suggestedResale("ZZ", priced)).toBeNull();
+    expect(suggestedResale(null, priced)).toBeNull();
   });
 });

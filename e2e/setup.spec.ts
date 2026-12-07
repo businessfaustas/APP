@@ -52,6 +52,40 @@ test("a US reseller is asked for a ZIP and no VAT question", async ({ page }) =>
   }
 });
 
+test("\"Don't see your country?\" prices an export to any country", async ({ page }) => {
+  await signInAsDemo(page);
+  try {
+    await open(page, "/app/setup");
+    const save = page.getByTestId("setup-save");
+    await page.getByRole("radio", { name: /Don't see your country/ }).check();
+    const other = page.getByTestId("setup-other");
+    await other.getByLabel("Your country").selectOption({ label: "Spain" });
+    // the usual duty and VAT of an EU country are filled in, and can be changed
+    await expect(page.getByLabel(/Import duty/)).toHaveValue("10");
+    await expect(page.getByLabel("VAT (%)")).toHaveValue("21");
+    await page.getByLabel("VAT (%)").fill("20,5");
+    await page.getByRole("radio", { name: /^No/ }).check();
+    await page.getByRole("radio", { name: /With my own licence/ }).check();
+    await expect(save).toBeEnabled();
+
+    // a country with no known figures needs the buyer's own before saving
+    await other.getByLabel("Your country").selectOption({ label: "Ukraine" });
+    await expect(page.getByLabel(/Import duty/)).toHaveValue("");
+    await expect(save).toBeDisabled();
+    await page.getByLabel(/Import duty/).fill("5");
+    await page.getByLabel("VAT (%)").fill("20");
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expectNavigation(page, /\/app$/);
+
+    const { settings } = (await (await page.request.get("/api/settings")).json()) as { settings: Record<string, unknown> };
+    expect(settings).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: false, buyerType: "LICENSED_DEALER" });
+    expect(settings.exportProfileId).toBeTruthy();
+  } finally {
+    await restoreUsDefaults(page);
+  }
+});
+
 test("the settings page links to the setup", async ({ page }) => {
   await signInAsDemo(page);
   await open(page, "/app/settings");

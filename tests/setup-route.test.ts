@@ -28,13 +28,14 @@ const post = (body: unknown) =>
 describe.skipIf(!dbUp)("POST /api/setup", () => {
   const A = uid("setup-a");
   const B = uid("setup-b");
+  const C = uid("setup-c");
   let prisma: typeof import("@/lib/db/prisma").prisma;
   let POST: (req: Request) => Promise<Response>;
 
   beforeAll(async () => {
     ({ prisma } = await import("@/lib/db/prisma"));
     ({ POST } = await import("@/app/api/setup/route"));
-    for (const id of [A, B]) await prisma.user.create({ data: { id, email: `${id}@example.test`, settings: { create: {} } } });
+    for (const id of [A, B, C]) await prisma.user.create({ data: { id, email: `${id}@example.test`, settings: { create: {} } } });
     // the export profiles come from the seed; make sure Lithuania exists even on a database that was not seeded
     if (!(await prisma.exportProfile.findFirst({ where: { countryCode: "LT" } })))
       await prisma.exportProfile.create({
@@ -59,7 +60,7 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
   });
 
   afterAll(async () => {
-    await prisma.user.deleteMany({ where: { id: { in: [A, B] } } });
+    await prisma.user.deleteMany({ where: { id: { in: [A, B, C] } } }); // their own estimated profiles go with them
     await prisma.$disconnect();
   });
 
@@ -110,5 +111,71 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
     ])
       expect((await POST(post(body))).status).toBe(400);
     expect((await prisma.userSettings.findUniqueOrThrow({ where: { userId: B } })).onboardedAt).toBeNull();
+  });
+
+  describe("a country without a shared profile (\"Don't see your country?\")", () => {
+    it("makes an estimated profile for that buyer alone, prefilled from what is known about the country", async () => {
+      await prisma.exportProfile.deleteMany({ where: { countryCode: "ES", ownerUserId: null } }); // no shared Spain profile on this database
+      session.user = asUser(A);
+      const res = await POST(post({ resale: { kind: "CUSTOM", country: "ES" }, hasVatNumber: true, hasLicence: true }));
+      expect(res.status).toBe(200);
+      const mine = await prisma.userSettings.findUniqueOrThrow({ where: { userId: A } });
+      const profile = await prisma.exportProfile.findUniqueOrThrow({ where: { id: mine.exportProfileId! } });
+      expect(profile).toMatchObject({ ownerUserId: A, countryCode: "ES", currency: "EUR", dutyBps: 1000, vatBps: 2100, oceanFreight: 1500, isPlaceholder: true });
+      expect(mine).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, rebuiltFactorBps: 8000 });
+      expect(mine.onboardedAt).not.toBeNull();
+    });
+
+    it("uses the figures the buyer typed, and updates the same profile when the setup is run again", async () => {
+      session.user = asUser(A);
+      const before = await prisma.userSettings.findUniqueOrThrow({ where: { userId: A } });
+      const res = await POST(post({ resale: { kind: "CUSTOM", country: "es", dutyBps: 650, vatBps: 1000, freight: 1900 }, hasLicence: true }));
+      expect(res.status).toBe(200);
+      const after = await prisma.userSettings.findUniqueOrThrow({ where: { userId: A } });
+      expect(after.exportProfileId).toBe(before.exportProfileId);
+      expect(await prisma.exportProfile.count({ where: { ownerUserId: A, countryCode: "ES" } })).toBe(1);
+      expect(await prisma.exportProfile.findUniqueOrThrow({ where: { id: after.exportProfileId! } })).toMatchObject({ dutyBps: 650, vatBps: 1000, oceanFreight: 1900 });
+    });
+
+    it("asks for the duty and VAT of a country we have no figures for, then saves them", async () => {
+      session.user = asUser(B);
+      const missing = await POST(post({ resale: { kind: "CUSTOM", country: "UA" }, hasLicence: true }));
+      expect(missing.status).toBe(400);
+      expect((await prisma.userSettings.findUniqueOrThrow({ where: { userId: B } })).onboardedAt).toBeNull();
+      const ok = await POST(post({ resale: { kind: "CUSTOM", country: "UA", dutyBps: 500, vatBps: 2000 }, hasLicence: true }));
+      expect(ok.status).toBe(200);
+      const mine = await prisma.userSettings.findUniqueOrThrow({ where: { userId: B } });
+      expect(await prisma.exportProfile.findUniqueOrThrow({ where: { id: mine.exportProfileId! } })).toMatchObject({ ownerUserId: B, countryCode: "UA", currency: "USD", dutyBps: 500, vatBps: 2000 });
+    });
+
+    it("keeps one buyer's estimate out of everybody else's reach", async () => {
+      // B's estimated Ukraine profile is not visible to, or selectable by, C
+      const theirs = await prisma.exportProfile.findFirstOrThrow({ where: { ownerUserId: B, countryCode: "UA" } });
+      session.user = asUser(C);
+      const { PATCH } = await import("@/app/api/settings/route");
+      const res = await PATCH(new Request("http://localhost/api/settings", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ exportProfileId: theirs.id }) }));
+      expect(res.status).toBe(200);
+      expect((await prisma.userSettings.findUniqueOrThrow({ where: { userId: C } })).exportProfileId).toBeNull();
+    });
+
+    it("prefers a shared profile when the country has one", async () => {
+      session.user = asUser(C);
+      const lt = await prisma.exportProfile.findFirstOrThrow({ where: { countryCode: "LT", ownerUserId: null } });
+      const res = await POST(post({ resale: { kind: "CUSTOM", country: "LT", dutyBps: 1, vatBps: 1 }, hasLicence: true }));
+      expect(res.status).toBe(200);
+      expect((await prisma.userSettings.findUniqueOrThrow({ where: { userId: C } })).exportProfileId).toBe(lt.id);
+      expect(await prisma.exportProfile.count({ where: { ownerUserId: C } })).toBe(0);
+    });
+
+    it("rejects the USA, a made-up country and out-of-range figures", async () => {
+      session.user = asUser(C);
+      for (const resale of [
+        { kind: "CUSTOM", country: "US" },
+        { kind: "CUSTOM", country: "ZZ" },
+        { kind: "CUSTOM", country: "ES", dutyBps: 20_000 },
+        { kind: "CUSTOM", country: "ES", freight: 999_999 },
+      ])
+        expect((await POST(post({ resale, hasLicence: true }))).status).toBe(400);
+    });
   });
 });

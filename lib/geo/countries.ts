@@ -61,3 +61,12 @@ export function countryOptions(locale: Locale): { featured: CountryOption[]; oth
     .sort((a, b) => a.name.localeCompare(b.name, locale));
   return { featured, others: rest };
 }
+
+/** Every country except the excluded codes, A–Z in the given language: the setup's "Don't see your country?" list. */
+export function otherCountryOptions(locale: Locale, exclude: Iterable<string>): CountryOption[] {
+  const skip = new Set(exclude);
+  return ALL_CODES.filter((c) => !skip.has(c))
+    .map((code) => ({ code, name: countryName(code, locale) }))
+    .filter((o) => o.name !== o.code)
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+}

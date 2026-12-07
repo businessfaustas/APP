@@ -54,7 +54,10 @@ export async function PATCH(req: Request) {
   try {
     const patch = SettingsPatch.parse(await req.json());
     if (patch.exportProfileId) {
-      const exists = await prisma.exportProfile.findUnique({ where: { id: patch.exportProfileId }, select: { id: true } });
+      const exists = await prisma.exportProfile.findFirst({
+        where: { id: patch.exportProfileId, OR: [{ ownerUserId: null }, { ownerUserId: user.id }] },
+        select: { id: true },
+      });
       if (!exists) patch.exportProfileId = null;
     }
     const settings = await prisma.userSettings.upsert({ where: { userId: user.id }, create: { userId: user.id, ...patch }, update: patch });

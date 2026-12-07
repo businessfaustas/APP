@@ -365,7 +365,8 @@ export async function runAnalysis(analysisId: string, step: StepRunner, now: Dat
       const key = `destination:v1:${exportProfile.countryCode}:${[listing.make, listing.model, listing.year, listing.trim, Math.round((mileage ?? 0) / 5000), snapshot.listToSaleBps ?? 9600].join(":")}${languageCacheSuffix(locale)}`;
       // Only a result backed by real listings is kept: an estimate from memory must not outlive switching web search on.
       const hit = await cacheGet<DestinationMarket>(key);
-      if (hit?.grounded) return hit;
+      // The prices are shared by country; the VAT rate is this buyer's profile (buyers can have their own estimate for a country).
+      if (hit?.grounded) return { ...hit, vatBps: exportProfile.vatBps };
       const fresh = await valueDestinationMarket({
         profile: exportProfile,
         vehicle: vehicleLabel(listing),

@@ -19,7 +19,11 @@ export default async function SettingsPage() {
   const t = await getT();
   const [{ row }, profiles, account] = await Promise.all([
     loadSettings(user.id),
-    prisma.exportProfile.findMany({ select: { id: true, name: true, isPlaceholder: true }, orderBy: { name: "asc" } }),
+    prisma.exportProfile.findMany({
+      where: { OR: [{ ownerUserId: null }, { ownerUserId: user.id }] }, // the shared profiles and this buyer's own estimates
+      select: { id: true, name: true, isPlaceholder: true },
+      orderBy: { name: "asc" },
+    }),
     prisma.user.findUnique({ where: { id: user.id }, select: { apiTokenHash: true } }),
   ]);
   return (

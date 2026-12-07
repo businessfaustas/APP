@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 export const metadata: Metadata = { title: "Export profiles" };
 
 export default async function ExportProfilesPage() {
-  const profiles = await prisma.exportProfile.findMany({ orderBy: { name: "asc" } });
+  const profiles = await prisma.exportProfile.findMany({ where: { ownerUserId: null }, orderBy: { name: "asc" } }) // buyers' own estimates are theirs, not shared;
   return (
     <div className="space-y-5">
       <PageHeader

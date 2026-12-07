@@ -4,7 +4,7 @@
  * every one of these afterwards; this only picks the starting point so a report is not built on US defaults for someone abroad.
  */
 import type { BuyerType, ExitStrategy } from "@/lib/domain/schemas";
-import { isExportCountry, type ExportCountry } from "@/lib/geo/countries";
+import { normalizeCountry } from "@/lib/geo/countries";
 
 /** What a rebuilt car sells for next to an undamaged one, for the US market (a branded-title discount). */
 export const US_REBUILT_FACTOR_BPS = 7000;
@@ -12,7 +12,8 @@ export const US_REBUILT_FACTOR_BPS = 7000;
 export const EXPORT_REBUILT_FACTOR_BPS = 8000;
 export const BROKER_FEE_MAX = 5000;
 
-export type SetupResale = { kind: "US"; homeZip: string } | { kind: "EXPORT"; country: ExportCountry };
+/** An export to any country: one with a profile in the database (the seeded five or a buyer's estimated one) is found by its ISO code. */
+export type SetupResale = { kind: "US"; homeZip: string } | { kind: "EXPORT"; country: string };
 
 export interface SetupAnswers {
   resale: SetupResale;
@@ -61,8 +62,16 @@ export function deriveSettings(a: SetupAnswers, profiles: readonly { id: string;
   };
 }
 
-/** The resale answer to preselect from the country given at sign-up; null when we can't guess (or can't price an export there). */
-export function suggestedResale(country: string | null | undefined): "US" | ExportCountry | null {
-  if (country === "US") return "US";
-  return isExportCountry(country) ? country : null;
+/** The radio value of "Don't see your country? Choose it here". */
+export const OTHER_COUNTRY = "OTHER";
+
+/**
+ * The resale answer to preselect from the country given at sign-up: the USA, a country with a shared export profile
+ * (`priced`), or "other" for any other country, which the buyer then confirms. Null when there is no country.
+ */
+export function suggestedResale(country: string | null | undefined, priced: ReadonlySet<string>): string | null {
+  const code = normalizeCountry(country);
+  if (code === null) return null;
+  if (code === "US") return "US";
+  return priced.has(code) ? code : OTHER_COUNTRY;
 }

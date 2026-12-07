@@ -109,6 +109,7 @@ model User {
   watchlist        WatchlistItem[]
   deals            DealJournalEntry[]
   ledger           CreditLedger[]
+  exportProfiles   ExportProfile[]
 }
 
 model UserSettings {
@@ -379,6 +380,8 @@ model LaborReference {
 
 model ExportProfile {
   id                       String  @id @default(cuid())
+  ownerUserId              String? // null: a shared profile managed by admins; set: an estimated profile one buyer made in the setup for a country we have no data on
+  owner                    User?   @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
   name                     String
   countryCode              String
   currency                 String
@@ -396,6 +399,8 @@ model ExportProfile {
   complianceConversion     Int
   deliveryFromPort         Int
   isPlaceholder            Boolean @default(true)
+
+  @@index([ownerUserId])
 }
 
 model CreditLedger {
