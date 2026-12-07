@@ -19,6 +19,9 @@ export const marketing: Pick<Messages, "site" | "landing" | "pricing" | "legal" 
   },
   landing: {
     heroTitle: "Žinokite maksimalų statymą dar prieš statydami.",
+    heroPill: "maksimalų",
+    rulerRisk: "Rizikos zona",
+    rulerAlt: "Statymo skalė: nestatykite daugiau nei {max}; lūžio taškas yra {breakEven}.",
     heroBody:
       "Įklijuokite aukciono nuorodą. FlagBid perskaito VIN, dokumentus ir kiekvieną nuotrauką, įkainoja remontą eilutė po eilutės, patikrina, už kiek parduodamas sutvarkytas automobilis, ir tiksliai pasako, kur sustoti statant.",
     showScanning: "Vyksta DI analizė",

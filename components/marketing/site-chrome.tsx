@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { CookieSettingsLink } from "@/components/marketing/cookie-settings-link";
+import { HeaderShell } from "@/components/marketing/header-shell";
 import { legalConfig } from "@/lib/config/legal";
 import { getT } from "@/lib/i18n/server";
 
@@ -16,35 +17,46 @@ export async function SiteHeader() {
     { href: "/pricing", label: t("site.pricing") },
     { href: "/#faq", label: t("site.faq") },
   ];
+  // The `group-data-[hero=true]/hdr:` classes apply only while the bar floats over the home page's indigo hero (see HeaderShell).
+  // They are written out in full because Tailwind finds classes by reading the source text.
   return (
-    <header className="bg-background/80 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 border-b backdrop-blur-xl">
+    <HeaderShell>
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4">
-        <Logo className="text-lg sm:text-2xl" />
+        <Logo className="text-lg group-data-[hero=true]/hdr:[--logo:#fff] sm:text-2xl" />
         <nav aria-label={t("nav.main")} className="ml-4 hidden items-center gap-1 md:flex">
           {nav.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-3 py-1.5 text-sm transition-colors"
+              className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md px-3 py-1.5 text-sm transition-colors group-data-[hero=true]/hdr:text-white/85 group-data-[hero=true]/hdr:hover:bg-white/10 group-data-[hero=true]/hdr:hover:text-white"
             >
               {n.label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
-          <LanguageSwitcher />
+          <LanguageSwitcher className="group-data-[hero=true]/hdr:bg-white/15 group-data-[hero=true]/hdr:[&_button]:text-white/75 group-data-[hero=true]/hdr:[&_button[aria-pressed=true]]:bg-white group-data-[hero=true]/hdr:[&_button[aria-pressed=true]]:text-[#2d2e8e]" />
           <span className="hidden sm:inline-flex">
-            <ThemeToggle />
+            <ThemeToggle className="group-data-[hero=true]/hdr:text-white group-data-[hero=true]/hdr:hover:bg-white/10 group-data-[hero=true]/hdr:hover:text-white" />
           </span>
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="hidden sm:inline-flex group-data-[hero=true]/hdr:text-white group-data-[hero=true]/hdr:hover:bg-white/10 group-data-[hero=true]/hdr:hover:text-white"
+          >
             <Link href="/login">{t("common.signIn")}</Link>
           </Button>
-          <Button asChild size="sm" className="px-3 sm:px-4">
+          <Button
+            asChild
+            size="sm"
+            className="px-3 group-data-[hero=true]/hdr:rounded-full group-data-[hero=true]/hdr:bg-white group-data-[hero=true]/hdr:text-[#2d2e8e] group-data-[hero=true]/hdr:hover:bg-white/90 sm:px-4"
+          >
             <Link href="/app">{t("common.analyzeLot")}</Link>
           </Button>
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }
 

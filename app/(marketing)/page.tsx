@@ -10,11 +10,10 @@ import { BRAND_NAME } from "@/lib/brand";
 import { appUrl } from "@/lib/config/deployment";
 import { legalConfig } from "@/lib/config/legal";
 import { faqSchema, organizationSchema, softwareApplicationSchema, websiteSchema } from "@/lib/seo/schema";
-import { Showcase } from "@/components/marketing/showcase";
+import { LandingHero } from "@/components/marketing/landing-hero";
 import { BidLadder, ScoreMeter } from "@/components/report/deal-card";
 import { ChecklistItems, RiskFlagsList } from "@/components/report/overview-tab";
 import { VerdictBadge } from "@/components/report/verdict-badge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_SETTINGS } from "@/lib/calc/build";
@@ -211,48 +210,12 @@ export default async function LandingPage() {
   return (
     <>
       <JsonLd data={structured} />
-      <section className="relative overflow-hidden border-b">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,color-mix(in_oklab,var(--color-primary)_20%,transparent),transparent_62%)]"
-        />
-        <div aria-hidden="true" className="grid-lines pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_0%,black,transparent)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-16 pb-12 md:pt-24 lg:grid-cols-[1fr_1.05fr]">
-          <div className="space-y-6">
-            <Badge variant="outline" className="rise bg-card/60 gap-2 py-1 backdrop-blur">
-              <span className="bg-go size-1.5 rounded-full" aria-hidden="true" /> Copart · IAAI · Bid.cars
-            </Badge>
-            <h1 className="rise text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl xl:text-6xl" style={{ ["--i" as string]: 1 }}>
-              {t("landing.heroTitle")}
-            </h1>
-            <p className="rise text-muted-foreground max-w-xl text-lg text-pretty" style={{ ["--i" as string]: 2 }}>
-              {t("landing.heroBody")}
-            </p>
-            <div className="rise flex flex-wrap gap-3" style={{ ["--i" as string]: 3 }}>
-              <Button asChild size="lg">
-                <Link href="/app">
-                  {t("common.analyzeLot")} <ArrowRightIcon />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="#sample">{t("landing.seeSample")}</Link>
-              </Button>
-            </div>
-            <p className="rise text-muted-foreground text-sm" style={{ ["--i" as string]: 4 }}>
-              {t("landing.freeNote")}
-            </p>
-          </div>
-          <Showcase data={demoShowcase(t, now)} className="rise" />
-        </div>
-        <dl className="relative mx-auto grid max-w-6xl grid-cols-2 gap-px px-4 pb-14 md:grid-cols-4">
-          {([1, 2, 3, 4] as const).map((n) => (
-            <div key={n} className="rise border-l px-5 py-1 first:border-l-0 md:first:border-l" style={{ ["--i" as string]: 4 + n }}>
-              <dd className="display text-3xl">{t(`landing.stat${n}Value`)}</dd>
-              <dt className="text-muted-foreground mt-1 text-sm">{t(`landing.stat${n}Label`)}</dt>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <LandingHero
+        t={t}
+        showcase={demoShowcase(t, now)}
+        maxBid={sample.calc.maxBid}
+        breakEven={sample.calc.breakEvenBid}
+      />
 
       <section id="how-it-works" className="scroll-mt-16 border-b">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
