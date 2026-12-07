@@ -64,7 +64,7 @@ function PriceRuler({ t, maxBid, breakEven }: { t: Translator; maxBid: number | 
         );
       })}
       {r.maxBidPct !== null && maxBid !== null && (
-        <div className="absolute bottom-9 h-[5.25rem]" style={{ left: `${r.maxBidPct}%` }}>
+        <div className="absolute bottom-9 h-[4.5rem]" style={{ left: `${r.maxBidPct}%` }}>
           <span className="absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-white" />
           <div className="absolute top-0 left-0 w-max bg-[#07080d] py-1.5 pr-7 pl-3 [clip-path:polygon(0_0,100%_0,calc(100%-14px)_50%,100%_100%,0_100%)]">
             <div className="font-mono text-[0.58rem] tracking-[0.14em] text-[#90a1ff] uppercase">{t("report.maxBid")}</div>
@@ -85,7 +85,7 @@ function PriceRuler({ t, maxBid, breakEven }: { t: Translator; maxBid: number | 
           <span className="absolute bottom-9 h-[6.2rem] w-0 border-l-2 border-dashed border-white/80 lg:h-[2.1rem]" style={{ left: `${r.breakEvenPct}%` }} />
           <span className="absolute bottom-[calc(2.25rem-5px)] size-2.5 -translate-x-1/2 rounded-full bg-white" style={{ left: `${r.breakEvenPct}%` }} />
           <span
-            className="absolute bottom-[8.6rem] font-mono text-[0.62rem] tracking-[0.14em] whitespace-nowrap text-white uppercase lg:bottom-[4.45rem]"
+            className="absolute bottom-[8.6rem] font-mono text-[0.62rem] tracking-[0.14em] whitespace-nowrap text-white uppercase lg:bottom-[4.1rem]"
             style={{ right: `calc(${100 - r.breakEvenPct}% - 1.25rem)` }}
           >
             {t("report.breakEven")} · {formatUsd(breakEven)}
@@ -114,19 +114,19 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
       <div aria-hidden="true" className="absolute -top-[17rem] -left-[10rem] -z-10 size-[39rem] rounded-full border border-white/15" />
       <div aria-hidden="true" className="grain absolute inset-0 -z-10" />
 
-      <div className="relative mx-auto max-w-6xl px-4 pt-24 sm:pt-[5.5rem]">
+      <div className="relative mx-auto max-w-6xl px-4 pt-20 sm:pt-[4.75rem]">
         <div className="mx-auto text-center">
           <p className="rise font-mono text-[0.7rem] tracking-[0.18em] text-white/80 uppercase">Copart · IAAI · Bid.cars</p>
           <h1
-            className="hero-display rise mt-3 text-[2.6rem] leading-[1] text-balance sm:text-5xl md:text-6xl xl:text-[4.4rem]"
+            className="hero-display rise mt-3 text-[2.6rem] leading-[0.96] text-balance sm:text-5xl md:text-6xl xl:text-[3.8rem]"
             style={{ ["--i" as string]: 1 }}
           >
             <Headline title={t("landing.heroTitle")} pill={t("landing.heroPill")} />
           </h1>
-          <p className="rise mx-auto mt-4 max-w-5xl text-base text-pretty text-white/90 sm:text-lg" style={{ ["--i" as string]: 2 }}>
+          <p className="rise mx-auto mt-3 max-w-5xl text-base text-pretty text-white/90 sm:text-[1.05rem]" style={{ ["--i" as string]: 2 }}>
             {t("landing.heroBody")}
           </p>
-          <div className="rise mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-3" style={{ ["--i" as string]: 3 }}>
+          <div className="rise mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-3" style={{ ["--i" as string]: 3 }}>
             <Button
               asChild
               size="lg"
@@ -150,8 +150,8 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
           </div>
         </div>
 
-        <div className="relative mt-10 lg:mt-8">
-          <div className="grid items-start gap-8 lg:grid-cols-[1fr_28rem] lg:pb-32">
+        <div className="relative mt-10 lg:mt-6">
+          <div className="grid items-start gap-8 lg:grid-cols-[1fr_26rem] lg:pb-28">
             <dl className="rise order-2 grid grid-cols-2 gap-x-6 gap-y-4 lg:order-1 lg:grid-cols-1 lg:gap-y-3 lg:pt-2" style={{ ["--i" as string]: 5 }}>
               {STATS.map((n) => (
                 <div key={n} className="flex flex-col gap-0.5 lg:flex-row lg:items-baseline lg:gap-4">
@@ -160,13 +160,13 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
                 </div>
               ))}
             </dl>
-            {/* On wide screens the showcase keeps the layout it is designed for (34rem) and is scaled down to the 28rem slot. */}
-            <div className="relative order-1 lg:order-2 lg:aspect-[5/4] lg:w-[28rem] lg:justify-self-end">
-              <Showcase data={showcase} className="rise lg:absolute lg:top-0 lg:left-0 lg:w-[34rem] lg:origin-top-left lg:scale-[0.8235]" />
+            {/* On wide screens the showcase keeps the layout it is designed for (34rem) and is scaled down to the 26rem slot. */}
+            <div className="relative order-1 lg:order-2 lg:aspect-[5/4] lg:w-[26rem] lg:justify-self-end">
+              <Showcase data={showcase} className="rise lg:absolute lg:top-0 lg:left-0 lg:w-[34rem] lg:origin-top-left lg:scale-[0.7647]" />
             </div>
           </div>
 
-          <div className="relative mt-8 h-44 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-36">
+          <div className="relative mt-8 h-44 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-32">
             <div aria-hidden="true" className="pointer-events-none absolute bottom-[2.1rem] left-[1%] hidden h-9 w-[44%] rounded-[50%] bg-[#0a0a46]/60 blur-xl lg:block" />
             <Image
               src="/cars/suv-tesla.webp"
