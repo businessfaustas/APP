@@ -10,14 +10,22 @@ export function IndigoField({
   className,
   as: Tag = "div",
   arcs = true,
+  flip = false,
+  id,
 }: {
   children: React.ReactNode;
   className?: string;
   as?: "div" | "section" | "aside";
   arcs?: boolean;
+  /** Runs the gradient the other way, so two bands one under the other do not look like copies. */
+  flip?: boolean;
+  id?: string;
 }) {
   return (
-    <Tag className={cn("dark indigo-field relative isolate overflow-hidden text-white [--muted-foreground:#dfe3ff]", className)}>
+    <Tag
+      id={id}
+      className={cn("dark indigo-field relative isolate overflow-hidden text-white", flip && "[--field-angle:220deg]", className)}
+    >
       {arcs && (
         <>
           <span aria-hidden="true" className="absolute -top-[26rem] -left-[18rem] -z-10 size-[56rem] rounded-full border border-white/15" />

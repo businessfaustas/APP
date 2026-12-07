@@ -276,8 +276,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="sample" className="bg-muted/30 relative isolate scroll-mt-16 overflow-hidden border-b">
-        <SectionGlow variant="b" />
+      <IndigoField as="section" id="sample" flip className="scroll-mt-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-3">
@@ -285,7 +284,7 @@ export default async function LandingPage() {
               <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.sampleTitle")}</h2>
               <p className="text-muted-foreground text-lg">{t("landing.sampleBody")}</p>
             </div>
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="rounded-full border-white/40 bg-white/5 text-white hover:bg-white/15 hover:text-white">
               <Link href="/app">
                 {t("landing.analyzeYourOwn")} <ArrowRightIcon />
               </Link>
@@ -293,7 +292,7 @@ export default async function LandingPage() {
           </div>
           <SampleReport sample={sample} t={t} />
         </div>
-      </section>
+      </IndigoField>
 
       <section className="relative isolate overflow-hidden border-b">
         <SectionGlow variant="a" />
@@ -325,8 +324,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="pricing" className="relative isolate scroll-mt-16 overflow-hidden border-b">
-        <SectionGlow variant="c" />
+      <IndigoField as="section" id="pricing" className="scroll-mt-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
           <div className="mx-auto max-w-2xl space-y-3 text-center">
             <Eyebrow tone="pink">{t("site.pricing")}</Eyebrow>
@@ -335,7 +333,7 @@ export default async function LandingPage() {
           </div>
           <PricingTable />
         </div>
-      </section>
+      </IndigoField>
 
       <section id="faq" className="relative isolate scroll-mt-16 overflow-hidden border-b">
         <SectionGlow variant="d" />

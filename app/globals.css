@@ -215,6 +215,23 @@
   --chart-axis: #3a3a48;
 }
 
+/*
+ * On the indigo field the muted text is lightened so it reads on the blue; cards on it keep their own muted colour. This is outside
+ * the layers on purpose: the theme blocks above are unlayered too, so only an unlayered rule that comes after them can win.
+ */
+.dark.indigo-field {
+  --muted-foreground: #dfe3ff;
+}
+.dark.indigo-field [data-slot="card"] {
+  --muted-foreground: oklch(0.76 0.018 275);
+}
+/* Links that are normally in the primary colour turn white (underlined) on the blue, where the light primary would not stand out. */
+.dark.indigo-field a.text-primary {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -454,7 +471,7 @@
       radial-gradient(60% 70% at 85% 8%, #ffffff38, transparent 62%),
       radial-gradient(42% 55% at 100% 100%, #c24fe05c, transparent 70%),
       radial-gradient(40% 50% at 4% 100%, #22c3e63d, transparent 70%),
-      linear-gradient(140deg, #2d2e8e 0%, #4d53d9 50%, #5b63ee 100%);
+      linear-gradient(var(--field-angle, 140deg), #2d2e8e 0%, #4d53d9 50%, #5b63ee 100%);
   }
   /* A tone for a card and what is on it: set --t (the colour) and --icon-accent (the second colour of the two-tone icons). */
   .tone-indigo {
