@@ -18,6 +18,7 @@ export const marketing = {
   landing: {
     heroTitle: "Know your max bid before you bid.",
     heroPill: "max bid",
+    featuresEyebrow: "Features",
     rulerRisk: "Risk zone",
     rulerAlt: "Bid scale: do not bid above {max}; the break-even bid is {breakEven}.",
     heroBody:

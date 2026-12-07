@@ -20,6 +20,7 @@ export const marketing: Pick<Messages, "site" | "landing" | "pricing" | "legal" 
   landing: {
     heroTitle: "Žinokite maksimalų statymą dar prieš statydami.",
     heroPill: "maksimalų",
+    featuresEyebrow: "Galimybės",
     rulerRisk: "Rizikos zona",
     rulerAlt: "Statymo skalė: nestatykite daugiau nei {max}; lūžio taškas yra {breakEven}.",
     heroBody:

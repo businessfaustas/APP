@@ -145,29 +145,29 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiTile index={1} icon={<FileTextIcon />} label={t("dash.reports")} value={total} sub={t("dash.recentN", { n: recentDays })} href="/app/history" />
+        <KpiTile index={1} icon={<FileTextIcon />} tone="indigo" label={t("dash.reports")} value={total} sub={t("dash.recentN", { n: recentDays })} href="/app/history" />
         <KpiTile
           index={2}
           icon={<CircleCheckIcon />}
           label={t("dash.goDeals")}
           value={goCount}
-          tone="go"
+          tone="green"
           sub={total ? t("dash.goShare", { pct: formatBps(Math.round((goCount / total) * 10_000), 0) }) : undefined}
         />
-        <KpiTile index={3} icon={<GaugeIcon />} label={t("dash.avgScore")} value={avgScore} sub={t("dash.scoreSub")} />
+        <KpiTile index={3} icon={<GaugeIcon />} tone="violet" label={t("dash.avgScore")} value={avgScore} sub={t("dash.scoreSub")} />
         <KpiTile
           index={4}
           icon={<CircleDollarSignIcon />}
           label={t("dash.potentialProfit")}
           value={goProfit._sum.expectedProfit ?? 0}
           format="usd"
-          tone="go"
+          tone="amber"
           sub={t("dash.profitSub")}
         />
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <Card className="rise" style={{ ["--i" as string]: 5 }}>
+        <Card className="rise tone-tint top-line tone-indigo" style={{ ["--i" as string]: 5 }}>
           <CardHeader>
             <CardTitle>{t("dash.activity")}</CardTitle>
             <CardDescription>{t("dash.activitySub")}</CardDescription>
@@ -176,7 +176,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <ActivityChart days={days} />
           </CardContent>
         </Card>
-        <Card className="rise" style={{ ["--i" as string]: 6 }}>
+        <Card className="rise tone-tint top-line tone-violet" style={{ ["--i" as string]: 6 }}>
           <CardHeader>
             <CardTitle>{t("dash.verdictMix")}</CardTitle>
             <CardDescription>{t("dash.analysesN", { n: total })}</CardDescription>
@@ -185,7 +185,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <VerdictMix counts={byVerdict} />
           </CardContent>
         </Card>
-        <Card className="rise" style={{ ["--i" as string]: 7 }}>
+        <Card className="rise tone-tint top-line tone-cyan" style={{ ["--i" as string]: 7 }}>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>{t("dash.upcoming")}</CardTitle>
             <Link href="/app/watchlist" className="text-primary text-sm font-medium hover:underline">

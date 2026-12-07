@@ -34,6 +34,12 @@
   --color-caution-soft: var(--caution-soft);
   --color-stop: var(--stop);
   --color-stop-soft: var(--stop-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-cyan: var(--cyan);
+  --color-cyan-soft: var(--cyan-soft);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -101,8 +107,8 @@
   --surface-top: var(--card);
   --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
   --surface-shadow: 0 1px 2px rgb(22 24 48 / 0.05), 0 18px 40px -26px rgb(22 24 48 / 0.22);
-  --ambient-a: color-mix(in oklab, var(--primary) 8%, transparent);
-  --ambient-b: color-mix(in oklab, var(--brand-2) 6%, transparent);
+  --ambient-a: color-mix(in oklab, var(--primary) 11%, transparent);
+  --ambient-b: color-mix(in oklab, var(--brand-2) 9%, transparent);
 
   --go: oklch(0.47 0.13 158);
   --go-soft: oklch(0.95 0.045 158);
@@ -110,6 +116,15 @@
   --caution-soft: oklch(0.96 0.055 85);
   --stop: oklch(0.52 0.2 20);
   --stop-soft: oklch(0.955 0.035 15);
+
+  /* accent tones that sit beside the brand indigo: violet and pink (neighbours on the wheel) and a sky cyan */
+  --violet: oklch(0.5 0.21 305);
+  --violet-soft: oklch(0.95 0.04 305);
+  --cyan: oklch(0.5 0.11 225);
+  --cyan-soft: oklch(0.95 0.035 225);
+  --pink: oklch(0.54 0.21 355);
+  --pink-soft: oklch(0.955 0.035 355);
+  --ambient-c: color-mix(in oklab, var(--violet) 7%, transparent);
 
   --chart-1: oklch(0.52 0.2 275);
   --chart-2: oklch(0.6 0.14 158);
@@ -161,8 +176,8 @@
   --surface-top: color-mix(in oklab, var(--card) 93%, white);
   --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
   --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -28px rgb(0 0 0 / 0.78);
-  --ambient-a: color-mix(in oklab, var(--primary) 13%, transparent);
-  --ambient-b: color-mix(in oklab, var(--brand-2) 8%, transparent);
+  --ambient-a: color-mix(in oklab, var(--primary) 18%, transparent);
+  --ambient-b: color-mix(in oklab, var(--brand-2) 12%, transparent);
 
   --go: oklch(0.76 0.15 158);
   --go-soft: oklch(0.29 0.055 158);
@@ -170,6 +185,14 @@
   --caution-soft: oklch(0.31 0.055 75);
   --stop: oklch(0.72 0.16 18);
   --stop-soft: oklch(0.29 0.065 15);
+
+  --violet: oklch(0.77 0.14 305);
+  --violet-soft: oklch(0.29 0.075 305);
+  --cyan: oklch(0.79 0.11 225);
+  --cyan-soft: oklch(0.28 0.05 225);
+  --pink: oklch(0.77 0.15 355);
+  --pink-soft: oklch(0.29 0.075 355);
+  --ambient-c: color-mix(in oklab, var(--violet) 11%, transparent);
 
   --chart-1: oklch(0.7 0.16 275);
   --chart-2: oklch(0.72 0.14 158);
@@ -205,7 +228,8 @@
     font-feature-settings: "cv11", "ss01";
     /* two soft lights behind everything, so pages never read as a flat fill */
     background-image:
-      radial-gradient(58rem 34rem at 88% -8%, var(--ambient-a), transparent 62%), radial-gradient(46rem 30rem at 4% 108%, var(--ambient-b), transparent 60%);
+      radial-gradient(58rem 34rem at 88% -8%, var(--ambient-a), transparent 62%), radial-gradient(46rem 30rem at 4% 108%, var(--ambient-b), transparent 60%),
+      radial-gradient(40rem 26rem at 34% -12%, var(--ambient-c), transparent 62%);
     background-attachment: fixed;
   }
   ::selection {
@@ -235,13 +259,19 @@
       border-color 220ms,
       box-shadow 220ms;
   }
+  /* A card in a tone (it needs a .tone-* class): a faint wash of that colour from the top left, and its colour on the top edge. */
+  .tone-tint {
+    background-image:
+      linear-gradient(155deg, color-mix(in oklab, var(--t) 14%, transparent), transparent 60%), linear-gradient(180deg, var(--surface-top), var(--card) 56%);
+    --line: var(--t);
+  }
   .surface-link:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--brand) 55%, var(--border));
+    border-color: color-mix(in oklab, var(--t, var(--brand)) 55%, var(--border));
     box-shadow:
       var(--surface-highlight),
       0 2px 4px rgb(0 0 0 / 0.1),
-      0 24px 44px -24px color-mix(in oklab, var(--brand) 55%, black);
+      0 24px 44px -24px color-mix(in oklab, var(--t, var(--brand)) 55%, black);
   }
   /* The brand call-to-action: flat fill with a soft glow underneath. */
   .btn-primary {
@@ -422,8 +452,34 @@
   .indigo-field {
     background:
       radial-gradient(60% 70% at 85% 8%, #ffffff38, transparent 62%),
-      radial-gradient(50% 60% at 6% 100%, #14145a8c, transparent 70%),
+      radial-gradient(42% 55% at 100% 100%, #c24fe05c, transparent 70%),
+      radial-gradient(40% 50% at 4% 100%, #22c3e63d, transparent 70%),
       linear-gradient(140deg, #2d2e8e 0%, #4d53d9 50%, #5b63ee 100%);
+  }
+  /* A tone for a card and what is on it: set --t (the colour) and --icon-accent (the second colour of the two-tone icons). */
+  .tone-indigo {
+    --t: var(--primary);
+    --icon-accent: #e0a014;
+  }
+  .tone-violet {
+    --t: var(--violet);
+    --icon-accent: #e0a014;
+  }
+  .tone-cyan {
+    --t: var(--cyan);
+    --icon-accent: #e0488a;
+  }
+  .tone-pink {
+    --t: var(--pink);
+    --icon-accent: #6f56e8;
+  }
+  .tone-amber {
+    --t: var(--caution);
+    --icon-accent: #5b63ee;
+  }
+  .tone-green {
+    --t: var(--go);
+    --icon-accent: #e0488a;
   }
   /* Fine film grain over a flat colour field (put it on an absolutely positioned layer). */
   .grain {

@@ -106,10 +106,7 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
   if (t.locale === "lt") preload(FONT_LATIN_EXT, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <section id="hero" className="relative isolate -mt-16 overflow-hidden text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_85%_8%,#ffffff38,transparent_62%),radial-gradient(50%_60%_at_6%_100%,#14145a8c,transparent_70%),linear-gradient(140deg,#2d2e8e_0%,#4d53d9_50%,#5b63ee_100%)]"
-      />
+      <div aria-hidden="true" className="indigo-field absolute inset-0 -z-10" />
       <div aria-hidden="true" className="absolute -top-[26rem] -left-[18rem] -z-10 size-[56rem] rounded-full border border-white/15" />
       <div aria-hidden="true" className="absolute -top-[17rem] -left-[10rem] -z-10 size-[39rem] rounded-full border border-white/15" />
       <div aria-hidden="true" className="grain absolute inset-0 -z-10" />

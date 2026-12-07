@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
+import { TONE_TEXT, type Tone } from "@/lib/ui/tones";
 
 export interface ShellUser {
   name: string | null;
@@ -36,17 +37,17 @@ export interface ShellUser {
 }
 
 type NavKey = "dashboard" | "compare" | "calculator" | "watchlist" | "history" | "journal" | "settings" | "billing";
-type NavItem = { href: string; key: NavKey; icon: typeof GaugeIcon; exact?: boolean };
+type NavItem = { href: string; key: NavKey; icon: typeof GaugeIcon; exact?: boolean; tone: Tone };
 
 const ITEMS: Record<NavKey, NavItem> = {
-  dashboard: { href: "/app", key: "dashboard", icon: GaugeIcon, exact: true },
-  compare: { href: "/app/compare", key: "compare", icon: LayoutGridIcon },
-  calculator: { href: "/app/calculator", key: "calculator", icon: CalculatorIcon },
-  watchlist: { href: "/app/watchlist", key: "watchlist", icon: EyeIcon },
-  history: { href: "/app/history", key: "history", icon: HistoryIcon },
-  journal: { href: "/app/journal", key: "journal", icon: BookOpenIcon },
-  settings: { href: "/app/settings", key: "settings", icon: SettingsIcon },
-  billing: { href: "/app/billing", key: "billing", icon: CreditCardIcon },
+  dashboard: { href: "/app", key: "dashboard", icon: GaugeIcon, exact: true, tone: "indigo" },
+  compare: { href: "/app/compare", key: "compare", icon: LayoutGridIcon, tone: "violet" },
+  calculator: { href: "/app/calculator", key: "calculator", icon: CalculatorIcon, tone: "cyan" },
+  watchlist: { href: "/app/watchlist", key: "watchlist", icon: EyeIcon, tone: "pink" },
+  history: { href: "/app/history", key: "history", icon: HistoryIcon, tone: "amber" },
+  journal: { href: "/app/journal", key: "journal", icon: BookOpenIcon, tone: "green" },
+  settings: { href: "/app/settings", key: "settings", icon: SettingsIcon, tone: "indigo" },
+  billing: { href: "/app/billing", key: "billing", icon: CreditCardIcon, tone: "violet" },
 };
 
 const GROUPS = [
@@ -78,7 +79,7 @@ function NavLink({ item, active, label }: { item: NavItem; active: boolean; labe
         active && "bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground font-semibold shadow-[0_10px_24px_-14px_var(--brand)]",
       )}
     >
-      <item.icon className={cn("size-[18px] shrink-0", !active && "opacity-80")} />
+      <item.icon className={cn("size-[18px] shrink-0", !active && TONE_TEXT[item.tone])} />
       {label}
     </Link>
   );
@@ -132,7 +133,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         <div className="space-y-3 border-t p-4">
           <Link
             href="/app/billing"
-            className="bg-brand text-brand-foreground group flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_14px_30px_-18px_var(--brand)] transition-[filter,transform] hover:brightness-105"
+            className="text-brand-foreground group flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,var(--brand)_0%,#6a4fe0_60%,#a855d8_100%)] px-4 py-3 shadow-[0_14px_30px_-18px_var(--brand)] transition-[filter,transform] hover:brightness-105"
           >
             <span className="bg-brand-foreground/12 grid size-9 shrink-0 place-items-center rounded-full">
               <CoinsIcon className="size-4" />

@@ -15,6 +15,7 @@ import { cn, formatBps, formatUsd } from "@/lib/utils";
 
 import { useReport } from "./report-context";
 import { VerdictBadge } from "./verdict-badge";
+import { TONE_TILE, TONE_VARS, type Tone } from "@/lib/ui/tones";
 
 export function scoreTone(score: number): "go" | "caution" | "stop" {
   return score >= 70 ? "go" : score >= 40 ? "caution" : "stop";
@@ -233,27 +234,21 @@ export function KpiCard({
   value: number | null;
   format: (n: number) => string;
   sub?: string;
-  tone?: "go" | "stop" | "caution" | "brand";
+  tone?: Tone;
   index?: number;
 }) {
   return (
-    <Card className="rise gap-0 py-5" style={{ ["--i" as string]: index }}>
+    <Card className={cn("rise tone-tint top-line gap-0 py-5", TONE_VARS[tone ?? "indigo"])} style={{ ["--i" as string]: index }}>
       <CardContent className="space-y-3 px-5">
         <div className="flex items-center justify-between gap-2">
           <span className="eyebrow">{label}</span>
           <span
-            className={cn(
-              "grid size-8 shrink-0 place-items-center rounded-lg",
-              tone === "go" && "bg-go-soft text-go",
-              tone === "stop" && "bg-stop-soft text-stop",
-              tone === "caution" && "bg-caution-soft text-caution",
-              (!tone || tone === "brand") && "bg-primary/12 text-primary",
-            )}
+            className={cn("grid size-8 shrink-0 place-items-center rounded-lg", TONE_TILE[tone ?? "indigo"])}
           >
             <Icon className="size-4" aria-hidden="true" />
           </span>
         </div>
-        <div className={cn("display text-2xl", tone === "stop" && "text-stop")}>{value === null ? "—" : <CountTo value={value} format={format} />}</div>
+        <div className={cn("display text-2xl", tone === "red" && "text-stop")}>{value === null ? "—" : <CountTo value={value} format={format} />}</div>
         {sub && <div className="text-muted-foreground text-xs leading-snug">{sub}</div>}
       </CardContent>
     </Card>
@@ -339,7 +334,7 @@ export function DealSummary({ calc, currentBid }: { calc: CalculationResult; cur
           label={t("report.expectedProfit")}
           value={e.profitAtMaxBid}
           format={formatUsd}
-          tone={(e.profitAtMaxBid ?? 0) < 0 ? "stop" : "go"}
+          tone={(e.profitAtMaxBid ?? 0) < 0 ? "red" : "green"}
           sub={t("report.worstBest", { worst: formatUsd(worst), best: formatUsd(calc.scenarios.best.profitAtMaxBid) })}
         />
         <KpiCard
@@ -348,7 +343,7 @@ export function DealSummary({ calc, currentBid }: { calc: CalculationResult; cur
           label="ROI"
           value={e.roiAtMaxBidBps}
           format={(n) => formatBps(n)}
-          tone="brand"
+          tone="violet"
           sub={t("report.target", { amount: formatUsd(calc.targetProfit) })}
         />
         <KpiCard
@@ -357,7 +352,7 @@ export function DealSummary({ calc, currentBid }: { calc: CalculationResult; cur
           label={t("report.comfortBid")}
           value={calc.comfortBid}
           format={formatUsd}
-          tone="brand"
+          tone="cyan"
           sub={t("report.comfortSub")}
         />
         <KpiCard
@@ -366,7 +361,7 @@ export function DealSummary({ calc, currentBid }: { calc: CalculationResult; cur
           label={t("report.breakEven")}
           value={calc.breakEvenBid}
           format={formatUsd}
-          tone="caution"
+          tone="amber"
           sub={t("report.breakEvenSub")}
         />
       </div>

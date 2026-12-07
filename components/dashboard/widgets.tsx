@@ -11,6 +11,7 @@ import { CarVisual } from "@/components/vehicle/car-art";
 import type { LotVisual } from "@/lib/analysis/visual";
 import { useT } from "@/lib/i18n/client";
 import { cn, formatUsd } from "@/lib/utils";
+import { TONE_TILE, TONE_VARS, type Tone } from "@/lib/ui/tones";
 
 type Fmt = "int" | "usd";
 const FORMAT: Record<Fmt, (n: number) => string> = {
@@ -34,7 +35,7 @@ export function KpiTile({
   value: number | null;
   format?: Fmt;
   sub?: string;
-  tone?: "go" | "brand" | "caution";
+  tone?: Tone;
   href?: string;
   index?: number;
 }) {
@@ -45,7 +46,7 @@ export function KpiTile({
         <span
           className={cn(
             "grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4",
-            tone === "go" ? "bg-go-soft text-go" : tone === "caution" ? "bg-caution-soft text-caution" : "bg-primary/12 text-primary",
+            TONE_TILE[tone ?? "indigo"],
           )}
           aria-hidden="true"
         >
@@ -56,7 +57,7 @@ export function KpiTile({
       {sub && <div className="text-muted-foreground mt-1 text-xs">{sub}</div>}
     </>
   );
-  const cls = "rise surface bg-card block rounded-2xl border p-5";
+  const cls = cn("rise surface tone-tint top-line bg-card block rounded-2xl border p-5", TONE_VARS[tone ?? "indigo"]);
   const style = { ["--i" as string]: index } as React.CSSProperties;
   return href ? (
     <Link href={href} className={cn(cls, "surface-link")} style={style}>
