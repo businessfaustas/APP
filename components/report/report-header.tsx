@@ -140,8 +140,8 @@ export function ReportHeader() {
             )}
             {view.isDemo && <Badge variant="info">{t("report.demoData")}</Badge>}
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl" data-testid="report-title">
-            {title} {l.trim && <span className="text-muted-foreground font-normal">{l.trim}</span>}
+          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl" data-testid="report-title">
+            {title} {l.trim && <span className="text-muted-foreground font-medium">{l.trim}</span>}
           </h1>
           <div className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
             {l.saleDate && (

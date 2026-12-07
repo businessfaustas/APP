@@ -76,7 +76,7 @@ export function AnalysisProgress({ view }: { view: AnalysisView }) {
         </div>
         <div className="space-y-5 p-6">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">{t("report.analyzing", { car: name ? ` ${name}` : "" })}</h1>
+            <h1 className="font-display text-lg font-semibold tracking-tight">{t("report.analyzing", { car: name ? ` ${name}` : "" })}</h1>
             <p className="text-muted-foreground mt-1 text-sm">{t.dyn(`gen.steps.${step}`, undefined, view.stepLabel)}</p>
           </div>
           <Progress value={view.progress} aria-label={t("report.progressAria")} />

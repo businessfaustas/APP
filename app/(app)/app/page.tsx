@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { HeroScan } from "@/components/dashboard/hero-scan";
+import { IndigoField } from "@/components/ui/indigo-field";
 import { ActivityChart, KpiTile, LotCard, VerdictMix, type LotCardData } from "@/components/dashboard/widgets";
 import { AnalyzeBar } from "@/components/input/analyze-bar";
 import { EmptyState, PageContainer } from "@/components/page-header";
@@ -114,13 +115,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <PageContainer>
-      <section className="brand-glow top-line bg-card relative isolate overflow-hidden rounded-3xl border p-5 shadow-[var(--surface-highlight),var(--surface-shadow)] sm:p-8">
-        <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(60%_90%_at_85%_50%,black,transparent)]" />
+      <IndigoField as="section" className="rounded-3xl p-5 shadow-xl sm:p-8">
         <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_1fr]">
           <div className="space-y-5">
             <div className="rise">
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("dash.heading")}</h1>
-              <p className="text-muted-foreground mt-2 max-w-xl">{t("dash.body")}</p>
+              <h1 className="font-display text-3xl font-semibold sm:text-4xl">{t("dash.heading")}</h1>
+              <p className="mt-2 max-w-xl text-white/85">{t("dash.body")}</p>
             </div>
             <div className="rise" style={{ ["--i" as string]: 1 }}>
               <AnalyzeBar demoLots={features.demoMode() ? DEMO_LOTS : []} initialInput={sp.input ?? ""} />
@@ -128,7 +128,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
           <HeroScan photo={heroLot?.visual.photo ?? null} label={heroLot?.title} />
         </div>
-      </section>
+      </IndigoField>
 
       {needsSetup && (
         <Card data-testid="setup-card" className="border-primary/40 bg-primary/5">

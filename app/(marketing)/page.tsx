@@ -11,6 +11,7 @@ import { appUrl } from "@/lib/config/deployment";
 import { legalConfig } from "@/lib/config/legal";
 import { faqSchema, organizationSchema, softwareApplicationSchema, websiteSchema } from "@/lib/seo/schema";
 import { LandingHero } from "@/components/marketing/landing-hero";
+import { IndigoField } from "@/components/ui/indigo-field";
 import { BidLadder, ScoreMeter } from "@/components/report/deal-card";
 import { ChecklistItems, RiskFlagsList } from "@/components/report/overview-tab";
 import { VerdictBadge } from "@/components/report/verdict-badge";
@@ -220,7 +221,7 @@ export default async function LandingPage() {
       <section id="how-it-works" className="scroll-mt-16 border-b">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
           <div className="max-w-2xl space-y-3">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.howTitle")}</h2>
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.howTitle")}</h2>
             <p className="text-muted-foreground text-lg">{t("landing.howBody")}</p>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
@@ -250,7 +251,7 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl space-y-3">
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.sampleTitle")}</h2>
+              <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.sampleTitle")}</h2>
               <p className="text-muted-foreground text-lg">{t("landing.sampleBody")}</p>
             </div>
             <Button asChild variant="outline">
@@ -266,7 +267,7 @@ export default async function LandingPage() {
       <section className="border-b">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
           <div className="max-w-2xl space-y-3">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.featuresTitle")}</h2>
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.featuresTitle")}</h2>
             <p className="text-muted-foreground text-lg">{t("landing.featuresBody")}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -294,7 +295,7 @@ export default async function LandingPage() {
       <section id="pricing" className="scroll-mt-16 border-b">
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-20">
           <div className="mx-auto max-w-2xl space-y-3 text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.pricingTitle")}</h2>
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.pricingTitle")}</h2>
             <p className="text-muted-foreground text-lg">{t("landing.pricingBody")}</p>
           </div>
           <PricingTable />
@@ -303,7 +304,7 @@ export default async function LandingPage() {
 
       <section id="faq" className="scroll-mt-16 border-b">
         <div className="mx-auto max-w-3xl space-y-8 px-4 py-20">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.faqTitle")}</h2>
+          <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.faqTitle")}</h2>
           <div className="surface bg-card divide-y rounded-2xl border">
             {FAQ.map((n) => (
               <details key={n} className="group px-6 py-4.5 [&_summary::-webkit-details-marker]:hidden">
@@ -324,20 +325,19 @@ export default async function LandingPage() {
       </section>
 
       <section className="px-4 py-20">
-        <div className="top-line dark text-foreground relative isolate mx-auto flex max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-3xl border border-white/10 bg-[#0a0c14] px-6 py-16 text-center">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_0%,color-mix(in_oklab,var(--color-primary)_34%,transparent),transparent_70%)]"
-          />
-          <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(60%_70%_at_50%_100%,black,transparent)]" />
-          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t("landing.ctaTitle")}</h2>
-          <Button asChild size="lg">
+        <IndigoField className="mx-auto flex max-w-6xl flex-col items-center gap-6 rounded-3xl px-6 py-16 text-center">
+          <h2 className="font-display max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{t("landing.ctaTitle")}</h2>
+          <Button
+            asChild
+            size="lg"
+            className="h-13 rounded-full bg-[#07080d] px-7 text-base text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)] hover:bg-black"
+          >
             <Link href="/app">
               {t("common.analyzeLot")} <ArrowRightIcon />
             </Link>
           </Button>
-          <p className="text-muted-foreground text-sm">{t("landing.freeNote")}</p>
-        </div>
+          <p className="text-sm text-white/85">{t("landing.freeNote")}</p>
+        </IndigoField>
       </section>
     </>
   );

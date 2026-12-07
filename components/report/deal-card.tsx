@@ -137,6 +137,11 @@ export function BidLadder({ calc, currentBid }: { calc: CalculationResult; curre
             <div className="bg-foreground mx-auto h-3 w-0.5" />
           </div>
         )}
+        {/* the flag planted at the max bid (the same sign as on the home page's price ruler) */}
+        <div aria-hidden="true" className="absolute top-3 -translate-x-px" style={{ left: pct(maxBid) }}>
+          <div className="bg-foreground h-4 w-0.5" />
+          <span className="bg-foreground absolute top-0 left-0.5 h-2.5 w-3.5 [clip-path:polygon(0_0,100%_50%,0_100%)]" />
+        </div>
         <div className="flex h-3.5 w-full gap-0.5 overflow-hidden rounded-full">
           {zones.map((z) => (
             <Tooltip key={z.label} content={`${z.label}: ${formatUsd(z.from)} – ${z.to >= top ? t("report.andUp") : formatUsd(z.to)}`}>

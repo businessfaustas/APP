@@ -4,7 +4,7 @@ export async function LegalPage({ title, updated, children }: { title: string; u
   const t = await getT();
   return (
     <article className="mx-auto max-w-3xl px-4 py-16" lang="en">
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
       <p className="text-muted-foreground mt-2 text-sm">{t("legal.lastUpdated", { date: updated })}</p>
       <div className="border-caution/30 bg-caution-soft text-caution mt-4 space-y-1 rounded-md border px-3 py-2 text-sm">
         <p>{t("legal.templateNote")}</p>

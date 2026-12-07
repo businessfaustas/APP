@@ -14,7 +14,7 @@ export default async function NotFound() {
       <Logo className="text-2xl" />
       <div className="space-y-2">
         <p className="text-primary text-sm font-semibold tracking-widest">{t("notFound.code")}</p>
-        <h1 className="text-3xl font-semibold tracking-tight">{t("notFound.title")}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight">{t("notFound.title")}</h1>
         <p className="text-muted-foreground text-sm">{t("notFound.body")}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">

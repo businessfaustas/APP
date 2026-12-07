@@ -7,6 +7,7 @@ import { SupabaseLogin } from "@/components/auth/supabase-login";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Showcase } from "@/components/marketing/showcase";
 import { Button } from "@/components/ui/button";
+import { IndigoField } from "@/components/ui/indigo-field";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth/session";
 import { env, features } from "@/lib/config/env";
@@ -30,12 +31,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.08fr_1fr]">
-      <aside className="bg-sidebar relative hidden flex-col justify-between gap-8 overflow-hidden border-r p-10 lg:flex xl:p-14">
-        <Logo className="text-3xl" />
+      <IndigoField as="aside" className="hidden flex-col justify-between gap-8 p-10 lg:flex xl:p-14">
+        <Logo className="text-3xl [--logo:#fff]" />
         <div className="mx-auto w-full max-w-xl space-y-8">
           <Showcase data={demoShowcase(t)} />
           <div>
-            <h2 className="text-3xl font-semibold tracking-tight text-balance">{t("auth.tagline")}</h2>
+            <h2 className="font-display text-3xl font-semibold text-balance">{t("auth.tagline")}</h2>
             <ul className="mt-5 space-y-3">
               {(["point1", "point2", "point3"] as const).map((k, i) => (
                 <li key={k} className="rise flex items-center gap-3 text-sm" style={{ ["--i" as string]: 4 + i }}>
@@ -48,8 +49,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </ul>
           </div>
         </div>
-        <p className="text-muted-foreground text-xs">{t("landing.freeNote")}</p>
-      </aside>
+        <p className="text-xs text-white/80">{t("landing.freeNote")}</p>
+      </IndigoField>
       <main className="flex flex-col items-center justify-center gap-6 px-4 py-10">
         <div className="flex w-full max-w-sm items-center justify-between">
           <div className="lg:invisible">

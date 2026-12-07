@@ -25,7 +25,7 @@ export function ErrorView({ error, retry, scope }: { error: Error & { digest?: s
         <TriangleAlertIcon className="size-6" aria-hidden="true" />
       </span>
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{app ? t("errors.appTitle") : t("errors.title")}</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">{app ? t("errors.appTitle") : t("errors.title")}</h1>
         <p className="text-muted-foreground text-sm">{app ? t("errors.appBody") : t("errors.body")}</p>
         {error.digest && <p className="text-muted-foreground font-mono text-xs">{t("errors.ref", { digest: error.digest })}</p>}
       </div>

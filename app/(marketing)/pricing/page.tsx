@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PricingTable } from "@/components/marketing/pricing-table";
+import { IndigoField } from "@/components/ui/indigo-field";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BRAND_NAME } from "@/lib/brand";
 import { appUrl } from "@/lib/config/deployment";
@@ -18,7 +19,7 @@ export default async function PricingPage() {
   const t = await getT();
   const base = appUrl();
   return (
-    <div className="mx-auto max-w-6xl space-y-14 px-4 py-16">
+    <div className="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:py-14">
       <JsonLd
         data={[
           breadcrumbSchema([
@@ -28,10 +29,10 @@ export default async function PricingPage() {
           faqSchema(NOTES.map((n) => ({ q: t(`pricing.${n}q`), a: t(`pricing.${n}a`) }))),
         ]}
       />
-      <div className="mx-auto max-w-2xl space-y-3 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight">{t("pricing.title")}</h1>
-        <p className="text-muted-foreground text-lg">{t("pricing.subtitle")}</p>
-      </div>
+      <IndigoField className="rounded-3xl px-6 py-12 text-center">
+        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{t("pricing.title")}</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-lg text-white/90">{t("pricing.subtitle")}</p>
+      </IndigoField>
       <PricingTable />
       <div className="mx-auto grid max-w-4xl gap-x-10 gap-y-6 sm:grid-cols-2">
         {NOTES.map((n) => (
