@@ -161,11 +161,10 @@ export function integrations(): Integration[] {
       vars: [
         { name: "STRIPE_SECRET_KEY", set: isSet(e.STRIPE_SECRET_KEY) },
         { name: "STRIPE_WEBHOOK_SECRET", set: isSet(e.STRIPE_WEBHOOK_SECRET) },
+        { name: "STRIPE_PRICE_PACK_5", set: isSet(e.STRIPE_PRICE_PACK_5), optional: true },
         { name: "STRIPE_PRICE_PACK_10", set: isSet(e.STRIPE_PRICE_PACK_10) || isSet(e.STRIPE_PRICE_CREDITS_10), optional: true },
         { name: "STRIPE_PRICE_PACK_30", set: isSet(e.STRIPE_PRICE_PACK_30), optional: true },
         { name: "STRIPE_PRICE_PACK_100", set: isSet(e.STRIPE_PRICE_PACK_100), optional: true },
-        { name: "STRIPE_PRICE_PRO", set: isSet(e.STRIPE_PRICE_PRO), optional: true },
-        { name: "STRIPE_PRICE_BUSINESS", set: isSet(e.STRIPE_PRICE_BUSINESS), optional: true },
         { name: "STRIPE_AUTOMATIC_TAX", set: e.STRIPE_AUTOMATIC_TAX, optional: true },
       ],
       docs: "https://dashboard.stripe.com/apikeys",

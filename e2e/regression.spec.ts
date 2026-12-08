@@ -108,11 +108,14 @@ test.describe("@regression", () => {
     await expect(page.getByText(/isn't valid/i)).toBeVisible();
   });
 
-  test("every subscribe and buy button has renewal and cancellation terms beside it", async ({ page }) => {
+  test("pricing sells four one-time packs, each with its one-time payment note, and no subscription", async ({ page }) => {
     await open(page, "/pricing");
-    await expect(page.getByText(/renews automatically every month/i).first()).toBeVisible();
-    await expect(page.getByText(/cancel any time in billing/i).first()).toBeVisible();
-    await expect(page.getByText(/one-time payment of/i).first()).toBeVisible();
+    await expect(page.getByTestId("pack-grid").locator("[data-testid^='pack-']")).toHaveCount(4);
+    for (const n of [5, 10, 30, 100]) await expect(page.getByTestId(`pack-${n}`)).toBeVisible();
+    await expect(page.getByTestId("pack-5")).toContainText("€17");
+    await expect(page.getByText(/one-time payment of/i)).toHaveCount(4);
+    await expect(page.getByText(/renews automatically/i)).toHaveCount(0);
+    await expect(page.getByText(/per month|\/ month|monthly/i)).toHaveCount(0);
   });
   test("a lot with no photo shows a 'no preview' tile with the logo, not a car drawing", async ({ page }) => {
     await signInAsDemo(page);

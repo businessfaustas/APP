@@ -54,13 +54,8 @@ export default function TermsPage() {
         <li>Only upload photos and information you have the right to use.</li>
       </ul>
 
-      <h2>5. Plans, credits, renewal and refunds</h2>
+      <h2>5. Credits, refunds and prices</h2>
       <ul>
-        <li>
-          <strong className="text-foreground">Subscriptions</strong> renew automatically every month at the price shown at checkout until you cancel, and are
-          billed in advance through our payment processor (Stripe). Cancel any time in Billing → Manage subscription; the plan stays active until the end of the
-          period you paid for. We don&apos;t refund partial months unless the law requires it.
-        </li>
         <li>
           <strong className="text-foreground">Credit packs</strong> are one-time payments with no renewal. Credits don&apos;t expire. Each analyzed lot uses one
           report credit; credits for analyses that fail are returned automatically.
@@ -70,9 +65,11 @@ export default function TermsPage() {
           already used for reports are not refundable. If you are a consumer in the EU or UK, your statutory rights are not affected; by starting to use paid
           credits you ask us to begin supplying the digital service immediately.
         </li>
+        <li>Prices are in euros and may include or exclude tax as shown at checkout. A price change never affects credits you have already bought.</li>
         <li>
-          Prices are in euros and may include or exclude tax as shown at checkout. We&apos;ll give at least 30 days&apos; notice of a price change before your
-          next renewal.
+          Monthly plans are no longer sold. If you subscribed to one earlier, it renews automatically every month at the price you agreed until you cancel
+          (Billing → Manage subscription), it stays active until the end of the period you paid for, and we give at least 30 days&apos; notice before changing
+          its price. We don&apos;t refund partial months unless the law requires it.
         </li>
       </ul>
 

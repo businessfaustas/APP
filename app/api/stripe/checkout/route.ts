@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import { consentRequired, errorResponse, handleApiError, json, limited, unauthorized } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth/session";
-import { isPackId } from "@/lib/billing/plans";
 import { CHECKOUT_ITEMS, ensureCustomer, isMissingCustomerError, resolvePriceId, stripe } from "@/lib/billing/stripe";
 import { taxSessionOptions } from "@/lib/billing/tax";
 import { env, features } from "@/lib/config/env";
@@ -19,7 +18,7 @@ export async function POST(req: Request) {
   if (blocked) return blocked;
   if (!user.consented) return consentRequired();
   if (!features.stripe()) return errorResponse("Billing isn't configured on this server.", 503);
-  if (user.isDemo) return errorResponse("The demo account can't buy plans — sign in with your own account.", 400);
+  if (user.isDemo) return errorResponse("The demo account can't buy credits — sign in with your own account.", 400);
   try {
     const { item } = Body.parse(await req.json());
     const price = await resolvePriceId(item);
@@ -29,10 +28,9 @@ export async function POST(req: Request) {
       return errorResponse("This purchase isn't available yet. Please try again later.", 503);
     }
     const base = env().NEXT_PUBLIC_APP_URL;
-    const pack = isPackId(item);
     const create = async (customer: string) =>
       stripe().checkout.sessions.create({
-        mode: pack ? "payment" : "subscription",
+        mode: "payment",
         customer,
         client_reference_id: user.id,
         line_items: [{ price, quantity: 1 }],
@@ -41,8 +39,8 @@ export async function POST(req: Request) {
         success_url: `${base}/app/billing?status=success`,
         cancel_url: `${base}/app/billing?status=cancelled`,
         // A pack is a one-time payment; ask Stripe for an invoice too, since business buyers need one.
-        ...(pack ? { invoice_creation: { enabled: true } } : {}),
-        metadata: pack ? { userId: user.id, kind: "PACK", pack: item } : { userId: user.id, plan: item },
+        invoice_creation: { enabled: true },
+        metadata: { userId: user.id, kind: "PACK", pack: item },
       });
     let session;
     try {

@@ -13,13 +13,19 @@ const { creditsForSession, priceFor } = await import("../stripe");
 describe("packs", () => {
   it("get cheaper per car as they get bigger", () => {
     const perCar = PACK_ORDER.map((id) => pricePerReport(PACKS[id]));
-    expect(perCar).toEqual([2.9, 2.5, 1.99]);
+    expect(perCar).toEqual([3.4, 2.9, 2.5, 1.99]);
     expect([...perCar].sort((a, b) => b - a)).toEqual(perCar);
   });
 
-  it("stay dearer per car than any monthly plan's included reports", () => {
-    const cheapestPack = pricePerReport(PACKS.PACK_100);
-    for (const id of ["PRO", "BUSINESS"] as const) expect(PLANS[id].priceMonthly / PLANS[id].monthlyCredits).toBeLessThan(cheapestPack);
+  it("start with a 5-car pack at 17 euros, which is the dearest per car", () => {
+    expect(PACK_ORDER[0]).toBe("PACK_5");
+    expect(PACKS.PACK_5).toEqual({ id: "PACK_5", reports: 5, price: 17 });
+    expect(pricePerReport(PACKS.PACK_5)).toBe(3.4);
+  });
+
+  it("are all there is to buy: the plans stay only as the limits of an old subscription", () => {
+    expect(PACK_ORDER).toEqual(["PACK_5", "PACK_10", "PACK_30", "PACK_100"]);
+    expect(PLANS.FREE.monthlyCredits).toBe(3);
   });
 
   it("formats in euros, with decimals only when needed", () => {

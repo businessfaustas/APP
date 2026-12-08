@@ -38,7 +38,6 @@ export const common: Pick<Messages, "common" | "nav"> = {
     error: "Klaida",
     toggleTheme: "Perjungti šviesų / tamsų režimą",
     somethingWrong: "Kažkas nepavyko. Bandykite dar kartą.",
-    perMonth: "/ mėn.",
     disclaimer:
       "Tai tik įvertis — ne ekspertizė, draudimo sąmata ar garantija. Prieš statydami pasitikrinkite mokesčius, dokumentų taisykles ir automobilio būklę. Už savo statymus atsakote jūs.",
   },

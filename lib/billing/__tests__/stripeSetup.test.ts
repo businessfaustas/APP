@@ -44,34 +44,36 @@ const goodPrice = (c: (typeof CATALOG)[number]) => ({
   id: `price_${c.item}`,
   currency: "eur",
   unit_amount: c.amountCents,
-  type: c.recurring ? "recurring" : "one_time",
-  recurring: c.recurring ? { interval: "month" } : null,
+  type: "one_time",
+  recurring: null,
   tax_behavior: "inclusive",
   lookup_key: c.lookupKey,
 });
 const allGoodPrices = () => Object.fromEntries(CATALOG.map((c) => [c.lookupKey, goodPrice(c)]));
 
 describe("creating the prices", () => {
-  it("creates five products, each with a description, features and a euro price with VAT included", async () => {
+  it("creates four products, each with a description, features and a euro price with VAT included", async () => {
     const { client, calls } = fakeStripe();
     const out = await createCatalog(client);
-    expect(out.map((r) => r.status)).toEqual(Array(5).fill("created"));
-    expect(calls.products).toHaveLength(5);
-    expect(calls.products[0]).toMatchObject({ name: "FlagBid: 10 cars", metadata: { flagbid_item: "PACK_10", reports: "10" } });
-    expect((calls.products[0] as { description: string }).description).toContain("10 car reports");
-    expect((calls.products[0] as { marketing_features: { name: string }[] }).marketing_features[0]).toEqual({ name: "10 full car reports" });
+    expect(out.map((r) => r.status)).toEqual(Array(4).fill("created"));
+    expect(calls.products).toHaveLength(4);
+    expect(calls.products[0]).toMatchObject({ name: "FlagBid: 5 cars", metadata: { flagbid_item: "PACK_5", reports: "5" } });
+    expect(calls.products[1]).toMatchObject({ name: "FlagBid: 10 cars", metadata: { flagbid_item: "PACK_10", reports: "10" } });
+    expect((calls.products[1] as { description: string }).description).toContain("10 car reports");
+    expect((calls.products[1] as { marketing_features: { name: string }[] }).marketing_features[0]).toEqual({ name: "10 full car reports" });
 
     const pack = calls.prices.find((p) => (p as { lookup_key: string }).lookup_key === "flagbid_pack_10")!;
     expect(pack).toMatchObject({ currency: "eur", unit_amount: 2900, tax_behavior: "inclusive" });
     expect(pack).not.toHaveProperty("recurring");
-    const pro = calls.prices.find((p) => (p as { lookup_key: string }).lookup_key === "flagbid_pro_monthly")!;
-    expect(pro).toMatchObject({ currency: "eur", unit_amount: 5900, recurring: { interval: "month" } });
+    const five = calls.prices.find((p) => (p as { lookup_key: string }).lookup_key === "flagbid_pack_5")!;
+    expect(five).toMatchObject({ currency: "eur", unit_amount: 1700, tax_behavior: "inclusive" });
+    expect(calls.prices.some((p) => /monthly/.test((p as { lookup_key: string }).lookup_key))).toBe(false); // no subscription price any more
   });
 
   it("does nothing the second time", async () => {
     const { client, calls } = fakeStripe({ prices: allGoodPrices() });
     const out = await createCatalog(client);
-    expect(out.map((r) => r.status)).toEqual(Array(5).fill("exists"));
+    expect(out.map((r) => r.status)).toEqual(Array(4).fill("exists"));
     expect(calls.products).toHaveLength(0);
     expect(calls.prices).toHaveLength(0);
   });
@@ -79,14 +81,14 @@ describe("creating the prices", () => {
   it("creates only what is missing, and flags a price with the wrong amount instead of touching it", async () => {
     const seed = allGoodPrices();
     delete seed.flagbid_pack_30;
-    seed.flagbid_pro_monthly = { ...goodPrice(CATALOG.find((c) => c.item === "PRO")!), unit_amount: 4900 };
+    seed.flagbid_pack_5 = { ...goodPrice(CATALOG.find((c) => c.item === "PACK_5")!), unit_amount: 1500 };
     const { client, calls } = fakeStripe({ prices: seed });
     const out = await createCatalog(client);
     expect(calls.products).toHaveLength(1);
     expect(out.find((r) => r.item === "PACK_30")!.status).toBe("created");
-    const pro = out.find((r) => r.item === "PRO")!;
-    expect(pro.status).toBe("mismatch");
-    expect(pro.note).toMatch(/49\.00, not 59\.00/);
+    const five = out.find((r) => r.item === "PACK_5")!;
+    expect(five.status).toBe("mismatch");
+    expect(five.note).toMatch(/15\.00, not 17\.00/);
   });
 });
 
@@ -137,7 +139,7 @@ describe("the check", () => {
     const d = await diagnoseStripe(client, { key: "sk_test_x", webhookSecretSet: true, automaticTax: true, url });
     expect(d.ok).toBe(true);
     expect(d.lines[0]).toBe("Key accepted (test mode).");
-    expect(d.lines.join(" ")).toMatch(/All 5 prices exist/);
+    expect(d.lines.join(" ")).toMatch(/All 4 prices exist/);
   });
 
   it("names every problem, problems first, for a freshly connected account", async () => {
@@ -145,7 +147,7 @@ describe("the check", () => {
     const d = await diagnoseStripe(client, { key: "sk_live_x", webhookSecretSet: false, url });
     expect(d.ok).toBe(false);
     const text = d.lines.join("\n");
-    expect(text).toMatch(/None of the 5 prices exist in this live account yet: press "Create prices"/);
+    expect(text).toMatch(/None of the 4 prices exist in this live account yet: press "Create prices"/);
     expect(text).toMatch(/No webhook points at https:\/\/app.example.com\/api\/stripe\/webhook/);
     expect(text).toMatch(/STRIPE_WEBHOOK_SECRET is not set/);
     expect(text).toMatch(/customer portal isn't set up/);

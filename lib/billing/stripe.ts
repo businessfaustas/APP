@@ -8,7 +8,7 @@ import { sendEmail } from "@/lib/email/send";
 import { log } from "@/lib/observability/log";
 import { sendAlert } from "@/lib/observability/alert";
 
-import { CHECKOUT_ITEMS, entryFor, entryForLookupKey, type CheckoutItem } from "./catalog";
+import { CHECKOUT_ITEMS, entryFor, RETIRED_PLAN_LOOKUP_KEYS, type CheckoutItem } from "./catalog";
 import { planPart } from "./credits";
 import { isPackId, PACKS, PLANS, type PlanId } from "./plans";
 
@@ -27,10 +27,8 @@ export function stripe(): Stripe {
 export function priceFor(item: CheckoutItem): string | null {
   const e = env();
   switch (item) {
-    case "PRO":
-      return e.STRIPE_PRICE_PRO ?? null;
-    case "BUSINESS":
-      return e.STRIPE_PRICE_BUSINESS ?? null;
+    case "PACK_5":
+      return e.STRIPE_PRICE_PACK_5 ?? null;
     case "PACK_10":
       return e.STRIPE_PRICE_PACK_10 ?? e.STRIPE_PRICE_CREDITS_10 ?? null;
     case "PACK_30":
@@ -66,14 +64,14 @@ export function creditsForSession(metadata: Record<string, string> | null | unde
   return null;
 }
 
-/** Which plan a subscription's price is for: by the id set in the environment, or by our lookup key. */
+/** Which (retired) plan a subscription's price is for: by the id set in the environment, or by its old lookup key. Null for anything else. */
 export function planForPrice(price: string | { id: string; lookup_key?: string | null } | null | undefined): PlanId | null {
   if (!price) return null;
   const id = typeof price === "string" ? price : price.id;
   if (id === env().STRIPE_PRICE_PRO) return "PRO";
   if (id === env().STRIPE_PRICE_BUSINESS) return "BUSINESS";
-  const item = typeof price === "string" ? null : entryForLookupKey(price.lookup_key)?.item;
-  return item === "PRO" || item === "BUSINESS" ? item : null;
+  const key = typeof price === "string" ? null : price.lookup_key;
+  return (key ? RETIRED_PLAN_LOOKUP_KEYS[key] : undefined) ?? null;
 }
 
 /** Stripe says the customer id we kept doesn't exist: it was made in the other mode (test vs live) or has been deleted. */

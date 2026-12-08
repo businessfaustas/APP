@@ -361,7 +361,6 @@ export const app: Pick<
     error: "Mokėjimo klaida",
     notConfigured: "Mokėjimai šiame serveryje nesukonfigūruoti (nustatykite {vars} aplinkos kintamuosius). Planai rodomi informacijai.",
     current: "Dabartinis",
-    upgradeTo: "Pereiti į {plan}",
     needMore: "Reikia daugiau ataskaitų?",
     packsBody: "Sumokėkite vieną kartą ir naudokite bet kada. Paketo kreditai nesibaigia.",
     buyPack: "Pirkti {n} {n:automobilį|automobilius|automobilių}",

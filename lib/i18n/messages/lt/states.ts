@@ -31,8 +31,6 @@ export const states: Pick<
     required: "Pažymėkite langelį, kad tęstumėte.",
   },
   renewal: {
-    monthly:
-      "Atnaujinama automatiškai kas mėnesį už {price}, kol atsisakysite. Atsisakyti galite bet kada: Atsiskaitymas → Tvarkyti prenumeratą; planas galioja iki apmokėto laikotarpio pabaigos. Dalinių mėnesių pinigai negrąžinami. Gali būti taikomi mokesčiai.",
     pack: "Vienkartinis {price} mokėjimas. Jokios prenumeratos ar atnaujinimo. Kreditai nesibaigia. Nepanaudotus kreditus galima grąžinti per 14 dienų nuo pirkimo.",
     trial: "Gali būti taikomi mokesčiai. Kainos nurodytos eurais.",
   },

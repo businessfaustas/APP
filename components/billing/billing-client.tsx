@@ -1,13 +1,13 @@
 "use client";
 
-import { CheckIcon, Loader2Icon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FEATURED_PACK, PACK_ORDER, PACKS, PLANS, pricePerReport, type PackId, type PlanId } from "@/lib/billing/plans";
+import { FEATURED_PACK, PACK_ORDER, PACKS, pricePerReport, type PackId, type PlanId } from "@/lib/billing/plans";
 import { useT } from "@/lib/i18n/client";
 import { INTL_LOCALE } from "@/lib/i18n/locales";
 import { rich } from "@/lib/i18n/rich";
@@ -43,7 +43,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
           <div className="font-medium">{t("billing.needMore")}</div>
           <div className="text-muted-foreground text-sm">{t("billing.packsBody")}</div>
         </div>
-        <div className="grid gap-4 md:grid-cols-3" data-testid="pack-grid">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="pack-grid">
           {PACK_ORDER.map((id: PackId) => {
             const p = PACKS[id];
             const featured = id === FEATURED_PACK;
@@ -71,49 +71,6 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
             );
           })}
         </div>
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {(Object.keys(PLANS) as PlanId[]).map((id) => {
-          const p = PLANS[id];
-          const current = id === plan;
-          const name = t(`pricing.plans.${id}.name`);
-          const features = (["f1", "f2", "f3", "f4", "f5"] as const).map((k) => t(`pricing.plans.${id}.${k}`)).filter(Boolean);
-          return (
-            <Card key={id} className={cn(current && "ring-primary ring-2")}>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  {name} {current && <Badge>{t("billing.current")}</Badge>}
-                </CardTitle>
-                <CardDescription>{t(`pricing.plans.${id}.tagline`)}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <span className="text-3xl font-semibold">{formatEur(p.priceMonthly, intl)}</span>
-                  <span className="text-muted-foreground text-sm"> {t("common.perMonth")}</span>
-                </div>
-                <ul className="space-y-1.5 text-sm">
-                  {features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <CheckIcon className="text-go mt-0.5 size-4 shrink-0" /> {f}
-                    </li>
-                  ))}
-                </ul>
-                {id !== "FREE" && !current && (
-                  <Button
-                    className="w-full"
-                    disabled={!stripeEnabled || busy !== null}
-                    onClick={() => void run(id, () => go("/api/stripe/checkout", { item: id }))}
-                  >
-                    {busy === id && <Loader2Icon className="animate-spin" />} {t("billing.upgradeTo", { plan: name })}
-                  </Button>
-                )}
-                {id !== "FREE" && !current && (
-                  <p className="text-muted-foreground text-xs leading-relaxed">{t("renewal.monthly", { price: formatEur(p.priceMonthly, intl) })}</p>
-                )}
-              </CardContent>
-            </Card>
-          );
-        })}
       </div>
       {hasCustomer && (
         <div className="flex justify-end">

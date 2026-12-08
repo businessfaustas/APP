@@ -36,7 +36,6 @@ export const common = {
     error: "Error",
     toggleTheme: "Toggle light/dark mode",
     somethingWrong: "Something went wrong. Please try again.",
-    perMonth: "/ month",
     disclaimer:
       "Estimates only — not an appraisal, insurance estimate or guarantee. Verify fees, title rules and vehicle condition before bidding. You are responsible for your bids.",
   },

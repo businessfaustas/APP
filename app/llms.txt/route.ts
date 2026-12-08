@@ -23,11 +23,11 @@ export function GET() {
 ## Pricing
 - Free: ${PLANS.FREE.monthlyCredits} reports, no card.
 - Prepaid credit packs, credits never expire: ${packs}.
-- Monthly plans: Pro €${PLANS.PRO.priceMonthly}/month (${PLANS.PRO.monthlyCredits} reports), Business €${PLANS.BUSINESS.priceMonthly}/month (${PLANS.BUSINESS.monthlyCredits} reports). Cancel any time.
+- No subscription: you buy a pack once, there is nothing to renew.
 
 ## Pages
 - [Home](${base}/): what FlagBid does, a sample report, FAQ
-- [Pricing](${base}/pricing): packs and plans
+- [Pricing](${base}/pricing): credit packs
 - [Terms of Service](${base}/terms)
 - [Privacy Policy](${base}/privacy)
 - [Copyright / DMCA](${base}/dmca)

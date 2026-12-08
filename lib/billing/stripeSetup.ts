@@ -25,12 +25,11 @@ function mismatch(entry: CatalogEntry, p: Stripe.Price): string | null {
   const wrong: string[] = [];
   if (p.currency !== "eur") wrong.push(`currency is ${p.currency.toUpperCase()}, not EUR`);
   if (p.unit_amount !== entry.amountCents) wrong.push(`amount is ${((p.unit_amount ?? 0) / 100).toFixed(2)}, not ${(entry.amountCents / 100).toFixed(2)}`);
-  if (entry.recurring && p.recurring?.interval !== "month") wrong.push("it is not a monthly subscription price");
-  if (!entry.recurring && p.type !== "one_time") wrong.push("it is not a one-time price");
+  if (p.type !== "one_time") wrong.push("it is not a one-time price");
   return wrong.length ? `This price ${wrong.join(" and ")}. Archive it in Stripe (Product catalogue), then create the prices again.` : null;
 }
 
-/** Creates the five products and prices, skipping any that already exist. Safe to run again. */
+/** Creates a product and a price for each pack, skipping any that already exist. Safe to run again. */
 export async function createCatalog(client: Stripe = stripe()): Promise<PriceResult[]> {
   const out: PriceResult[] = [];
   for (const entry of CATALOG) {
@@ -55,7 +54,6 @@ export async function createCatalog(client: Stripe = stripe()): Promise<PriceRes
       nickname: entry.name,
       // The price on the card is the price the customer pays; Stripe works the VAT out of it.
       tax_behavior: "inclusive",
-      ...(entry.recurring ? { recurring: { interval: "month" as const } } : {}),
       metadata: { flagbid_item: entry.item },
     });
     out.push({ item: entry.item, name: entry.name, priceId: price.id, status: "created" });
@@ -111,7 +109,7 @@ export interface StripeCheck {
   lines: string[];
 }
 
-/** Reads (never writes) the Stripe account: key mode, the five prices, the webhook, tax and the customer portal. */
+/** Reads (never writes) the Stripe account: key mode, the prices, the webhook, tax and the customer portal. */
 export async function diagnoseStripe(
   client: Stripe = stripe(),
   opts: { key?: string; webhookSecretSet?: boolean; automaticTax?: boolean; url?: string } = {},
@@ -180,7 +178,7 @@ export async function diagnoseStripe(
     const portal = await client.billingPortal.configurations.list({ limit: 1, is_default: true });
     if (portal.data.length === 0)
       problems.push(
-        "The customer portal isn't set up: Stripe → Settings → Billing → Customer portal → Save (customers can't cancel or update cards until then).",
+        "The customer portal isn't set up: Stripe → Settings → Billing → Customer portal → Save (customers can't open their invoices or update their billing details until then).",
       );
     else good.push("The customer portal is set up.");
   } catch {

@@ -26,8 +26,6 @@ export const states = {
     required: "Tick the box above to continue.",
   },
   renewal: {
-    monthly:
-      "Renews automatically every month at {price} until you cancel. Cancel any time in Billing → Manage subscription; your plan stays active until the end of the period you paid for. Partial months aren't refunded. Taxes may apply.",
     pack: "One-time payment of {price}. No subscription and no renewal. Credits never expire. Unused credits can be refunded within 14 days of purchase.",
     trial: "Taxes may apply. Prices are in euros.",
   },

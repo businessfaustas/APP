@@ -34,14 +34,14 @@ describe("finding the price to charge", () => {
 
   it("is null when Stripe has no such price, and tries again next time", async () => {
     sdk.list.mockResolvedValue({ data: [] });
-    expect(await resolvePriceId("BUSINESS")).toBeNull();
-    expect(await resolvePriceId("BUSINESS")).toBeNull();
+    expect(await resolvePriceId("PACK_5")).toBeNull();
+    expect(await resolvePriceId("PACK_5")).toBeNull();
     expect(sdk.list).toHaveBeenCalledTimes(2);
   });
 });
 
-describe("which plan a subscription is for", () => {
-  it("knows our plans by lookup key, so no price id has to be configured", () => {
+describe("which plan an old subscription is for", () => {
+  it("knows the retired plans by lookup key, so no price id has to be configured", () => {
     envMock.values = {};
     expect(planForPrice({ id: "price_x", lookup_key: "flagbid_pro_monthly" })).toBe("PRO");
     expect(planForPrice({ id: "price_y", lookup_key: "flagbid_business_monthly" })).toBe("BUSINESS");

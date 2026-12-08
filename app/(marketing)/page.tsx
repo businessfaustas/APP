@@ -226,8 +226,6 @@ export default async function LandingPage() {
       offers: [
         { name: "Free", price: 0, description: `${PLANS.FREE.monthlyCredits} free reports` },
         ...PACK_ORDER.map((id) => ({ name: `${PACKS[id].reports} reports`, price: PACKS[id].price, description: "Prepaid credits that never expire" })),
-        { name: "Pro (monthly)", price: PLANS.PRO.priceMonthly },
-        { name: "Business (monthly)", price: PLANS.BUSINESS.priceMonthly },
       ],
     }),
     faqSchema(FAQ.map((n) => ({ q: t(`landing.q${n}`), a: t(`landing.a${n}`) }))),
