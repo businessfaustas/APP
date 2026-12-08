@@ -166,12 +166,12 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
           <div className="relative mt-8 h-44 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-32">
             <div aria-hidden="true" className="pointer-events-none absolute bottom-[2.1rem] left-[1%] hidden h-9 w-[44%] rounded-[50%] bg-[#0a0a46]/60 blur-xl lg:block" />
             <Image
-              src="/cars/suv-tesla.webp"
+              src="/cars/coupe-crashed.webp"
               alt=""
               width={900}
-              height={315}
-              sizes="(min-width: 1024px) 46vw, 1px"
-              className="rise pointer-events-none absolute bottom-[2.4rem] -left-[1%] hidden w-[48%] drop-shadow-[0_22px_22px_rgba(10,10,60,0.55)] lg:block"
+              height={284}
+              sizes="(min-width: 1024px) 48vw, 1px"
+              className="rise pointer-events-none absolute bottom-[2.4rem] -left-[1%] hidden w-[50%] drop-shadow-[0_22px_22px_rgba(10,10,60,0.55)] lg:block"
               style={{ ["--i" as string]: 4 }}
             />
             <PriceRuler t={t} maxBid={maxBid} breakEven={breakEven} />
