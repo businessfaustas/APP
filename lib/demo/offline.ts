@@ -7,9 +7,10 @@ import { placeholderFeeSchedule } from "@/lib/calc/placeholderFees";
 import { assemble } from "@/lib/pipeline/assemble";
 
 import { findDemoFixtureById } from "./fixtures";
+import { SHOWCASE_ONLY_FIXTURES } from "./showcaseLots";
 
 export function runDemoFixtureOffline(id: string, now: Date) {
-  const fx = findDemoFixtureById(id);
+  const fx = findDemoFixtureById(id) ?? SHOWCASE_ONLY_FIXTURES.find((f) => f.id === id) ?? null;
   if (!fx) throw new Error(`Unknown demo fixture ${id}`);
   const listing = fx.listing(now);
   const yard = fx.source === "IAAI" ? "IAAI" : "COPART";

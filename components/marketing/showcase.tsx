@@ -1,17 +1,22 @@
 "use client";
 
 import { ScanLineIcon } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 
 import { ScoreRing } from "@/components/report/deal-card";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import type { BodyType } from "@/components/vehicle/car-art";
-import { CarLobby } from "@/components/vehicle/car-lobby";
+import { CarLobby, type LobbyProfile } from "@/components/vehicle/car-lobby";
 import type { VerdictValue } from "@/lib/calc/types";
 import type { DamageZone } from "@/lib/domain/schemas";
 import { useT } from "@/lib/i18n/client";
 import { cn, formatUsd } from "@/lib/utils";
+import { lookFor, type CarLook } from "@/lib/vehicle/looks";
 
-export interface ShowcaseData {
+/** One car of the card and the sample lot whose numbers it shows. */
+export interface ShowcaseCar {
+  /** The car photo's path (a CarLook holds a RegExp, which cannot cross from the server, so the card finds the photo by path). */
+  src: string;
   title: string;
   source: string;
   verdict: VerdictValue;
@@ -19,20 +24,39 @@ export interface ShowcaseData {
   score: number;
   repair: number;
   zones: { zone: DamageZone; severity: number }[];
-  paint: string;
   body: BodyType;
+}
+
+export interface ShowcaseData {
+  /** In the order they take turns; the first is on show when the page loads. */
+  cars: ShowcaseCar[];
 }
 
 const TONE = { GO: "go", BE_CAUTIOUS: "caution", WALK_AWAY: "stop" } as const;
 
 /**
- * The product in one picture: cars taking turns on the studio floor to be scanned (the wrecked one shows what the
- * scan finds), with the three things a report gives you floating around it. Always rendered as a dark studio shot, in either theme.
- * Numbers come from the real calculation of the demo lot, so they match the sample report.
+ * The product in one picture: cars taking turns on the studio floor to be scanned (the damaged ones show what the scan
+ * finds), with the three things a report gives you floating around them. Each car has its own lot behind it, so when the car
+ * changes, so do the name, the verdict, the bid limit, the damage and the score. Always rendered as a dark studio shot, in either
+ * theme. Numbers come from the real calculation of the sample lots (the first, the Audi A3, is the one in the sample report).
  */
 export function Showcase({ data, className }: { data: ShowcaseData; className?: string }) {
   const t = useT();
-  const top = [...data.zones].sort((a, b) => b.severity - a.severity).slice(0, 3);
+  const [src, setSrc] = useState(data.cars[0]?.src);
+  const looks = useMemo(() => data.cars.map((c) => lookFor(c.src)).filter((l): l is CarLook => l !== null), [data.cars]);
+  const byLook = useMemo(() => new Map(data.cars.map((c) => [c.src, c])), [data.cars]);
+  const profile = useCallback(
+    (look: CarLook): LobbyProfile | undefined => {
+      const c = byLook.get(look.src);
+      // The scan marks what it found on this car's own lot.
+      return c ? { body: c.body, tone: TONE[c.verdict], zones: c.zones } : undefined;
+    },
+    [byLook],
+  );
+  const onActive = useCallback((look: CarLook) => setSrc(look.src), []);
+  const car = (src ? byLook.get(src) : undefined) ?? data.cars[0];
+  if (!car) return null;
+  const top = [...car.zones].sort((a, b) => b.severity - a.severity).slice(0, 3);
   return (
     <div
       className={cn(
@@ -59,8 +83,12 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
           <span className="bg-go absolute inline-flex size-full animate-ping rounded-full opacity-60" />
           <span className="bg-go relative inline-flex size-2 rounded-full" />
         </span>
-        <span className="truncate">{data.title}</span>
-        <span className="text-muted-foreground hidden sm:inline">· {data.source}</span>
+        <span key={car.src} className="fade-in truncate">
+          {car.title}
+        </span>
+        <span key={`${car.src}-source`} className="fade-in text-muted-foreground hidden sm:inline">
+          · {car.source}
+        </span>
       </div>
       <div
         className="rise text-muted-foreground absolute top-4 right-4 hidden items-center gap-1.5 text-xs sm:top-5 sm:right-5 sm:flex"
@@ -70,14 +98,16 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
       </div>
 
       <div className="absolute inset-x-[7%] top-[20%] sm:top-[17%]">
-        <CarLobby body={data.body} zones={data.zones} tone={TONE[data.verdict]} scanning label={data.title} />
+        <CarLobby looks={looks} profile={profile} onActive={onActive} body={car.body} tone={TONE[car.verdict]} scanning label={car.title} />
       </div>
 
       <div className="rise absolute bottom-4 left-4 sm:bottom-5 sm:left-5" style={{ ["--i" as string]: 3 }}>
         <div className="float rounded-2xl border border-white/10 bg-[#11131d]/85 p-3.5 shadow-xl backdrop-blur sm:p-4">
-          <VerdictBadge verdict={data.verdict} />
-          <div className="eyebrow mt-2.5 max-w-[8.5rem] leading-snug">{t("report.doNotBidAbove")}</div>
-          <div className="display text-3xl sm:text-4xl">{data.maxBid !== null ? formatUsd(data.maxBid) : "—"}</div>
+          <div key={car.src} className="fade-in">
+            <VerdictBadge verdict={car.verdict} />
+            <div className="eyebrow mt-2.5 max-w-[8.5rem] leading-snug">{t("report.doNotBidAbove")}</div>
+            <div className="display text-3xl sm:text-4xl">{car.maxBid !== null ? formatUsd(car.maxBid) : "—"}</div>
+          </div>
         </div>
       </div>
 
@@ -88,7 +118,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
             style={{ animationDelay: "0.9s" }}
           >
             <div className="eyebrow">{t("report.damageCard")}</div>
-            <ul className="mt-2 space-y-2">
+            <ul key={car.src} className="fade-in mt-2 space-y-2">
               {top.map((z) => (
                 <li key={z.zone} className="space-y-1">
                   <div className="flex justify-between gap-2 text-xs">
@@ -106,12 +136,14 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
             </ul>
             <div className="mt-3 flex items-baseline justify-between border-t border-white/10 pt-2.5 text-xs">
               <span className="text-muted-foreground">{t("report.repairEstimate")}</span>
-              <span className="num font-semibold">{formatUsd(data.repair)}</span>
+              <span key={car.src} className="fade-in num font-semibold">
+                {formatUsd(car.repair)}
+              </span>
             </div>
           </div>
         )}
         <div className="float rounded-2xl border border-white/10 bg-[#11131d]/85 p-3 shadow-xl backdrop-blur" style={{ animationDelay: "1.7s" }}>
-          <ScoreRing score={data.score} size={68} />
+          <ScoreRing score={car.score} size={68} />
         </div>
       </div>
     </div>

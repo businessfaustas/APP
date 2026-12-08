@@ -33,12 +33,12 @@ export interface DemoFixture {
   photos: DemoPhotoSpec[];
 }
 
-const h = (low: number, mid: number, high: number): HoursRange => ({ low, mid, high });
-const pr = (low: number, mid: number, high: number): PriceRange => ({ low, mid, high });
+export const h = (low: number, mid: number, high: number): HoursRange => ({ low, mid, high });
+export const pr = (low: number, mid: number, high: number): PriceRange => ({ low, mid, high });
 const Z = h(0, 0, 0);
 
 type LineSpec = Partial<RepairLineItem> & Pick<RepairLineItem, "id" | "partName" | "zone">;
-function line(spec: LineSpec): RepairLineItem {
+export function line(spec: LineSpec): RepairLineItem {
   return {
     kind: "PART",
     partKey: null,
@@ -61,19 +61,19 @@ function line(spec: LineSpec): RepairLineItem {
     ...spec,
   };
 }
-function sublet(spec: LineSpec & { price: PriceRange }): RepairLineItem {
+export function sublet(spec: LineSpec & { price: PriceRange }): RepairLineItem {
   const { price, ...rest } = spec;
   return line({ kind: "SUBLET", action: "REPAIR", origin: "RULE", prices: { OEM_NEW: null, AFTERMARKET: price, USED: null }, ...rest });
 }
 
-function saleIn(now: Date, days: number, hourUtc: number): string {
+export function saleIn(now: Date, days: number, hourUtc: number): string {
   const d = new Date(now);
   d.setUTCDate(d.getUTCDate() + days);
   d.setUTCHours(hourUtc, 0, 0, 0);
   return d.toISOString();
 }
 
-function comps(prices: [number, number, number][], city: string, state: string): Comp[] {
+export function comps(prices: [number, number, number][], city: string, state: string): Comp[] {
   // [asking price, mileage, distance]
   return prices.map(([price, mileage, distance], i) => ({
     price,
@@ -90,7 +90,7 @@ function comps(prices: [number, number, number][], city: string, state: string):
   }));
 }
 
-function baseDamage(partial: Partial<DamageAssessment>): DamageAssessment {
+export function baseDamage(partial: Partial<DamageAssessment>): DamageAssessment {
   return {
     photo_coverage: { angles_present: [], missing_critical_angles: [], image_quality: "good" },
     photos: [],
@@ -115,7 +115,7 @@ function baseDamage(partial: Partial<DamageAssessment>): DamageAssessment {
   };
 }
 
-function listingBase(partial: Partial<NormalizedListing>): NormalizedListing {
+export function listingBase(partial: Partial<NormalizedListing>): NormalizedListing {
   return {
     source: "COPART",
     sourceUrl: null,
@@ -154,7 +154,7 @@ function listingBase(partial: Partial<NormalizedListing>): NormalizedListing {
   };
 }
 
-function vehicleBase(partial: Partial<VehicleInfo>): VehicleInfo {
+export function vehicleBase(partial: Partial<VehicleInfo>): VehicleInfo {
   return {
     vin: null,
     year: null,

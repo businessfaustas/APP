@@ -23,6 +23,30 @@ test("the landing page shows a lobby of cars that take turns, with no buttons on
   await expect(lobby.getByRole("button")).toHaveCount(0);
 });
 
+test("the card beside the headline shows each car's own lot: the name, bid limit and score change with the car", async ({ page }) => {
+  await open(page, "/");
+  const lobby = page.getByTestId("car-lobby").first();
+  const card = lobby.locator("xpath=ancestor::div[contains(@class,'top-line')][1]");
+  const seen = new Map<string, string>();
+  for (let i = 0; i < 60 && seen.size < 3; i++) {
+    const src = await lobby.locator('[data-active="true"]').getAttribute("data-src");
+    if (src && !seen.has(src)) {
+      await page.waitForTimeout(700); // the card follows the car a moment after it slides in
+      seen.set(src, await card.innerText());
+    }
+    await page.waitForTimeout(500);
+  }
+  expect(seen.size, "three different cars took a turn").toBe(3);
+  const texts = [...seen.values()];
+  const bids = texts.map((t) => /\$[\d,]+/.exec(t)?.[0]);
+  expect(new Set(bids).size, `a different bid limit for each car: ${bids.join(" ")}`).toBe(3);
+  expect(texts[0]).toContain("2019 Audi A3");
+  expect(texts[0]).toContain("$3,100");
+  expect(texts.join(" ")).toContain("Audi RS6 Avant");
+  expect(texts.join(" ")).toContain("Tesla Model 3");
+  expect(seen.has("/cars/coupe.webp"), "the low-resolution yellow coupe is gone").toBe(false);
+});
+
 test("signed-out visitors are sent to sign in, keeping where they were going", async ({ page }) => {
   await page.goto("/app/watchlist");
   await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fwatchlist/);

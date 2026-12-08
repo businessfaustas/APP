@@ -10,6 +10,13 @@ import { lobbyOrder, type CarLook } from "@/lib/vehicle/looks";
 import { CarArt, type BodyType, type Tone } from "./car-art";
 
 const INTERVAL_MS = 3800;
+
+/** What one car of a custom lobby (the `looks` prop) needs beyond its photo: the body its markers sit on, its glow, the damage found on it. */
+export interface LobbyProfile {
+  body?: BodyType;
+  tone?: Tone;
+  zones?: { zone: DamageZone; severity: number }[];
+}
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** True for people who asked their device for less motion; follows the setting live, and is false while rendering on the server. */
@@ -30,7 +37,11 @@ function useReducedMotion(): boolean {
  * instead of one car sitting there forever. It fills the same 400 : 180 stage as `CarArt`, so it can be dropped in
  * wherever that is used.
  *
- *  - Damage markers only ever go on the wrecked showcase sedan (or on `lock`): a clean car is never marked.
+ *  - In the default line-up, damage markers only go on a damaged showcase photo (the wrecked sedan takes the `zones` it is given,
+ *    the scratched wagon always shows where its own scratches are) or on `lock`: a clean car is never marked.
+ *  - `looks` replaces the whole line-up with its own cars in its own order (the landing page's card), `profile` says what is
+ *    true of each (body, glow colour, the damage found on that lot, which is then marked on its photo), and `onActive` is told
+ *    whenever a car takes its turn, so what is shown beside the cars can change with them.
  *  - `lock` stops the show on one car, with its markers, for when the scan has found the real lot's damage.
  *  - It never moves for people who asked for reduced motion, and it holds still while the mouse is on it. The cars
  *    beyond the first load a moment after the page does.
@@ -45,6 +56,9 @@ export function CarLobby({
   intervalMs = INTERVAL_MS,
   className,
   label,
+  looks,
+  profile,
+  onActive,
 }: {
   /** The car to start on (default: the wrecked showcase sedan). */
   first?: CarLook;
@@ -57,9 +71,15 @@ export function CarLobby({
   intervalMs?: number;
   className?: string;
   label?: string;
+  /** Show only these cars, in this order (keep the array the same between renders). */
+  looks?: CarLook[];
+  /** What is true of each car in `looks`. */
+  profile?: (look: CarLook) => LobbyProfile | undefined;
+  /** Called with the car that is on show, at the start and every time it changes. */
+  onActive?: (look: CarLook) => void;
 }) {
   const t = useT();
-  const order = useMemo(() => lobbyOrder(first), [first]);
+  const order = useMemo(() => looks ?? lobbyOrder(first), [looks, first]);
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [engaged, setEngaged] = useState(false);
@@ -70,6 +90,11 @@ export function CarLobby({
   const cars = locked ? [lock!] : loaded ? order : order.slice(0, 1);
   const n = cars.length;
   const active = locked ? 0 : index % n;
+
+  const shown = cars[active];
+  useEffect(() => {
+    if (shown) onActive?.(shown);
+  }, [shown, onActive]);
 
   useEffect(() => {
     const wake = window.setTimeout(() => setLoaded(true), 700);
@@ -94,6 +119,8 @@ export function CarLobby({
         {cars.map((car, k) => {
           const rel = (k - active + n) % n;
           const state = rel === 0 ? "active" : rel === n - 1 ? "leaving" : "waiting";
+          const own = profile?.(car);
+          const marks = locked ? zones : (own?.zones ?? (car.damaged ? (car.marks ?? zones) : []));
           return (
             <div
               key={car.src}
@@ -107,7 +134,7 @@ export function CarLobby({
                 state === "waiting" && "invisible translate-x-[8%] opacity-0 motion-reduce:translate-x-0",
               )}
             >
-              <CarArt look={car} body={body} tone={tone} zones={car.damaged || locked ? zones : []} scanning={scanning && state === "active"} />
+              <CarArt look={car} body={own?.body ?? body} tone={own?.tone ?? tone} zones={marks} scanning={scanning && state === "active"} />
             </div>
           );
         })}

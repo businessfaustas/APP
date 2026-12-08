@@ -4,14 +4,14 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { CAR_LOOKS, HERO_LOOK, LOBBY_LOOKS, lobbyOrder, pickCarLook } from "../looks";
+import { CAR_LOOKS, HERO_LOOK, LOBBY_LOOKS, lobbyOrder, lookFor, pickCarLook, SCRATCHED_LOOK } from "../looks";
 
 describe("pickCarLook", () => {
   it("shows the photo closest to the listing's paint colour", () => {
     expect(pickCarLook("sedan", "#1f3566").src).toBe("/cars/sedan-blue.webp");
     expect(pickCarLook("sedan", "#7c8494").src).toBe("/cars/sedan.webp");
     expect(pickCarLook("coupe", "#d2632a").src).toBe("/cars/coupe-orange.webp");
-    expect(pickCarLook("coupe", "#dfb637").src).toBe("/cars/coupe.webp");
+    expect(pickCarLook("coupe", "#dfb637").src).toBe("/cars/coupe-orange.webp"); // the only coupe photo now
     expect(pickCarLook("suv", "#d2632a").src).toBe("/cars/suv.webp");
     expect(["/cars/suv-volvo.webp", "/cars/suv-tesla.webp"]).toContain(pickCarLook("suv", "#e8ebf0").src);
   });
@@ -34,14 +34,21 @@ describe("pickCarLook", () => {
     expect(used.size).toBeGreaterThan(1);
   });
 
-  it("never picks the wrecked showcase car for a real lot", () => {
+  it("never picks a damaged showcase car for a real lot", () => {
     for (const body of ["sedan", "suv", "coupe", "pickup"] as const) {
       expect(CAR_LOOKS[body].map((l) => l.src)).not.toContain(HERO_LOOK.src);
+      expect(CAR_LOOKS[body].map((l) => l.src)).not.toContain(SCRATCHED_LOOK.src);
     }
   });
 
+  it("no longer has the low-resolution yellow coupe", () => {
+    const all = [...Object.values(CAR_LOOKS).flat(), ...LOBBY_LOOKS].map((l) => l.src);
+    expect(all).not.toContain("/cars/coupe.webp");
+    expect(existsSync(join(process.cwd(), "public/cars/coupe.webp"))).toBe(false);
+  });
+
   it("the lobby shows every car photo exactly once, wrecked showcase sedan first", () => {
-    const every = [HERO_LOOK, ...Object.values(CAR_LOOKS).flat()].map((l) => l.src);
+    const every = [HERO_LOOK, SCRATCHED_LOOK, ...Object.values(CAR_LOOKS).flat()].map((l) => l.src);
     // the SUVs stand in for pickups, so the same list appears twice in CAR_LOOKS
     const unique = [...new Set(every)];
     expect(LOBBY_LOOKS.map((l) => l.src).sort()).toEqual(unique.sort());
@@ -49,8 +56,16 @@ describe("pickCarLook", () => {
     expect(LOBBY_LOOKS[0]).toBe(HERO_LOOK);
   });
 
-  it("only the wrecked showcase car is marked as damaged", () => {
-    expect(LOBBY_LOOKS.filter((l) => l.damaged).map((l) => l.src)).toEqual([HERO_LOOK.src]);
+  it("only the two showcase cars are marked as damaged, and the scratched one says where", () => {
+    expect(LOBBY_LOOKS.filter((l) => l.damaged).map((l) => l.src)).toEqual([HERO_LOOK.src, SCRATCHED_LOOK.src]);
+    expect(SCRATCHED_LOOK.marks?.[0]?.zone).toBe("right_side");
+    expect(HERO_LOOK.marks).toBeUndefined();
+  });
+
+  it("finds a photo from its path", () => {
+    expect(lookFor("/cars/wagon-scratched.webp")).toBe(SCRATCHED_LOOK);
+    expect(lookFor("/cars/sedan-wrecked.webp")).toBe(HERO_LOOK);
+    expect(lookFor("/cars/nope.webp")).toBeNull();
   });
 
   it("lobbyOrder puts a given car first without repeating it", () => {
@@ -69,7 +84,7 @@ describe("pickCarLook", () => {
   });
 
   it("every photo exists, is a WebP with transparency, and has the proportions the page assumes", async () => {
-    for (const looks of [...Object.values(CAR_LOOKS), [HERO_LOOK]]) {
+    for (const looks of [...Object.values(CAR_LOOKS), [HERO_LOOK, SCRATCHED_LOOK]]) {
       for (const look of looks) {
         const file = join(process.cwd(), "public", look.src);
         expect(existsSync(file), look.src).toBe(true);
