@@ -211,6 +211,8 @@ export const marketing: Pick<Messages, "site" | "landing" | "pricing" | "legal" 
       rateLimited: "Per daug bandymų. Palaukite kelias minutes ir bandykite dar kartą.",
       weakPassword: "Per lengvai atspėjamas slaptažodis. Pabandykite ilgesnį.",
       alreadyRegistered: "Paskyra su šiuo el. paštu jau yra. Prisijunkite arba atkurkite slaptažodį.",
+      phoneUsed: "Šis telefono numeris jau priskirtas paskyrai. Prisijunkite arba naudokite savo numerį.",
+      emailUsed: "Šis el. paštas jau turi paskyrą (taškai „Gmail“ adrese ir „+“ dalys naujo adreso nesukuria). Prisijunkite arba atkurkite slaptažodį.",
       generic: "Kažkas nepavyko. Bandykite dar kartą.",
     },
   },

@@ -31,11 +31,17 @@ export function planPart(balance: { creditsRemaining: number; packCredits: numbe
  * Compare-and-set on the reset date, so two requests arriving together can't both grant it.
  */
 export async function ensureMonthlyCredits(userId: string): Promise<void> {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { plan: true, creditsRemaining: true, packCredits: true, creditsResetAt: true } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { plan: true, creditsRemaining: true, packCredits: true, creditsResetAt: true, trialStatus: true },
+  });
   if (!user) return;
   const due = !user.creditsResetAt || Date.now() - user.creditsResetAt.getTime() > MONTH_MS;
   if (!due) return;
-  const allowance = PLANS[user.plan as PlanId].monthlyCredits;
+  // An account whose free reports were withheld (another account already used its phone number or email, or it has no phone number
+  // yet) gets no free top-up either: the monthly refill of the Free plan is the same free trial, month after month.
+  const withheld = user.plan === "FREE" && user.trialStatus !== "GRANTED";
+  const allowance = withheld ? 0 : PLANS[user.plan as PlanId].monthlyCredits;
   const grant = Math.max(0, allowance - planPart(user));
   const claimed = await prisma.user.updateMany({
     where: { id: userId, creditsResetAt: user.creditsResetAt },

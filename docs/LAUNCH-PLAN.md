@@ -19,6 +19,7 @@ Anything pasted into a chat, a screenshot or a document should be treated as lea
 | --- | --- |
 | **Rotate your ScrapingBee API key** (ScrapingBee dashboard → regenerate), then set the new one only in Vercel as `SCRAPINGBEE_API_KEY` | The old key was pasted into an AI chat during development |
 | Rotate any other key you ever pasted into an AI tool, an email or a ticket (Stripe, Supabase `service_role`, Anthropic, database password) | A transcript is outside your control |
+| Set `APP_SECRET` once, before launch (`openssl rand -hex 32`), and never change it. It keys the hashes that remember which phone numbers and emails already had the free reports; a new value makes the app forget them | Without it a key is derived from the database URL, which stops matching if you ever rotate the database password |
 | Never put keys in the repository. `node scripts/secret-scan.mjs --history` checks every file and every past commit (last run: clean) | CI runs it on every push |
 
 ---

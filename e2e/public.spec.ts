@@ -47,6 +47,14 @@ test("the card beside the headline shows each car's own lot: the name, bid limit
   expect(seen.has("/cars/coupe.webp"), "the low-resolution yellow coupe is gone").toBe(false);
 });
 
+test("the sign-up check answers yes or no for a phone number and an email, and refuses nonsense", async ({ request }) => {
+  const ok = await request.post("/api/auth/trial-check", { data: { email: "nobody.e2e@example.com", phone: "+37060099911" } });
+  expect(ok.status()).toBe(200);
+  expect(await ok.json()).toEqual({ phoneTaken: false, emailTaken: false });
+  expect((await request.post("/api/auth/trial-check", { data: { email: "not-an-email", phone: "+37060099911" } })).status()).toBe(400);
+  expect((await request.post("/api/auth/trial-check", { data: { email: "nobody.e2e@example.com", phone: "123" } })).status()).toBe(400);
+});
+
 test("signed-out visitors are sent to sign in, keeping where they were going", async ({ page }) => {
   await page.goto("/app/watchlist");
   await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fwatchlist/);

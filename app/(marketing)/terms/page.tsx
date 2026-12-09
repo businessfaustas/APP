@@ -65,6 +65,11 @@ export default function TermsPage() {
           already used for reports are not refundable. If you are a consumer in the EU or UK, your statutory rights are not affected; by starting to use paid
           credits you ask us to begin supplying the digital service immediately.
         </li>
+        <li>
+          <strong className="text-foreground">Free reports</strong> are for one account per person: a phone number and an email address can receive them once.
+          Making further accounts to get more free reports (with another email address, a Gmail alias, or the same phone number after deleting an account) is
+          not allowed, and such accounts get none. Credits you buy are not affected.
+        </li>
         <li>Prices are in euros and may include or exclude tax as shown at checkout. A price change never affects credits you have already bought.</li>
         <li>
           Monthly plans are no longer sold. If you subscribed to one earlier, it renews automatically every month at the price you agreed until you cancel

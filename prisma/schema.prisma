@@ -102,6 +102,7 @@ model User {
   termsAcceptedAt  DateTime? // accepted the Terms and Privacy Policy
   termsVersion     String? // which version of the legal pages they accepted
   emailOptOut      Boolean            @default(false) // unsubscribed from non-essential email
+  trialStatus      TrialStatus        @default(GRANTED) // whether this account has the free reports (see TrialClaim)
   createdAt        DateTime           @default(now())
   settings         UserSettings?
   analyses         Analysis[]
@@ -110,6 +111,33 @@ model User {
   deals            DealJournalEntry[]
   ledger           CreditLedger[]
   exportProfiles   ExportProfile[]
+}
+
+/// Whether an account gets the free reports. GRANTED: yes. NEEDS_PHONE: signed up without a phone number (Google sign-in), so
+/// none yet. USED: this phone number or email address already had its free reports on another account.
+enum TrialStatus {
+  GRANTED
+  NEEDS_PHONE
+  USED
+}
+
+enum TrialClaimKind {
+  PHONE
+  EMAIL
+}
+
+/// A phone number or email address that has had the free reports. Only a keyed hash is stored (of the E.164 phone number, or of the
+/// email with dots and "+tags" removed), so it can say "already used" without keeping the number. There is deliberately no foreign
+/// key to User: deleting an account must not hand its phone number a new free trial.
+model TrialClaim {
+  id        String         @id @default(cuid())
+  kind      TrialClaimKind
+  hash      String
+  userId    String // the account that holds it; the row outlives that account
+  createdAt DateTime       @default(now())
+
+  @@unique([kind, hash])
+  @@index([userId])
 }
 
 model UserSettings {

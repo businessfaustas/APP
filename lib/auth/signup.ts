@@ -5,7 +5,16 @@
 import { normalizeCountry } from "@/lib/geo/countries";
 
 export type FieldError =
-  "nameRequired" | "nameTooLong" | "emailInvalid" | "phoneInvalid" | "countryRequired" | "passwordShort" | "passwordLong" | "passwordSameAsEmail";
+  | "nameRequired"
+  | "nameTooLong"
+  | "emailInvalid"
+  | "emailUsed"
+  | "phoneInvalid"
+  | "phoneUsed"
+  | "countryRequired"
+  | "passwordShort"
+  | "passwordLong"
+  | "passwordSameAsEmail";
 
 export const NAME_MAX = 80;
 export const PASSWORD_MIN = 8;
@@ -43,6 +52,25 @@ export function normalizePhone(raw: unknown): string | null {
   let s = raw.trim().replace(/[\s().-]/g, "");
   if (s.startsWith("00")) s = `+${s.slice(2)}`;
   return /^\+[1-9]\d{7,14}$/.test(s) ? s : null;
+}
+
+/**
+ * The one address behind the many ways to write it, so one person can't make a string of "different" accounts out of one inbox:
+ * lower case, anything after a "+" in the name dropped ("jonas+2@x.com"), and for Gmail also the dots ("j.o.n.as@gmail.com") and
+ * the googlemail.com spelling. Returns "" for something that is not an address. Not for sending mail: only for comparing.
+ */
+export function canonicalEmail(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const s = raw.trim().toLowerCase();
+  const at = s.lastIndexOf("@");
+  if (at < 1 || at === s.length - 1) return "";
+  let local = s.slice(0, at);
+  let domain = s.slice(at + 1);
+  if (domain === "googlemail.com") domain = "gmail.com";
+  const plus = local.indexOf("+");
+  if (plus >= 0) local = local.slice(0, plus);
+  if (domain === "gmail.com") local = local.replace(/\./g, "");
+  return local ? `${local}@${domain}` : "";
 }
 
 export function validatePhone(raw: string): FieldError | null {

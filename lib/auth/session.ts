@@ -8,11 +8,16 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { profileFromMetadata } from "@/lib/auth/signup";
+import { claimFreeTrial } from "@/lib/auth/trial";
 import { ensureMonthlyCredits } from "@/lib/billing/credits";
+import { PLANS } from "@/lib/billing/plans";
 import { DEMO_COOKIE, DEMO_USER } from "@/lib/config/demo";
 import { env, features } from "@/lib/config/env";
 import { legalConfig } from "@/lib/config/legal";
 import { prisma } from "@/lib/db/prisma";
+
+/** The free reports a new account gets (once per phone number and email address). */
+const FREE_TRIAL_CREDITS = PLANS.FREE.monthlyCredits;
 
 /**
  * Confirmed 18+ and accepted the current Terms. The shared demo account is exempt: it collects
@@ -31,6 +36,8 @@ export interface SessionUser {
   plan: "FREE" | "PRO" | "BUSINESS";
   creditsRemaining: number;
   isDemo: boolean;
+  /** Whether the account has the free reports (see lib/auth/trial.ts). */
+  trialStatus: "GRANTED" | "NEEDS_PHONE" | "USED";
   /** Confirmed they are 18+ and accepted the current Terms and Privacy Policy (the demo account is exempt). */
   consented: boolean;
 }
@@ -81,6 +88,11 @@ export async function ensureUser(
     if (Object.keys(data).length) await prisma.user.update({ where: { id }, data });
     return;
   }
+  // The free reports go to one account per phone number and email address (lib/auth/trial.ts). No phone number yet (Google
+  // sign-in) means none yet: they get them when they add one (POST /api/account/phone).
+  const demo = id === DEMO_USER.id;
+  const trial: "GRANTED" | "NEEDS_PHONE" | "USED" = demo ? "GRANTED" : phone ? await claimFreeTrial(id, email, phone) : "NEEDS_PHONE";
+  const credits = demo ? 500 : trial === "GRANTED" ? FREE_TRIAL_CREDITS : 0;
   try {
     await prisma.user.create({
       data: {
@@ -90,11 +102,12 @@ export async function ensureUser(
         phone: phone ?? null,
         country: country ?? null,
         role: role ?? "USER",
-        creditsRemaining: id === DEMO_USER.id ? 500 : 3,
-        plan: id === DEMO_USER.id ? "PRO" : "FREE",
+        creditsRemaining: credits,
+        trialStatus: trial,
+        plan: demo ? "PRO" : "FREE",
         creditsResetAt: new Date(),
         settings: { create: {} },
-        ledger: { create: { delta: id === DEMO_USER.id ? 500 : 3, reason: "SIGNUP" } },
+        ...(credits > 0 ? { ledger: { create: { delta: credits, reason: "SIGNUP" } } } : {}),
       },
     });
   } catch (err) {
@@ -138,6 +151,7 @@ async function loadSessionUser(): Promise<SessionUser | null> {
     plan: user.plan,
     creditsRemaining: user.creditsRemaining,
     isDemo: identity.isDemo,
+    trialStatus: user.trialStatus,
     consented: hasConsented(user),
   };
 }
@@ -184,6 +198,7 @@ export async function userFromBearer(authorization: string | null): Promise<Sess
     plan: user.plan,
     creditsRemaining: user.creditsRemaining,
     isDemo: false,
+    trialStatus: user.trialStatus,
     consented: hasConsented(user),
   };
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   authFailure,
+  canonicalEmail,
   cleanName,
   consentFromMetadata,
   normalizePhone,
@@ -12,6 +13,35 @@ import {
   validatePhone,
   validateSignUp,
 } from "../signup";
+
+describe("canonicalEmail", () => {
+  it("makes one inbox written many ways into one address", () => {
+    const same = [
+      "jonas.petras@gmail.com",
+      "JonasPetras@Gmail.com",
+      "j.o.n.a.s.petras@gmail.com",
+      "jonaspetras+trial2@gmail.com",
+      "jonas.petras+a.b@googlemail.com",
+      " jonaspetras@gmail.com ",
+    ];
+    for (const raw of same) expect(canonicalEmail(raw), raw).toBe("jonaspetras@gmail.com");
+  });
+
+  it("drops a +tag everywhere, but keeps dots outside Gmail (they can name a different person there)", () => {
+    expect(canonicalEmail("Jonas+shop@Example.com")).toBe("jonas@example.com");
+    expect(canonicalEmail("jonas.petras@example.com")).toBe("jonas.petras@example.com");
+    expect(canonicalEmail("jonas.petras@example.com")).not.toBe(canonicalEmail("jonaspetras@example.com"));
+  });
+
+  it("keeps different people apart", () => {
+    expect(canonicalEmail("jonas@gmail.com")).not.toBe(canonicalEmail("petras@gmail.com"));
+    expect(canonicalEmail("jonas@gmail.com")).not.toBe(canonicalEmail("jonas@outlook.com"));
+  });
+
+  it("returns an empty string for something that is not an address", () => {
+    for (const bad of ["", "no-at-sign", "@gmail.com", "jonas@", "+tag@gmail.com", 42, null, undefined]) expect(canonicalEmail(bad), String(bad)).toBe("");
+  });
+});
 
 describe("normalizePhone", () => {
   it("turns typed formats into E.164", () => {

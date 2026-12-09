@@ -202,6 +202,8 @@ export const marketing = {
       rateLimited: "Too many attempts. Wait a few minutes and try again.",
       weakPassword: "That password is too easy to guess. Try a longer one.",
       alreadyRegistered: "There is already an account with this email. Sign in instead, or reset your password.",
+      phoneUsed: "This phone number is already registered to an account. Sign in instead, or use your own number.",
+      emailUsed: 'This email already has an account (Gmail dots and "+" parts don\'t make a new address). Sign in instead, or reset your password.',
       generic: "Something went wrong. Please try again.",
     },
   },

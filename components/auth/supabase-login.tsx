@@ -127,8 +127,22 @@ export function SupabaseLogin({
     setNeedsAdult(!ticked);
     if (Object.keys(found).length > 0 || !ticked) return;
 
-    rememberAdult();
+    // One account per phone number and per inbox: ask before creating anything. If this check can't be reached, go on: the server
+    // checks again when the account is made, and an account for a number that was used before gets no free reports.
     setBusy(true);
+    const taken = await fetch("/api/auth/trial-check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), phone }),
+    })
+      .then((r) => (r.ok ? (r.json() as Promise<{ phoneTaken?: boolean; emailTaken?: boolean }>) : null))
+      .catch(() => null);
+    if (taken?.phoneTaken || taken?.emailTaken) {
+      setBusy(false);
+      return setErrors({ ...(taken.phoneTaken ? { phone: "phoneUsed" as const } : {}), ...(taken.emailTaken ? { email: "emailUsed" as const } : {}) });
+    }
+
+    rememberAdult();
     // A new customer lands on the one-time setup (where they resell, VAT number, licence) before the dashboard.
     const landing = next === "/app" ? "/app/setup" : next;
     const { data, error } = await supabase.auth.signUp({

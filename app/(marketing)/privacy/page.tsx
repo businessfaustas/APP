@@ -21,6 +21,11 @@ export default function PrivacyPage() {
           you are 18 or older and accepted these terms, and whether you unsubscribed from email.
         </li>
         <li>
+          <strong className="text-foreground">Free-reports record</strong> — so the free reports go to one account per person, we keep a one-way fingerprint (a
+          keyed hash) of the phone number and the email address of every account that has received them. It cannot be turned back into the number or the
+          address; it can only tell us that the same number or address has come back.
+        </li>
+        <li>
           <strong className="text-foreground">What you analyze</strong> — auction links, VINs, pasted listing text, photos you upload, data sent by the browser
           extension, your settings (labor rate, ZIP code, fees, targets) and your notes, watchlist and deal journal. A VIN identifies a vehicle, and can be
           linked to its owner, so we treat it with care.
@@ -88,6 +93,10 @@ export default function PrivacyPage() {
         <li>Stored copies of auction photos are deleted automatically after 90 days; the report keeps its numbers.</li>
         <li>Cached third-party responses expire on their own schedule; rate-limit records are kept for one day.</li>
         <li>Error reports and anonymous analytics are kept for up to 12 months.</li>
+        <li>
+          The free-reports fingerprint (above) is kept after you delete your account, so the free reports cannot be claimed a second time with the same phone
+          number or email address. We do this to prevent abuse, which is our legitimate interest, and keep nothing else about the account for it.
+        </li>
         <li>Invoices and payment records are kept by Stripe and by us for as long as tax law requires, even after you delete your account.</li>
       </ul>
 

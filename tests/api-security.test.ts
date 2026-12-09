@@ -12,6 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 type Policy = "user" | "admin" | "bearer" | "cron" | "webhook" | "inngest" | "public";
 
 const POLICY: Record<string, { policy: Policy; why?: string }> = {
+  "app/api/account/phone/route.ts": { policy: "user" },
   "app/api/account/route.ts": { policy: "user" },
   "app/api/admin/export-profiles/route.ts": { policy: "admin" },
   "app/api/admin/fees/route.ts": { policy: "admin" },
@@ -27,6 +28,10 @@ const POLICY: Record<string, { policy: Policy; why?: string }> = {
   "app/api/analytics/route.ts": { policy: "public", why: "anonymous, consent-gated, rate limited, stores no identifiers" },
   "app/api/auth/demo/route.ts": { policy: "public", why: "demo sign-in; refuses unless demo mode is on" },
   "app/api/auth/logout/route.ts": { policy: "public", why: "clears the caller's own session" },
+  "app/api/auth/trial-check/route.ts": {
+    policy: "public",
+    why: "pre-sign-up check; limited per IP address; answers only yes or no for a phone number and an email address",
+  },
   "app/api/batches/[id]/route.ts": { policy: "user" },
   "app/api/batches/route.ts": { policy: "user" },
   "app/api/client-error/route.ts": { policy: "public", why: "browser error beacon; rate limited and size capped" },

@@ -2,7 +2,7 @@ import type { Messages } from "..";
 
 export const app: Pick<
   Messages,
-  "dash" | "analyze" | "parse" | "demoLots" | "fields" | "photos" | "compare" | "watch" | "history" | "journal" | "setup" | "settings" | "billing" | "calc"
+  "dash" | "analyze" | "parse" | "demoLots" | "fields" | "photos" | "compare" | "watch" | "history" | "journal" | "setup" | "settings" | "billing" | "trial" | "calc"
 > = {
   dash: {
     title: "Pradžia",
@@ -337,6 +337,20 @@ export const app: Pick<
     yourData: "Jūsų duomenys",
     exportData: "Eksportuoti mano duomenis (JSON)",
     deleteAccount: "Ištrinti mano paskyrą",
+  },
+  trial: {
+    usedTitle: "Šioje paskyroje nemokamų ataskaitų nėra",
+    usedBody: "Šis telefono numeris arba el. pašto adresas nemokamas ataskaitas jau gavo kitoje paskyroje, todėl čia jų nėra. Nusipirkite paketą arba prisijunkite pirmąja paskyra.",
+    needsTitle: "Pridėkite telefono numerį ir gaukite nemokamų ataskaitų",
+    needsBody: "Nemokamos ataskaitos skiriamos vienai paskyrai vienam telefono numeriui. Pridėkite savo numerį ir atrakinkite {n} nemokamas ataskaitas.",
+    phoneLabel: "Telefono numeris",
+    phoneHint: "Su šalies kodu, pvz., +370 600 12345.",
+    save: "Atrakinti nemokamas ataskaitas",
+    saving: "Akimirką…",
+    errInvalid: "Įveskite telefono numerį su šalies kodu, pvz., +370 600 12345.",
+    errTaken: "Šis telefono numeris jau priskirtas kitai paskyrai.",
+    errGeneric: "Kažkas nepavyko. Bandykite dar kartą.",
+    buyPacks: "Peržiūrėti paketus",
   },
   billing: {
     title: "Planas ir mokėjimai",

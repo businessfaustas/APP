@@ -13,6 +13,7 @@ import { referenceFees } from "../lib/calc/referenceFees";
 import type { FeeSchedule } from "../lib/calc/types";
 import { VEHICLE_CLASSES, PART_SOURCES } from "../lib/domain/schemas";
 import { LABOR_REFERENCE, placeholderPrice } from "../lib/estimate/referenceData";
+import { trialHashes } from "../lib/auth/trialHash";
 import { DEMO_USER } from "../lib/config/demo";
 import { databaseUrl, demoModeEnabled, nodePgConfig } from "../lib/config/deployment";
 
@@ -217,17 +218,34 @@ async function seedDemoUser() {
   await prisma.userSettings.updateMany({ where: { userId: DEMO_USER.id, onboardedAt: null }, data: { onboardedAt: new Date() } });
 }
 
+/**
+ * Accounts made before the free-trial guard existed have no claim for their phone number or email yet, so someone could sign up
+ * again with them. Records the claims now (the first account to hold a number keeps it). Idempotent. Never changes an account.
+ */
+async function backfillTrialClaims() {
+  const users = await prisma.user.findMany({ where: { id: { not: DEMO_USER.id }, trialStatus: "GRANTED" }, select: { id: true, email: true, phone: true } });
+  let made = 0;
+  for (const u of users) {
+    const h = trialHashes(u.email, u.phone);
+    const rows = [...(h.phone ? [{ kind: "PHONE" as const, hash: h.phone }] : []), ...(h.email ? [{ kind: "EMAIL" as const, hash: h.email }] : [])];
+    if (rows.length) made += (await prisma.trialClaim.createMany({ data: rows.map((r) => ({ ...r, userId: u.id })), skipDuplicates: true })).count;
+  }
+  return made;
+}
+
 async function main() {
   await seedFeeSchedules();
   await seedReferences();
   await seedExportProfiles();
   await seedDemoUser();
+  const claimed = await backfillTrialClaims();
   const counts = {
     feeSchedules: await prisma.feeSchedule.count(),
     laborReferences: await prisma.laborReference.count(),
     partPrices: await prisma.partPriceReference.count(),
     exportProfiles: await prisma.exportProfile.count(),
     users: await prisma.user.count(),
+    newTrialClaims: claimed,
   };
   console.log("Seed complete:", counts);
 }

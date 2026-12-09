@@ -19,6 +19,15 @@ function mac(purpose: string, subject: string): string {
   return createHmac("sha256", secret()).update(`${purpose}:${subject}`).digest("base64url");
 }
 
+/**
+ * A keyed one-way hash of a value, for "have we seen this before" lookups that must not keep the value itself (the free-trial
+ * guard keeps a phone number and an email address this way). Same key as the signed links, so set APP_SECRET in production:
+ * if the key changed, every stored hash would stop matching and the guard would forget everyone.
+ */
+export function fingerprint(purpose: string, value: string): string {
+  return mac(`fingerprint:${purpose}`, value);
+}
+
 export function signToken(purpose: string, subject: string): string {
   return `${Buffer.from(subject).toString("base64url")}.${mac(purpose, subject)}`;
 }

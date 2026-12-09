@@ -331,6 +331,21 @@ export const app = {
     exportData: "Export my data (JSON)",
     deleteAccount: "Delete my account",
   },
+  trial: {
+    usedTitle: "No free reports on this account",
+    usedBody:
+      "This phone number or email address already had its free reports on another account, so there are none here. Buy a pack to keep analyzing, or sign in with your first account.",
+    needsTitle: "Add your phone number to get your free reports",
+    needsBody: "Free reports go to one account per phone number. Add yours to unlock {n} free reports.",
+    phoneLabel: "Phone number",
+    phoneHint: "With the country code, e.g. +370 600 12345.",
+    save: "Unlock free reports",
+    saving: "One moment…",
+    errInvalid: "Enter a phone number with the country code, e.g. +370 600 12345.",
+    errTaken: "This phone number is already registered to another account.",
+    errGeneric: "Something went wrong. Please try again.",
+    buyPacks: "See packs",
+  },
   billing: {
     title: "Billing",
     body: "One credit = one report. Moving sliders and re-opening reports is always free.",
