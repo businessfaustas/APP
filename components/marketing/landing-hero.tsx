@@ -73,11 +73,13 @@ function PriceRuler({ t, maxBid, breakEven }: { t: Translator; maxBid: number | 
         </div>
       )}
       {mid !== null && (
+        // On a phone the label starts at the flag and the arrows are dropped, so a longer word (Lithuanian "RIZIKOS ZONA") stays in the hatched stretch.
         <span
-          className="absolute bottom-[3rem] -translate-x-1/2 font-mono text-[0.62rem] tracking-[0.14em] whitespace-nowrap text-white/90 uppercase"
-          style={{ left: `${mid}%` }}
+          className="absolute bottom-[3rem] left-[calc(var(--start)+0.6rem)] font-mono text-[0.62rem] tracking-[0.1em] whitespace-nowrap text-white/90 uppercase sm:-translate-x-1/2 sm:left-[var(--mid)] sm:tracking-[0.14em]"
+          style={{ ["--start" as string]: `${r.maxBidPct}%`, ["--mid" as string]: `${mid}%` }}
         >
-          {t("landing.rulerRisk")} ▸ ▸ ▸
+          {t("landing.rulerRisk")}
+          <span className="hidden sm:inline"> ▸ ▸ ▸</span>
         </span>
       )}
       {r.breakEvenPct !== null && breakEven !== null && (
@@ -164,14 +166,14 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
           </div>
 
           <div className="relative mt-8 h-44 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-32">
-            <div aria-hidden="true" className="pointer-events-none absolute bottom-[2.1rem] left-[1%] hidden h-9 w-[44%] rounded-[50%] bg-[#0a0a46]/60 blur-xl lg:block" />
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-[2.1rem] left-[1%] h-7 w-[44%] rounded-[50%] bg-[#0a0a46]/60 blur-lg lg:h-9 lg:blur-xl" />
             <Image
               src="/cars/coupe-crashed.webp"
               alt=""
               width={900}
               height={284}
-              sizes="(min-width: 1024px) 48vw, 1px"
-              className="rise pointer-events-none absolute bottom-[2.4rem] -left-[1%] hidden w-[50%] drop-shadow-[0_22px_22px_rgba(10,10,60,0.55)] lg:block"
+              sizes="(min-width: 1024px) 48vw, 50vw"
+              className="rise pointer-events-none absolute bottom-[2.4rem] -left-[1%] w-[50%] drop-shadow-[0_12px_12px_rgba(10,10,60,0.5)] lg:drop-shadow-[0_22px_22px_rgba(10,10,60,0.55)]"
               style={{ ["--i" as string]: 4 }}
             />
             <PriceRuler t={t} maxBid={maxBid} breakEven={breakEven} />

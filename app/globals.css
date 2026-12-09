@@ -536,6 +536,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
+  .fade-in,
   .grow-x,
   .grow-y,
   .sweep,
