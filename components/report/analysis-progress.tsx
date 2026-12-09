@@ -61,7 +61,7 @@ export function AnalysisProgress({ view }: { view: AnalysisView }) {
           />
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
             <div className="bg-background/80 rounded-xl border px-3 py-2 backdrop-blur">
-              <div className="eyebrow">{t("report.progressAria")}</div>
+              <div className="label">{t("report.progressAria")}</div>
               <div className="num text-2xl font-semibold tracking-tight">
                 <CountTo value={view.progress} format={(n) => `${n}%`} />
               </div>

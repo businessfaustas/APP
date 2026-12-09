@@ -3,7 +3,6 @@
 import {
   BookPlusIcon,
   CalendarClockIcon,
-  CarFrontIcon,
   CheckIcon,
   ChevronLeftIcon,
   CopyIcon,
@@ -11,12 +10,8 @@ import {
   ExternalLinkIcon,
   EyeIcon,
   FileDownIcon,
-  FileTextIcon,
-  GaugeIcon,
-  KeyRoundIcon,
   Link2Icon,
   MapPinIcon,
-  PowerIcon,
   RefreshCwIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -91,20 +86,19 @@ export function ReportHeader() {
 
   const odoBad = l.odometerBrand === "NOT_ACTUAL" || l.odometerBrand === "EXCEEDS_MECHANICAL_LIMITS";
   const titleBad = l.titleCategory === "NON_REPAIRABLE" || l.titleCategory === "PARTS_ONLY";
-  const specs: { icon: typeof GaugeIcon; label: string; tone?: "stop" | "caution" | "go" }[] = [
+  const specs: { label: string; tone?: "stop" | "caution" | "go" }[] = [
     ...(l.odometer !== null
       ? [
           {
-            icon: GaugeIcon,
             label: `${formatNumber(l.odometer)} ${l.odometerUnit}${l.odometerBrand !== "ACTUAL" && l.odometerBrand !== "UNKNOWN" ? ` · ${t(`report.odoBrand.${l.odometerBrand}`)}` : ""}`,
             tone: odoBad ? ("stop" as const) : undefined,
           },
         ]
       : []),
-    { icon: FileTextIcon, label: titleLabel(t, l.titleCategory), tone: titleBad ? "stop" : l.titleCategory === "CLEAN" ? "go" : undefined },
-    ...(l.primaryDamage ? [{ icon: CarFrontIcon, label: damageLabel(t, l.primaryDamage) }] : []),
-    { icon: PowerIcon, label: runLabel(t, l.runCondition), tone: l.runCondition === "WONT_START" ? "caution" : undefined },
-    { icon: KeyRoundIcon, label: keysLabel(t, l.hasKeys), tone: l.hasKeys === false ? "caution" : undefined },
+    { label: titleLabel(t, l.titleCategory), tone: titleBad ? "stop" : l.titleCategory === "CLEAN" ? "go" : undefined },
+    ...(l.primaryDamage ? [{ label: damageLabel(t, l.primaryDamage) }] : []),
+    { label: runLabel(t, l.runCondition), tone: l.runCondition === "WONT_START" ? "caution" : undefined },
+    { label: keysLabel(t, l.hasKeys), tone: l.hasKeys === false ? "caution" : undefined },
   ];
 
   const visual = lotVisual({
@@ -121,7 +115,7 @@ export function ReportHeader() {
         <ChevronLeftIcon className="size-4" /> {t("nav.history")}
       </Link>
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <CarVisual {...visual} label={title} className="rise aspect-[16/9] w-full shrink-0 rounded-2xl border sm:w-[22rem]" />
+        <CarVisual {...visual} label={title} className="rise aspect-[16/9] w-full shrink-0 rounded-xl border sm:w-[22rem]" />
         <div className="min-w-0 flex-1 space-y-2.5">
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
             <Badge variant="secondary" className="font-semibold">
@@ -140,8 +134,13 @@ export function ReportHeader() {
             )}
             {view.isDemo && <Badge variant="info">{t("report.demoData")}</Badge>}
           </div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl" data-testid="report-title">
-            {title} {l.trim && <span className="text-muted-foreground font-medium">{l.trim}</span>}
+          <h1 className="display text-[2.6rem] sm:text-5xl" data-testid="report-title">
+            {title}{" "}
+            {l.trim && (
+              <span className="text-muted-foreground block text-lg font-medium tracking-normal font-stretch-normal [font-variation-settings:normal] sm:text-xl">
+                {l.trim}
+              </span>
+            )}
           </h1>
           <div className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
             {l.saleDate && (
@@ -156,18 +155,18 @@ export function ReportHeader() {
               </span>
             )}
           </div>
-          <ul className="flex flex-wrap gap-2 pt-1.5" aria-label={t("report.listing")}>
+          <ul className="flex flex-wrap gap-1.5 pt-1.5" aria-label={t("report.listing")}>
             {specs.map((sp) => (
               <li
                 key={sp.label}
                 className={cn(
-                  "bg-card inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm",
-                  sp.tone === "stop" && "border-stop/40 bg-stop-soft text-stop",
-                  sp.tone === "caution" && "border-caution/40 bg-caution-soft text-caution",
-                  sp.tone === "go" && "border-go/30 bg-go-soft text-go",
+                  "inline-flex items-center rounded-[3px] border px-2 py-0.5 text-[0.8rem] font-medium",
+                  !sp.tone && "text-foreground/85",
+                  sp.tone === "stop" && "border-stop/50 text-stop",
+                  sp.tone === "caution" && "border-caution/50 text-caution",
+                  sp.tone === "go" && "border-go/50 text-go",
                 )}
               >
-                <sp.icon className={cn("size-4 shrink-0", !sp.tone && "text-muted-foreground")} aria-hidden="true" />
                 {sp.label}
               </li>
             ))}

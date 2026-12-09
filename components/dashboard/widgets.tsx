@@ -1,17 +1,15 @@
 "use client";
 
-import { CircleCheckIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
 
 import { CountTo } from "@/components/motion/count-to";
-import { DayColumns, SegmentedBar, type Part } from "@/components/report/viz";
+import { DayColumns } from "@/components/report/viz";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { Badge } from "@/components/ui/badge";
 import { CarVisual } from "@/components/vehicle/car-art";
 import type { LotVisual } from "@/lib/analysis/visual";
 import { useT } from "@/lib/i18n/client";
 import { cn, formatUsd } from "@/lib/utils";
-import { TONE_TILE, TONE_VARS, type Tone } from "@/lib/ui/tones";
 
 type Fmt = "int" | "usd";
 const FORMAT: Record<Fmt, (n: number) => string> = {
@@ -19,54 +17,34 @@ const FORMAT: Record<Fmt, (n: number) => string> = {
   usd: formatUsd,
 };
 
-/** A dashboard number: counts up from zero when the page opens. */
+/** A dashboard figure for the ruled strip: a label, the number (counts up from zero when the page opens) and a short line. */
 export function KpiTile({
-  icon,
   label,
   value,
   format = "int",
   sub,
-  tone,
   href,
-  index = 0,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: number | null;
   format?: Fmt;
   sub?: string;
-  tone?: Tone;
   href?: string;
-  index?: number;
 }) {
   const body = (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <span className="eyebrow">{label}</span>
-        <span
-          className={cn(
-            "grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-4",
-            TONE_TILE[tone ?? "indigo"],
-          )}
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      </div>
-      <div className="display mt-3 text-3xl">{value === null ? "—" : <CountTo value={value} from={0} format={FORMAT[format]} />}</div>
-      {sub && <div className="text-muted-foreground mt-1 text-xs">{sub}</div>}
+      <div className="label">{label}</div>
+      <div className="display mt-2 text-[2.6rem] sm:text-5xl">{value === null ? "—" : <CountTo value={value} from={0} format={FORMAT[format]} />}</div>
+      {sub && <div className="text-muted-foreground mt-1.5 text-xs">{sub}</div>}
     </>
   );
-  const cls = cn("rise surface tone-tint top-line bg-card block rounded-2xl border p-5", TONE_VARS[tone ?? "indigo"]);
-  const style = { ["--i" as string]: index } as React.CSSProperties;
+  const cls = "bg-card block p-4 sm:p-5";
   return href ? (
-    <Link href={href} className={cn(cls, "surface-link")} style={style}>
+    <Link href={href} className={cn(cls, "hover:bg-accent/40 transition-colors")}>
       {body}
     </Link>
   ) : (
-    <div className={cls} style={style}>
-      {body}
-    </div>
+    <div className={cls}>{body}</div>
   );
 }
 
@@ -77,34 +55,35 @@ export function ActivityChart({ days }: { days: { date: string; label: string; c
 }
 
 const VERDICTS = [
-  { key: "GO", color: "var(--go)", Icon: CircleCheckIcon, cls: "text-go" },
-  { key: "BE_CAUTIOUS", color: "var(--caution)", Icon: TriangleAlertIcon, cls: "text-caution" },
-  { key: "WALK_AWAY", color: "var(--stop)", Icon: OctagonXIcon, cls: "text-stop" },
+  { key: "GO", color: "var(--go)", cls: "text-go" },
+  { key: "BE_CAUTIOUS", color: "var(--caution)", cls: "text-caution" },
+  { key: "WALK_AWAY", color: "var(--stop)", cls: "text-stop" },
 ] as const;
 
-/** How the finished reports split between GO, caution and walk away. */
+/** How the finished reports split between GO, caution and walk away: a count and a thin rule for each, no coloured segments. */
 export function VerdictMix({ counts }: { counts: Partial<Record<"GO" | "BE_CAUTIOUS" | "WALK_AWAY", number>> }) {
   const t = useT();
   const total = VERDICTS.reduce((a, v) => a + (counts[v.key] ?? 0), 0);
   if (total === 0) return <p className="text-muted-foreground text-sm">{t("dash.noData")}</p>;
-  const parts: Part[] = VERDICTS.map((v) => ({ key: v.key, label: t(`domain.verdict.${v.key}`), value: counts[v.key] ?? 0, color: v.color }));
   return (
-    <div className="space-y-4">
-      <SegmentedBar parts={parts} format={(n) => t("dash.analysesN", { n })} short={() => ""} ariaLabel={t("dash.verdictMix")} legend={false} />
-      <ul className="space-y-2.5 text-sm">
-        {VERDICTS.map((v) => {
-          const n = counts[v.key] ?? 0;
-          return (
-            <li key={v.key} className="flex items-center gap-2.5">
-              <v.Icon className={cn("size-4 shrink-0", v.cls)} aria-hidden="true" />
-              <span className="flex-1">{t(`domain.verdict.${v.key}`)}</span>
-              <span className="num text-muted-foreground text-xs">{Math.round((n / total) * 100)}%</span>
-              <span className="num w-8 text-right font-medium">{n}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <ul className="space-y-4" aria-label={t("dash.verdictMix")}>
+      {VERDICTS.map((v, i) => {
+        const n = counts[v.key] ?? 0;
+        const share = (n / total) * 100;
+        return (
+          <li key={v.key}>
+            <div className="flex items-baseline gap-3">
+              <span className={cn("flex-1 text-[0.8rem] font-extrabold tracking-[0.06em] uppercase", v.cls)}>{t(`domain.verdict.${v.key}`)}</span>
+              <span className="num text-muted-foreground text-xs">{Math.round(share)}%</span>
+              <span className="display w-14 text-right text-[1.9rem]">{n}</span>
+            </div>
+            <div className="bg-foreground/12 mt-1 h-1.5">
+              <div className="grow-x h-full" style={{ width: `${share}%`, background: v.color, ["--i" as string]: i }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -126,7 +105,7 @@ export function LotCard({ lot, index = 0 }: { lot: LotCardData; index?: number }
   return (
     <Link
       href={`/app/analyses/${lot.id}`}
-      className="rise group surface surface-link bg-card block overflow-hidden rounded-2xl border"
+      className="rise group hover:border-foreground/40 bg-card block overflow-hidden rounded-xl border transition-colors"
       style={{ ["--i" as string]: index }}
       data-testid="lot-card"
     >
@@ -150,7 +129,7 @@ export function LotCard({ lot, index = 0 }: { lot: LotCardData; index?: number }
           )}
         </div>
         {lot.dealScore !== null && lot.status === "COMPLETED" && (
-          <span className="bg-background/85 num absolute top-3 right-3 rounded-full px-2 py-0.5 text-xs font-semibold backdrop-blur">{lot.dealScore}</span>
+          <span className="bg-background/85 num absolute top-3 right-3 rounded-[3px] px-1.5 py-0.5 text-xs font-bold backdrop-blur">{lot.dealScore}</span>
         )}
       </div>
       <div className="flex items-end justify-between gap-3 p-4">

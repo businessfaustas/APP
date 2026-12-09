@@ -119,7 +119,7 @@ function LiveResult() {
   return (
     <div className="bg-surface-2 flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
       <div>
-        <div className="eyebrow">{t("report.maxBid")}</div>
+        <div className="label">{t("report.maxBid")}</div>
         <div className="num text-xl font-semibold tracking-tight">{formatUsd(calc.maxBid)}</div>
       </div>
       <div className="text-right">

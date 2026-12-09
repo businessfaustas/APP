@@ -56,7 +56,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
                   <CardDescription>{t("pricing.perCar", { price: formatEur(pricePerReport(p), intl) })}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="text-3xl font-semibold">{formatEur(p.price, intl)}</div>
+                  <div className="display text-[2.8rem]">{formatEur(p.price, intl)}</div>
                   <Button
                     className="w-full"
                     variant={featured ? "default" : "outline"}

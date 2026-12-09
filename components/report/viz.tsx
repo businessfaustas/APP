@@ -38,7 +38,7 @@ export function SegmentedBar({
   const total = shown.reduce((a, p) => a + p.value, 0) || 1;
   return (
     <figure className="space-y-3" aria-label={ariaLabel}>
-      <div className="grow-x flex h-7 w-full gap-0.5" role="list">
+      <div className="grow-x flex h-7 w-full gap-px" role="list">
         {shown.map((p) => {
           const share = p.value / total;
           return (
@@ -48,10 +48,10 @@ export function SegmentedBar({
               tabIndex={0}
               title={`${p.label}: ${format(p.value)} (${Math.round(share * 100)}%)`}
               aria-label={`${p.label}: ${format(p.value)}, ${Math.round(share * 100)}%`}
-              className="flex min-w-1 items-center overflow-hidden rounded-[4px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+              className="flex min-w-1 items-center overflow-hidden px-2 outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
               style={{ flexGrow: p.value, flexBasis: 0, background: p.color, color: p.ink ?? "#0b0b0f" }}
             >
-              {share >= 0.12 && <span className="text-xs font-semibold whitespace-nowrap">{short(p.value)}</span>}
+              {share >= 0.12 && <span className="display text-[0.95rem] whitespace-nowrap">{short(p.value)}</span>}
             </div>
           );
         })}
@@ -60,7 +60,7 @@ export function SegmentedBar({
         <figcaption className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
           {shown.map((p) => (
             <span key={p.key} className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-[3px]" style={{ background: p.color }} aria-hidden="true" />
+              <span className="size-2.5" style={{ background: p.color }} aria-hidden="true" />
               {p.label}
             </span>
           ))}
@@ -98,11 +98,11 @@ export function SignedBars({ rows, format, ariaLabel }: { rows: SignedRow[]; for
               <div className="absolute inset-y-0" style={{ left: lo < 0 ? "4.25rem" : 0, right: hi > 0 ? "4.25rem" : 0 }}>
                 <div className="bg-chart-axis absolute inset-y-0 w-px" style={{ left: `${zero}%` }} aria-hidden="true" />
                 <div
-                  className={cn("grow-x absolute top-1/2 h-5 -translate-y-1/2", neg ? "rounded-l-[4px]" : "rounded-r-[4px]")}
+                  className="grow-x absolute top-1/2 h-5 -translate-y-1/2"
                   style={{
                     left: neg ? `${zero - w}%` : `${zero}%`,
                     width: `${Math.max(w, 0.5)}%`,
-                    background: neg ? "var(--status-critical)" : "var(--series-1)",
+                    background: neg ? "var(--stop)" : "var(--go)",
                     transformOrigin: neg ? "right center" : "left center",
                     ["--i" as string]: i,
                   }}
@@ -110,7 +110,7 @@ export function SignedBars({ rows, format, ariaLabel }: { rows: SignedRow[]; for
                 />
                 <span
                   className={cn(
-                    "num absolute top-1/2 -translate-y-1/2 px-1.5 text-xs font-semibold whitespace-nowrap",
+                    "display absolute top-1/2 -translate-y-1/2 px-1.5 text-[0.95rem] whitespace-nowrap",
                     r.emphasis ? "text-foreground" : "text-muted-foreground",
                   )}
                   style={neg ? { right: `${100 - zero + w}%` } : { left: `${zero + w}%` }}
@@ -143,8 +143,8 @@ export function DayColumns({
         {days.map((d, i) => (
           <div key={d.date} className="group relative flex h-full flex-1 items-end justify-center" title={`${d.label}: ${valueLabel(d.count)}`}>
             <div
-              className="grow-y w-full max-w-6 rounded-t-lg"
-              style={{ height: d.count ? `${(d.count / max) * 100}%` : 0, background: "linear-gradient(to top, var(--brand-bar), var(--violet))", ["--i" as string]: i }}
+              className="grow-y w-full max-w-6"
+              style={{ height: d.count ? `${(d.count / max) * 100}%` : 0, background: "var(--brand-bar)", ["--i" as string]: i }}
             />
             {d.count > 0 && (
               <span className="bg-popover text-popover-foreground pointer-events-none absolute -top-7 hidden rounded-md border px-1.5 py-0.5 text-[11px] whitespace-nowrap shadow-sm group-hover:block">

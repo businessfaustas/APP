@@ -1,4 +1,4 @@
-import { CalendarClockIcon, CircleCheckIcon, CircleDollarSignIcon, FileSearchIcon, FileTextIcon, GaugeIcon } from "lucide-react";
+import { CalendarClockIcon, FileSearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -144,30 +144,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiTile index={1} icon={<FileTextIcon />} tone="indigo" label={t("dash.reports")} value={total} sub={t("dash.recentN", { n: recentDays })} href="/app/history" />
+      {/* one ruled strip of figures, not four cards: the 1px gaps over a border-coloured ground are the lines */}
+      <div className="bg-border grid grid-cols-2 gap-px overflow-hidden rounded-xl border lg:grid-cols-4">
+        <KpiTile label={t("dash.reports")} value={total} sub={t("dash.recentN", { n: recentDays })} href="/app/history" />
         <KpiTile
-          index={2}
-          icon={<CircleCheckIcon />}
           label={t("dash.goDeals")}
           value={goCount}
-          tone="green"
           sub={total ? t("dash.goShare", { pct: formatBps(Math.round((goCount / total) * 10_000), 0) }) : undefined}
         />
-        <KpiTile index={3} icon={<GaugeIcon />} tone="violet" label={t("dash.avgScore")} value={avgScore} sub={t("dash.scoreSub")} />
-        <KpiTile
-          index={4}
-          icon={<CircleDollarSignIcon />}
-          label={t("dash.potentialProfit")}
-          value={goProfit._sum.expectedProfit ?? 0}
-          format="usd"
-          tone="amber"
-          sub={t("dash.profitSub")}
-        />
+        <KpiTile label={t("dash.avgScore")} value={avgScore} sub={t("dash.scoreSub")} />
+        <KpiTile label={t("dash.potentialProfit")} value={goProfit._sum.expectedProfit ?? 0} format="usd" sub={t("dash.profitSub")} />
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <Card className="rise tone-tint top-line tone-indigo" style={{ ["--i" as string]: 5 }}>
+        <Card className="rise" style={{ ["--i" as string]: 5 }}>
           <CardHeader>
             <CardTitle>{t("dash.activity")}</CardTitle>
             <CardDescription>{t("dash.activitySub")}</CardDescription>
@@ -176,7 +166,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <ActivityChart days={days} />
           </CardContent>
         </Card>
-        <Card className="rise tone-tint top-line tone-violet" style={{ ["--i" as string]: 6 }}>
+        <Card className="rise" style={{ ["--i" as string]: 6 }}>
           <CardHeader>
             <CardTitle>{t("dash.verdictMix")}</CardTitle>
             <CardDescription>{t("dash.analysesN", { n: total })}</CardDescription>

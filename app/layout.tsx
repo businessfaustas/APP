@@ -1,5 +1,5 @@
 import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
+import { preload } from "react-dom";
 import type { Metadata, Viewport } from "next";
 
 import { Providers } from "@/components/providers";
@@ -33,8 +33,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#13141c" },
-    { media: "(prefers-color-scheme: light)", color: "#f8f9fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#131312" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ee" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -43,8 +43,10 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
+  // The one typeface of the app (Archivo, variable weight and width): fetched at once, the Lithuanian letters only when a page needs them.
+  preload("/fonts/archivo-latin-wdth-normal.woff2", { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={GeistMono.variable} suppressHydrationWarning>
       <body className="min-h-dvh font-sans">
         <Providers locale={locale} messages={getMessages(locale)}>
           {children}

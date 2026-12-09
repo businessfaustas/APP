@@ -41,7 +41,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <Card>
           <CardContent>
             <div className="text-muted-foreground text-xs">{t("billing.creditsLeft")}</div>
-            <div className="text-2xl font-semibold">{user.creditsRemaining}</div>
+            <div className="display text-[2.6rem]">{user.creditsRemaining}</div>
             <div className="text-muted-foreground text-xs">
               {t("billing.resets", { n: PLANS[user.plan].monthlyCredits })}
               {account?.creditsResetAt ? t("billing.lastReset", { date: formatDate(account.creditsResetAt, intl) }) : ""}
@@ -52,7 +52,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <Card>
           <CardContent>
             <div className="text-muted-foreground text-xs">{t("billing.reports30")}</div>
-            <div className="text-2xl font-semibold">{used}</div>
+            <div className="display text-[2.6rem]">{used}</div>
           </CardContent>
         </Card>
       </div>

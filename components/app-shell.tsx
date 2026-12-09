@@ -3,7 +3,6 @@
 import {
   BookOpenIcon,
   CalculatorIcon,
-  CoinsIcon,
   CreditCardIcon,
   EyeIcon,
   ArrowUpRightIcon,
@@ -25,7 +24,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
-import { TONE_TEXT, type Tone } from "@/lib/ui/tones";
 
 export interface ShellUser {
   name: string | null;
@@ -37,17 +35,17 @@ export interface ShellUser {
 }
 
 type NavKey = "dashboard" | "compare" | "calculator" | "watchlist" | "history" | "journal" | "settings" | "billing";
-type NavItem = { href: string; key: NavKey; icon: typeof GaugeIcon; exact?: boolean; tone: Tone };
+type NavItem = { href: string; key: NavKey; icon: typeof GaugeIcon; exact?: boolean };
 
 const ITEMS: Record<NavKey, NavItem> = {
-  dashboard: { href: "/app", key: "dashboard", icon: GaugeIcon, exact: true, tone: "indigo" },
-  compare: { href: "/app/compare", key: "compare", icon: LayoutGridIcon, tone: "violet" },
-  calculator: { href: "/app/calculator", key: "calculator", icon: CalculatorIcon, tone: "cyan" },
-  watchlist: { href: "/app/watchlist", key: "watchlist", icon: EyeIcon, tone: "pink" },
-  history: { href: "/app/history", key: "history", icon: HistoryIcon, tone: "amber" },
-  journal: { href: "/app/journal", key: "journal", icon: BookOpenIcon, tone: "green" },
-  settings: { href: "/app/settings", key: "settings", icon: SettingsIcon, tone: "indigo" },
-  billing: { href: "/app/billing", key: "billing", icon: CreditCardIcon, tone: "violet" },
+  dashboard: { href: "/app", key: "dashboard", icon: GaugeIcon, exact: true },
+  compare: { href: "/app/compare", key: "compare", icon: LayoutGridIcon },
+  calculator: { href: "/app/calculator", key: "calculator", icon: CalculatorIcon },
+  watchlist: { href: "/app/watchlist", key: "watchlist", icon: EyeIcon },
+  history: { href: "/app/history", key: "history", icon: HistoryIcon },
+  journal: { href: "/app/journal", key: "journal", icon: BookOpenIcon },
+  settings: { href: "/app/settings", key: "settings", icon: SettingsIcon },
+  billing: { href: "/app/billing", key: "billing", icon: CreditCardIcon },
 };
 
 const GROUPS = [
@@ -75,11 +73,11 @@ function NavLink({ item, active, label }: { item: NavItem; active: boolean; labe
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group text-muted-foreground hover:bg-accent/60 hover:text-foreground relative flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-colors",
-        active && "bg-brand text-brand-foreground hover:bg-brand hover:text-brand-foreground font-semibold shadow-[0_10px_24px_-14px_var(--brand)]",
+        "group text-muted-foreground hover:bg-accent/60 hover:text-foreground relative flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2 text-sm font-medium transition-colors",
+        active && "text-foreground bg-accent/70 border-primary font-semibold",
       )}
     >
-      <item.icon className={cn("size-[18px] shrink-0", !active && TONE_TEXT[item.tone])} />
+      <item.icon className="size-[17px] shrink-0 opacity-80" />
       {label}
     </Link>
   );
@@ -92,10 +90,6 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
       {/* Desktop sidebar */}
       <aside className="bg-sidebar sticky top-0 isolate hidden h-dvh flex-col overflow-hidden border-r md:flex">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 bg-[radial-gradient(120%_100%_at_0%_0%,color-mix(in_oklab,var(--color-primary)_16%,transparent),transparent_70%)]"
-        />
         <div className="px-5 pt-5 pb-4">
           <Logo href="/app" className="text-2xl" />
         </div>
@@ -109,7 +103,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-3" aria-label={t("nav.main")}>
           {GROUPS.map((g, i) => (
             <div key={i} className="space-y-1">
-              {g.label && <div className="eyebrow px-3 pb-1">{t(`nav.${g.label}`)}</div>}
+              {g.label && <div className="label px-3 pb-1">{t(`nav.${g.label}`)}</div>}
               {g.items.map((item) => (
                 <NavLink key={item.href} item={item} active={isActive(pathname, item.href, item.exact)} label={t(`nav.${item.key}`)} />
               ))}
@@ -120,8 +114,8 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
               <Link
                 href="/admin"
                 className={cn(
-                  "text-muted-foreground hover:bg-accent/60 hover:text-foreground flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium",
-                  pathname.startsWith("/admin") && "bg-accent text-accent-foreground",
+                  "text-muted-foreground hover:bg-accent/60 hover:text-foreground flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2 text-sm font-medium",
+                  pathname.startsWith("/admin") && "bg-accent/70 text-foreground border-primary",
                 )}
               >
                 <ShieldIcon className="size-[18px] opacity-80" />
@@ -131,21 +125,18 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
           )}
         </nav>
         <div className="space-y-3 border-t p-4">
-          <Link
-            href="/app/billing"
-            className="text-brand-foreground group flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,var(--brand)_0%,#6a4fe0_60%,#a855d8_100%)] px-4 py-3 shadow-[0_14px_30px_-18px_var(--brand)] transition-[filter,transform] hover:brightness-105"
-          >
-            <span className="bg-brand-foreground/12 grid size-9 shrink-0 place-items-center rounded-full">
-              <CoinsIcon className="size-4" />
+          <Link href="/app/billing" className="hover:bg-accent/50 group flex items-end justify-between gap-3 rounded-lg border px-4 py-3 transition-colors">
+            <span className="min-w-0">
+              <span className="label block">{t("billing.creditsLeft")}</span>
+              <span className="display block text-[2.1rem]">{user.creditsRemaining}</span>
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="num block text-base leading-tight font-bold">{t("common.creditsN", { n: user.creditsRemaining })}</span>
-              <span className="block text-xs font-medium opacity-70">{t(`pricing.plans.${planId(user.plan)}.name`)}</span>
+            <span className="text-muted-foreground flex items-center gap-1 pb-1 text-xs font-medium">
+              {t(`pricing.plans.${planId(user.plan)}.name`)}
+              <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
-            <ArrowUpRightIcon className="size-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
           <div className="flex items-center gap-3">
-            <span className="bg-secondary text-secondary-foreground grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold">
+            <span className="bg-secondary text-secondary-foreground grid size-9 shrink-0 place-items-center rounded-md text-xs font-bold">
               {initials(user.name, user.email)}
             </span>
             <div className="min-w-0 flex-1">
@@ -176,7 +167,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
       <header className="bg-background/85 sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-2.5 backdrop-blur md:hidden">
         <Logo href="/app" className="text-lg" />
         <div className="flex items-center gap-1">
-          <Link href="/app/billing" className="num bg-muted rounded-full px-2.5 py-1 text-xs font-medium">
+          <Link href="/app/billing" className="num bg-muted rounded-md px-2.5 py-1 text-xs font-semibold">
             {t("common.creditsN", { n: user.creditsRemaining })}
           </Link>
           <LanguageSwitcher />

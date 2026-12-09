@@ -39,7 +39,7 @@ export async function PricingTable() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col gap-5">
-                  <div className="text-4xl font-semibold tracking-tight">{formatEur(p.price, intl)}</div>
+                  <div className="display text-[3.2rem]">{formatEur(p.price, intl)}</div>
                   <ul className="flex-1 space-y-2 text-sm">
                     {PACK_FEATURES.map((k) => (
                       <li key={k} className="flex gap-2">

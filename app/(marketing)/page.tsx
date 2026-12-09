@@ -309,7 +309,7 @@ export default async function LandingPage() {
                     <IconPlate>
                       <Icon />
                     </IconPlate>
-                    <span className="text-muted-foreground/45 font-mono text-xs tracking-widest" aria-hidden="true">
+                    <span className="text-muted-foreground font-mono text-xs tracking-widest" aria-hidden="true">
                       {String(n).padStart(2, "0")}
                     </span>
                   </div>

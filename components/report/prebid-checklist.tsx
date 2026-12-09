@@ -79,8 +79,6 @@ export function PreBidChecklist({ items }: { items: string[] }) {
   const total = items.length;
   const count = done.size;
   const complete = count === total;
-  const R = 42;
-  const C = 2 * Math.PI * R;
   const kinds = items.map(stepKind);
   const counts = countKinds(items);
   const left = Object.fromEntries(STEP_KINDS.map((k) => [k, 0])) as Record<StepKind, number>;
@@ -100,46 +98,39 @@ export function PreBidChecklist({ items }: { items: string[] }) {
     <section
       aria-labelledby="prebid-title"
       className={cn(
-        "surface bg-card relative overflow-hidden rounded-3xl border transition-shadow duration-500 md:grid md:grid-cols-[17rem_1fr]",
-        complete && "shadow-[0_0_0_1px_color-mix(in_oklab,var(--go)_55%,transparent),0_18px_50px_-22px_color-mix(in_oklab,var(--go)_60%,transparent)]",
+        "bg-card relative overflow-hidden rounded-xl border transition-colors duration-500 md:grid md:grid-cols-[17rem_1fr]",
+        complete && "border-go/60",
       )}
     >
       {/* the stub */}
       <div
         className={cn(
           "relative flex items-center gap-5 border-b border-dashed p-6 md:flex-col md:items-start md:justify-between md:gap-7 md:border-r md:border-b-0 md:p-7",
-          "bg-[radial-gradient(120%_90%_at_0%_0%,color-mix(in_oklab,var(--primary)_16%,transparent),transparent_70%)]",
           "before:bg-background before:absolute before:-bottom-3 before:-left-3 before:size-6 before:rounded-full before:border md:before:-top-3 md:before:right-[-0.75rem] md:before:bottom-auto md:before:left-auto",
           "after:bg-background after:absolute after:-right-3 after:-bottom-3 after:size-6 after:rounded-full after:border md:after:right-[-0.75rem]",
         )}
       >
         <div className="min-w-0 space-y-1.5">
-          <div className="eyebrow">{t("report.stepsN", { n: total })}</div>
+          <div className="label">{t("report.stepsN", { n: total })}</div>
           <h2 id="prebid-title" className="display text-2xl leading-tight font-semibold tracking-tight md:text-[1.75rem]">
             {t("report.beforeYouBid")}
           </h2>
         </div>
 
-        <div className="relative ml-auto size-24 shrink-0 md:mx-0 md:size-28">
-          <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden="true">
-            <circle cx={50} cy={50} r={R} fill="none" stroke="color-mix(in oklab, var(--foreground) 13%, transparent)" strokeWidth={9} />
-            <circle
-              cx={50}
-              cy={50}
-              r={R}
-              fill="none"
-              stroke={complete ? "var(--go)" : "var(--primary)"}
-              strokeWidth={9}
-              strokeLinecap="round"
-              strokeDasharray={`${(C * count) / total} ${C}`}
-              className="transition-[stroke-dasharray,stroke] duration-500 ease-out"
+        <div className="ml-auto w-36 shrink-0 md:ml-0 md:w-full">
+          <div className="display text-[3.6rem]">
+            {count}
+            <span className="text-muted-foreground text-3xl font-semibold">/{total}</span>
+          </div>
+          {/* the progress rule: one notch per step */}
+          <div className="bg-foreground/15 relative mt-3 h-2" aria-hidden="true">
+            <div
+              className="absolute inset-y-0 left-0 transition-[width,background-color] duration-500 ease-out"
+              style={{ width: `${(count / total) * 100}%`, background: complete ? "var(--go)" : "var(--primary)" }}
             />
-          </svg>
-          <div className="absolute inset-0 grid place-items-center text-center">
-            <div className="display leading-none">
-              <span className="text-3xl font-semibold tabular-nums md:text-4xl">{count}</span>
-              <span className="text-muted-foreground text-lg font-medium tabular-nums">/{total}</span>
-            </div>
+            {Array.from({ length: Math.max(0, total - 1) }, (_, i) => (
+              <span key={i} className="bg-card absolute inset-y-0 w-px" style={{ left: `${((i + 1) / total) * 100}%` }} />
+            ))}
           </div>
         </div>
 
@@ -147,7 +138,7 @@ export function PreBidChecklist({ items }: { items: string[] }) {
           {complete ? (
             <div
               key="stamp"
-              className="stamp border-go text-go inline-flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-sm font-bold tracking-[0.14em] uppercase"
+              className="stamp border-go text-go inline-flex items-center gap-2 rounded-[4px] border-[3px] border-double px-3 py-1.5 text-sm font-extrabold tracking-[0.1em] uppercase"
             >
               <Glyph kind="paperwork" className="size-4" /> {t("report.readyToBid")}
             </div>
@@ -156,10 +147,10 @@ export function PreBidChecklist({ items }: { items: string[] }) {
           )}
           <ul className="space-y-1.5" aria-hidden="true">
             {STEP_KINDS.filter((k) => counts[k] > 0).map((k) => (
-              <li key={k} className="flex items-center gap-2 text-xs" style={{ color: `color-mix(in oklab, ${KIND_COLOR[k]} 62%, var(--foreground))` }}>
+              <li key={k} className="text-muted-foreground flex items-center gap-2 text-xs">
                 <Glyph kind={k} className="size-3.5" />
                 <span className="font-medium">{t(KIND_KEY[k])}</span>
-                <span className="ml-auto font-mono tabular-nums opacity-80">
+                <span className="num ml-auto">
                   {counts[k] - left[k]}/{counts[k]}
                 </span>
               </li>
@@ -208,7 +199,7 @@ export function PreBidChecklist({ items }: { items: string[] }) {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "relative grid size-9 shrink-0 place-items-center rounded-full border-2 font-mono text-xs font-semibold transition-all duration-300",
+                      "num relative grid size-9 shrink-0 place-items-center rounded-[4px] border-2 text-xs font-bold transition-all duration-300",
                       on ? "bg-go border-go scale-105 text-white" : "bg-card text-muted-foreground border-border",
                     )}
                   >
@@ -230,7 +221,7 @@ export function PreBidChecklist({ items }: { items: string[] }) {
                   </span>
                   <span className="min-w-0 flex-1 space-y-1 pt-0.5">
                     <span
-                      className="inline-flex items-center gap-1.5 text-[0.68rem] font-semibold tracking-[0.12em] uppercase"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold"
                       style={{ color: `color-mix(in oklab, ${KIND_COLOR[kind]} 62%, var(--foreground))` }}
                     >
                       <Glyph kind={kind} className="size-3.5" />

@@ -28,9 +28,9 @@ export function Separator({ className, orientation = "horizontal", decorative = 
 
 export function Progress({ className, value, ...props }: React.ComponentProps<typeof ProgressPrimitive.Root>) {
   return (
-    <ProgressPrimitive.Root className={cn("bg-muted relative h-2 w-full overflow-hidden rounded-full", className)} value={value} {...props}>
+    <ProgressPrimitive.Root className={cn("bg-muted relative h-2 w-full overflow-hidden", className)} value={value} {...props}>
       <ProgressPrimitive.Indicator
-        className="bg-brand h-full w-full flex-1 rounded-full transition-all duration-500"
+        className="bg-brand h-full w-full flex-1 transition-all duration-500"
         style={{ transform: `translateX(-${100 - (value ?? 0)}%)` }}
       />
     </ProgressPrimitive.Root>
@@ -92,13 +92,13 @@ export function SegmentedControl<T extends string>({
       onValueChange={(v) => {
         if (v) onValueChange(v as T);
       }}
-      className={cn("bg-muted inline-flex w-full rounded-full p-1", className)}
+      className={cn("bg-muted inline-flex w-full rounded-md p-1", className)}
     >
       {options.map((o) => (
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
-          className="text-muted-foreground focus-visible:ring-ring/50 data-[state=on]:bg-card data-[state=on]:text-foreground dark:data-[state=on]:bg-surface-2 hover:text-foreground flex-1 cursor-pointer rounded-full px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none data-[state=on]:shadow-sm"
+          className="text-muted-foreground focus-visible:ring-ring/50 data-[state=on]:bg-card data-[state=on]:text-foreground dark:data-[state=on]:bg-surface-2 hover:text-foreground flex-1 cursor-pointer rounded-[5px] px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
           {o.label}
         </ToggleGroupPrimitive.Item>
@@ -173,14 +173,9 @@ export function Stat({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <div className="eyebrow">{label}</div>
+      <div className="label">{label}</div>
       <div
-        className={cn(
-          "num mt-1.5 text-2xl font-semibold tracking-tight",
-          tone === "go" && "text-go",
-          tone === "stop" && "text-stop",
-          tone === "caution" && "text-caution",
-        )}
+        className={cn("display mt-1.5 text-[2.1rem]", tone === "go" && "text-go", tone === "stop" && "text-stop", tone === "caution" && "text-caution")}
         data-testid={testId}
       >
         {value}

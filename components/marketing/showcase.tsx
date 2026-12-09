@@ -3,7 +3,7 @@
 import { ScanLineIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
-import { ScoreRing } from "@/components/report/deal-card";
+import { scoreTone } from "@/components/report/deal-card";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import type { BodyType } from "@/components/vehicle/car-art";
 import { CarLobby, type LobbyProfile } from "@/components/vehicle/car-lobby";
@@ -105,7 +105,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
         <div className="float rounded-2xl border border-white/10 bg-[#11131d]/85 p-3.5 shadow-xl backdrop-blur sm:p-4">
           <div key={car.src} className="fade-in">
             <VerdictBadge verdict={car.verdict} />
-            <div className="eyebrow mt-2.5 max-w-[8.5rem] leading-snug">{t("report.doNotBidAbove")}</div>
+            <div className="label mt-2.5 max-w-[8.5rem] leading-snug">{t("report.doNotBidAbove")}</div>
             <div className="display text-3xl sm:text-4xl">{car.maxBid !== null ? formatUsd(car.maxBid) : "—"}</div>
           </div>
         </div>
@@ -117,7 +117,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
             className="float hidden w-40 rounded-2xl border border-white/10 bg-[#11131d]/85 p-3.5 shadow-xl backdrop-blur md:block"
             style={{ animationDelay: "0.9s" }}
           >
-            <div className="eyebrow">{t("report.damageCard")}</div>
+            <div className="label">{t("report.damageCard")}</div>
             <ul key={car.src} className="fade-in mt-2 space-y-2">
               {top.map((z) => (
                 <li key={z.zone} className="space-y-1">
@@ -142,8 +142,15 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
             </div>
           </div>
         )}
-        <div className="float rounded-2xl border border-white/10 bg-[#11131d]/85 p-3 shadow-xl backdrop-blur" style={{ animationDelay: "1.7s" }}>
-          <ScoreRing score={car.score} size={68} />
+        <div className="float w-[7rem] rounded-xl border border-white/10 bg-[#11131d]/85 p-3 shadow-xl backdrop-blur" style={{ animationDelay: "1.7s" }}>
+          <div className="label">{t("report.dealScore")}</div>
+          <div className="display mt-0.5 text-[2.6rem]">{car.score}</div>
+          <div className="relative mt-1.5 h-1.5 bg-white/15" aria-hidden="true">
+            <div
+              className="absolute inset-y-0 left-0 transition-[width] duration-500"
+              style={{ width: `${car.score}%`, background: `var(--${scoreTone(car.score)})` }}
+            />
+          </div>
         </div>
       </div>
     </div>

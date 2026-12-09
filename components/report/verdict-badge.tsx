@@ -1,32 +1,35 @@
 "use client";
 
-import { CheckCircle2Icon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
-
 import type { VerdictValue } from "@/lib/calc/types";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
-const META: Record<VerdictValue, { className: string; Icon: typeof CheckCircle2Icon }> = {
-  GO: { className: "bg-go-soft text-go ring-go/30", Icon: CheckCircle2Icon },
-  BE_CAUTIOUS: { className: "bg-caution-soft text-caution ring-caution/30", Icon: TriangleAlertIcon },
-  WALK_AWAY: { className: "bg-stop-soft text-stop ring-stop/30", Icon: OctagonXIcon },
+const INK: Record<VerdictValue, string> = {
+  GO: "text-go",
+  BE_CAUTIOUS: "text-caution",
+  WALK_AWAY: "text-stop",
 };
 
+/**
+ * The verdict. Small, it is a flat outlined tag with a square marker (lists, tables, cards). Large, it is a stamp, like the ones
+ * auction yards press on a lot sheet: a double border, heavy capitals and a slight tilt. No icon, no pill, no glow.
+ */
 export function VerdictBadge({ verdict, size = "sm", className }: { verdict: VerdictValue; size?: "sm" | "lg"; className?: string }) {
   const t = useT();
-  const m = META[verdict];
   return (
     <span
       data-testid="verdict-badge"
       data-verdict={verdict}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full font-semibold tracking-wide ring-1 ring-inset",
-        size === "lg" ? "px-4 py-2 text-lg" : "px-2.5 py-0.5 text-xs",
-        m.className,
+        "inline-flex items-center font-extrabold whitespace-nowrap uppercase",
+        INK[verdict],
+        size === "lg"
+          ? "-rotate-[3deg] rounded-[4px] border-[3px] border-double border-current px-3 py-1.5 text-[1.05rem] tracking-[0.07em] sm:px-3.5 sm:text-xl"
+          : "gap-1.5 rounded-[3px] border border-current/40 px-1.5 py-0.5 text-[0.7rem] tracking-[0.06em]",
         className,
       )}
     >
-      <m.Icon className={size === "lg" ? "size-5" : "size-3.5"} aria-hidden="true" />
+      {size === "sm" && <span aria-hidden="true" className="size-1.5 bg-current" />}
       {t(`domain.verdict.${verdict}`)}
     </span>
   );

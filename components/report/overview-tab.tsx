@@ -36,7 +36,7 @@ function FlagRow({ flag }: { flag: RiskFlag }) {
         <summary className="hover:bg-muted/70 flex cursor-pointer list-none items-start gap-3 rounded-lg px-2.5 py-2 [&::-webkit-details-marker]:hidden">
           <m.Icon className={cn("mt-0.5 size-4 shrink-0", m.cls)} aria-hidden="true" />
           <span className="flex-1 text-sm leading-snug font-medium">{title}</span>
-          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium", m.pill)}>{t(`domain.level.${flag.level}`)}</span>
+          <span className={cn("shrink-0 rounded-[3px] px-1.5 py-0.5 text-[0.7rem] font-semibold", m.pill)}>{t(`domain.level.${flag.level}`)}</span>
           <ChevronDownIcon className="text-muted-foreground mt-0.5 size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <p className="text-muted-foreground pr-9 pb-2 pl-9.5 text-sm leading-relaxed">{detail}</p>
@@ -64,7 +64,7 @@ export function RiskFlagsList({ flags, interactive = true }: { flags: RiskFlag[]
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   {title}
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", m.pill)}>{t(`domain.level.${f.level}`)}</span>
+                  <span className={cn("rounded-[3px] px-1.5 py-0.5 text-[0.7rem] font-semibold", m.pill)}>{t(`domain.level.${f.level}`)}</span>
                 </div>
                 <div className="text-muted-foreground mt-0.5 text-sm">{detail}</div>
               </div>
@@ -163,10 +163,10 @@ function MoneyCard() {
   const resale = calc.waterfall.find((r) => r.key === "resale")?.amount ?? 0;
   const profit = calc.waterfall.find((r) => r.key === "profit")?.amount ?? 0;
   const parts: Part[] = [
-    { key: "purchase", label: t("report.purchase"), value: sum(PURCHASE), color: "var(--series-1)", ink: "var(--series-1-ink)" },
-    { key: "repairs", label: t("report.repair"), value: sum(REPAIRS), color: "var(--series-2)" },
-    { key: "other", label: t("report.otherCosts"), value: sum(null), color: "var(--series-neutral)", ink: "#14161c" },
-    ...(profit > 0 ? [{ key: "profit", label: t("report.profit"), value: profit, color: "var(--series-3)" }] : []),
+    { key: "purchase", label: t("report.purchase"), value: sum(PURCHASE), color: "var(--foreground)", ink: "var(--card)" },
+    { key: "repairs", label: t("report.repair"), value: sum(REPAIRS), color: "var(--primary)", ink: "var(--card)" },
+    { key: "other", label: t("report.otherCosts"), value: sum(null), color: "var(--muted-foreground)", ink: "var(--card)" },
+    ...(profit > 0 ? [{ key: "profit", label: t("report.profit"), value: profit, color: "var(--go)", ink: "var(--card)" }] : []),
   ];
   return (
     <Card className="rise" style={{ ["--i" as string]: 1 }} data-testid="money-card">
@@ -266,8 +266,8 @@ function DamageCard({ onOpenTab }: { onOpenTab?: (tab: string) => void }) {
                     <span className="truncate">{t(`report.zone.${z}`)}</span>
                     <span className="num text-muted-foreground text-xs">{n}/10</span>
                   </div>
-                  <div className="bg-muted h-1.5 overflow-hidden rounded-full">
-                    <div className="grow-x h-full rounded-full" style={{ width: `${n * 10}%`, background: sevTone(n), ["--i" as string]: i }} />
+                  <div className="bg-muted h-1.5 overflow-hidden">
+                    <div className="grow-x h-full" style={{ width: `${n * 10}%`, background: sevTone(n), ["--i" as string]: i }} />
                   </div>
                 </li>
               ))}
