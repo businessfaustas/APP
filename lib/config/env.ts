@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
+import { parseShops } from "@/lib/providers/parts/shopConfig";
+
 import { appUrl, databaseUrl, demoModeEnabled, supabaseAnonKey, supabaseUrl } from "./deployment";
 
 const bool = z
@@ -51,6 +53,10 @@ const EnvSchema = z.object({
   EBAY_CLIENT_ID: opt,
   EBAY_CLIENT_SECRET: opt,
   EBAY_MARKETPLACE: z.string().default("EBAY_US"),
+  // Lithuanian / Baltic parts shops read for part prices: unset = rrr.lt, Xdalys.lt, WebAutoParts.lt; "off" = none; or a list of shop ids.
+  PARTS_SHOPS: opt,
+  // JSON list of more shops (id, name, home, searchUrl with {q}, condition, countries); see lib/providers/parts/shopConfig.ts.
+  PARTS_SHOPS_EXTRA: opt,
   INNGEST_EVENT_KEY: opt,
   INNGEST_SIGNING_KEY: opt,
   INNGEST_DEV: bool,
@@ -106,6 +112,9 @@ export function env(): Env {
   return cached;
 }
 
+const ebayOn = () => Boolean(env().EBAY_CLIENT_ID && env().EBAY_CLIENT_SECRET);
+const shopsOn = () => parseShops(env().PARTS_SHOPS, env().PARTS_SHOPS_EXTRA).length > 0;
+
 export const features = {
   demoMode: () => env().DEMO_MODE,
   supabaseAuth: () => Boolean(env().NEXT_PUBLIC_SUPABASE_URL && env().NEXT_PUBLIC_SUPABASE_ANON_KEY),
@@ -115,7 +124,9 @@ export const features = {
   scraping: () => Boolean(env().SCRAPINGBEE_API_KEY || (env().APIFY_TOKEN && env().APIFY_ACTOR_ID)),
   history: () => Boolean(env().VINAUDIT_API_KEY),
   marketcheck: () => Boolean(env().MARKETCHECK_API_KEY),
-  partsMarket: () => Boolean(env().EBAY_CLIENT_ID && env().EBAY_CLIENT_SECRET),
+  ebay: ebayOn,
+  partsShops: shopsOn,
+  partsMarket: () => ebayOn() || shopsOn(),
   vinauditMarket: () => Boolean(env().VINAUDIT_API_KEY),
   inngest: () => Boolean(env().INNGEST_EVENT_KEY || env().INNGEST_DEV),
   stripe: () => Boolean(env().STRIPE_SECRET_KEY),
@@ -139,7 +150,7 @@ export function integrationStatus(): { key: string; label: string; enabled: bool
     { key: "market", label: "Market comps", enabled: features.marketcheck() || features.vinauditMarket(), note: "Marketcheck or VinAudit market value" },
     {
       key: "parts",
-      label: "Part prices (eBay)",
+      label: "Part prices (eBay + parts shops)",
       enabled: features.partsMarket(),
       note: "Live new and used part prices; otherwise reference table + AI estimates",
     },

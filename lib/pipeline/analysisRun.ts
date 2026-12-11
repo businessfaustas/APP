@@ -394,7 +394,14 @@ export async function runAnalysis(analysisId: string, step: StepRunner, now: Dat
         listing,
         lookup,
         marketPrices: features.partsMarket()
-          ? (parts) => marketPartPrices({ vehicle: { year: listing.year, make: listing.make, model: listing.model }, parts })
+          ? (parts) =>
+              marketPartPrices({
+                vehicle: { year: listing.year, make: listing.make, model: listing.model },
+                parts,
+                // the Baltic parts shops are read when the car is repaired there
+                countryCode: exportProfile?.countryCode ?? null,
+                analysisId,
+              })
           : null,
         aiPrices: features.ai() ? (parts) => llmEstimatePartPrices({ vehicle: vehicleLabel(listing), parts, analysisId }) : null,
       });
@@ -402,8 +409,8 @@ export async function runAnalysis(analysisId: string, step: StepRunner, now: Dat
     sources.repair = {
       provider: demoFixture
         ? "Demo fixture"
-        : features.partsMarket()
-          ? "Estimator (eBay part prices + reference table + rules)"
+        : repair.lineItems.some((l) => l.priceOrigin === "MARKET")
+          ? "Estimator (market part prices + reference table + rules)"
           : "Estimator (reference prices + rules)",
       isDemo: Boolean(demoFixture),
       ok: true,

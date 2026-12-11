@@ -336,7 +336,7 @@ export const report = {
     partPricesLive:
       "{live} of {total} parts are priced from live listings (shown in green). The rest come from the reference table or an AI estimate; check them with your supplier.",
     partPricesNoLive:
-      "These are reference-table prices and AI estimates, not live listings. Connect eBay in Admin → Setup to price every part from the market.",
+      "These are reference-table prices and AI estimates, not live listings. Connect eBay or turn on the parts shops in Admin → Setup to price every part from the market.",
     priceLive: "{n} listings",
     priceReference: "reference",
     priceAi: "AI estimate",

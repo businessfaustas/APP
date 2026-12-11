@@ -137,15 +137,18 @@ export function integrations(): Integration[] {
     },
     {
       key: "parts",
-      name: "eBay Motors (real part prices)",
+      name: "Part prices (eBay + rrr.lt, Xdalys.lt, WebAutoParts.lt)",
       priority: "recommended",
       enabled: features.partsMarket(),
-      unlocks: "Every replaced part is priced from live new and used listings, with links as proof, instead of estimates.",
+      unlocks:
+        "Every replaced part is priced from live new and used listings, with links as proof, instead of estimates. eBay needs a free keyset; the Lithuanian shops need nothing and are read when the car is repaired in LT, LV or EE.",
       without: "Part prices come from the built-in reference table and AI estimates, and the report labels them as estimates.",
       vars: [
-        { name: "EBAY_CLIENT_ID", set: isSet(e.EBAY_CLIENT_ID) },
-        { name: "EBAY_CLIENT_SECRET", set: isSet(e.EBAY_CLIENT_SECRET) },
+        { name: "EBAY_CLIENT_ID", set: isSet(e.EBAY_CLIENT_ID), optional: true },
+        { name: "EBAY_CLIENT_SECRET", set: isSet(e.EBAY_CLIENT_SECRET), optional: true },
         { name: "EBAY_MARKETPLACE", set: isSet(process.env.EBAY_MARKETPLACE), optional: true },
+        { name: "PARTS_SHOPS", set: isSet(e.PARTS_SHOPS), optional: true },
+        { name: "PARTS_SHOPS_EXTRA", set: isSet(e.PARTS_SHOPS_EXTRA), optional: true },
       ],
       docs: "https://developer.ebay.com/my/keys",
       checkable: features.partsMarket(),
@@ -380,13 +383,27 @@ export async function checkIntegration(key: string): Promise<CheckResult> {
     }
     case "parts": {
       if (!features.partsMarket()) return { ok: false, message: "Not configured." };
-      const { checkEbay } = await import("@/lib/providers/parts/ebay");
-      try {
-        await checkEbay();
-        return { ok: true, message: "eBay accepted the keyset." };
-      } catch (err) {
-        return { ok: false, message: err instanceof Error ? err.message : "Couldn't reach eBay." };
+      const lines: string[] = [];
+      let anyOk = false;
+      if (features.ebay()) {
+        const { checkEbay } = await import("@/lib/providers/parts/ebay");
+        try {
+          await checkEbay();
+          anyOk = true;
+          lines.push("eBay accepted the keyset.");
+        } catch (err) {
+          lines.push(`eBay: ${err instanceof Error ? err.message : "couldn't be reached"}.`);
+        }
+      } else {
+        lines.push("eBay: no keyset (optional).");
       }
+      if (features.partsShops()) {
+        const { checkPartsShops } = await import("@/lib/providers/parts/shops");
+        const shops = await checkPartsShops();
+        anyOk = anyOk || shops.ok;
+        lines.push(...shops.lines);
+      }
+      return { ok: anyOk, message: lines.join("\n") };
     }
     case "email":
       if (!e.RESEND_API_KEY) return { ok: false, message: "Not configured." };

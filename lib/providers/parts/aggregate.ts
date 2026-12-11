@@ -1,5 +1,5 @@
 /**
- * Turns raw part listings (eBay Motors and the like) into the price ranges the estimator uses.
+ * Turns raw part listings (eBay Motors, Lithuanian parts shops and the like) into the price ranges the estimator uses.
  * Pure: no I/O, so the matching rules can be unit tested without a network.
  *
  * What counts as evidence:
@@ -24,6 +24,8 @@ export interface PartListing {
   price: number;
   url: string;
   condition: "NEW" | "USED";
+  /** Where it was found ("rrr.lt", "eBay.de"); the evidence names it. Omitted: the provider passed to summarizeListings. */
+  source?: string;
 }
 
 export interface MarketPartPrice {
@@ -50,11 +52,13 @@ export function searchQuery(v: VehicleRef, partName: string): string {
 
 const BAD_TITLE =
   /\b(toy|diecast|die[- ]?cast|scale model|1:\d{1,3}|sticker|decal|poster|keychain|brochure|manual|wanted|wtb|core charge|for parts|not working|cracked|broken|damaged)\b/i;
-const OEM_CUE = /\b(oem|genuine|factory|original|dealer)\b/i;
+// The same, as Lithuanian shops write it: toy, smashed, broken, cracked, damaged, defect, sticker, poster.
+const BAD_TITLE_LT = /(žaisl|daužt|sudužus|sudužę|įtrūk|pažeist|defekt|lipduk|plakat|neveikia|po avarijos)/iu;
+const OEM_CUE = /\b(oem|genuine|factory|original\w*|dealer)\b/i;
 
 /** True when the title is about this make and model, and about this model year. */
 export function fitsVehicle(title: string, v: VehicleRef): boolean {
-  if (BAD_TITLE.test(title)) return false;
+  if (BAD_TITLE.test(title) || BAD_TITLE_LT.test(title)) return false;
   const t = norm(title);
   if (v.make) {
     const make = norm(v.make.split(/[\s-]+/)[0] ?? "");
@@ -108,9 +112,13 @@ export function summarizeListings(listings: PartListing[], v: VehicleRef, retrie
     if (!range) continue;
     out[source] = { low: range.low, mid: range.mid, high: range.high };
     const inRange = buckets[source].filter((l) => range.kept.includes(l.price));
+    // "rrr.lt + Xdalys.lt": the sites the kept listings came from, the busiest first
+    const bySite = new Map<string, number>();
+    for (const l of inRange) bySite.set(l.source ?? provider, (bySite.get(l.source ?? provider) ?? 0) + 1);
+    const sites = [...bySite.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     out.evidence.push({
       source,
-      provider,
+      provider: sites.join(" + ") || provider,
       count: inRange.length,
       sample: [...inRange]
         .sort((a, b) => Math.abs(a.price - range.mid) - Math.abs(b.price - range.mid))

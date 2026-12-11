@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db/prisma";
 /** Anthropic bills web search at $10 per 1,000 searches, on top of tokens. */
 export const WEB_SEARCH_USD = 0.01;
 
-export type AiPurpose = "VISION" | "EXTRACT" | "PARTS_PRICE" | "MARKET_ESTIMATE" | "NARRATIVE" | "TITLE";
+export type AiPurpose = "VISION" | "EXTRACT" | "PARTS_PRICE" | "PARTS_EXTRACT" | "MARKET_ESTIMATE" | "NARRATIVE" | "TITLE";
 
 /** "3,15" → { input: 3, output: 15 } USD per million tokens. */
 export function parsePrice(raw: string): { input: number; output: number } {

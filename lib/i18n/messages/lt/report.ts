@@ -335,7 +335,7 @@ export const report: Pick<Messages, "report"> = {
     partPricesLive:
       "{live} iš {total} dalių įkainotos pagal gyvus skelbimus (žaliai). Likusios – iš orientacinės lentelės arba DI įvertis; pasitikrinkite pas tiekėją.",
     partPricesNoLive:
-      "Tai orientacinės lentelės kainos ir DI įverčiai, ne gyvi skelbimai. Prijunkite eBay skiltyje Admin → Setup, kad visos dalys būtų įkainotos pagal rinką.",
+      "Tai orientacinės lentelės kainos ir DI įverčiai, ne gyvi skelbimai. Prijunkite eBay arba įjunkite dalių parduotuves skiltyje Admin → Setup, kad visos dalys būtų įkainotos pagal rinką.",
     priceLive: "{n} skelb.",
     priceReference: "orientacinė",
     priceAi: "DI įvertis",

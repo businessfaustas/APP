@@ -40,6 +40,12 @@ describe("fitsVehicle", () => {
     expect(fitsVehicle("BMW M4 1:18 diecast model", m4)).toBe(false);
     expect(fitsVehicle("BMW M4 bumper cover cracked for parts", m4)).toBe(false);
   });
+  it("drops them in Lithuanian too", () => {
+    expect(fitsVehicle("BMW M4 F82 priekinis bamperis", m4)).toBe(true);
+    expect(fitsVehicle("BMW M4 žaislinis automobilis", m4)).toBe(false);
+    expect(fitsVehicle("BMW M4 daužtas priekinis bamperis", m4)).toBe(false);
+    expect(fitsVehicle("BMW M4 bamperio lipdukas", m4)).toBe(false);
+  });
 });
 
 describe("robustRange", () => {
@@ -92,6 +98,19 @@ describe("summarizeListings", () => {
     expect(s.USED).toBeNull();
   });
 
+  it("names every site the kept listings came from, the busiest first", () => {
+    const mixed = [
+      listing("BMW M4 bumper cover used", 120, "USED", "https://a/1"),
+      { ...listing("BMW M4 priekinis bamperis", 130, "USED", "https://rrr.lt/2"), source: "rrr.lt" },
+      { ...listing("BMW M4 priekinis bamperis 2", 140, "USED", "https://rrr.lt/3"), source: "rrr.lt" },
+      { ...listing("BMW M4 priekinis bamperis 3", 150, "USED", "https://x.lt/4"), source: "Xdalys.lt" },
+    ];
+    expect(summarizeListings(mixed, m4, NOW).evidence[0]!.provider).toBe("rrr.lt + eBay + Xdalys.lt");
+  });
+  it("treats originalus as an OEM cue", () => {
+    const l = ["originalus", "originalus 2", "originalus 3"].map((t, i) => listing(`BMW M4 bamperis ${t}`, 600 + i * 10, "NEW", `https://s/${i}`));
+    expect(summarizeListings(l, m4, NOW).OEM_NEW).not.toBeNull();
+  });
   it("counts a duplicate listing once", () => {
     const dup = [
       listing("BMW M4 hood", 500, "USED", "https://x/1"),
@@ -130,6 +149,49 @@ describe("marketPartPrices", () => {
     expect(search).toHaveBeenCalledTimes(2); // one new, one used
     await marketPartPrices({ vehicle: m4, parts: [{ index: 0, name: "Hood panel" }] }, deps);
     expect(search).toHaveBeenCalledTimes(2); // served from the cache
+  });
+
+  it("adds the parts shops for a car repaired in the Baltics, and keeps shop and eBay listings apart in the cache", async () => {
+    const shops = vi.fn(async (ctx: { partName: string; countryCode: string | null }) =>
+      [120, 130, 140].map((p, i) => ({ ...listing(`BMW M4 ${ctx.partName} naudotas ${i}`, p, "USED", `https://rrr.lt/${i}`), source: "rrr.lt" })),
+    );
+    const withShops: PartsMarketDeps = { ...deps, shops, sourcesKey: "-:rrr" };
+    const out = await marketPartPrices({ vehicle: m4, parts: [{ index: 0, name: "Hood panel" }], countryCode: "lt", analysisId: "a1" }, withShops);
+    expect(shops).toHaveBeenCalledTimes(1);
+    expect(shops.mock.calls[0]![0]).toMatchObject({ countryCode: "LT", analysisId: "a1", partName: "Hood panel" });
+    expect(out[0]!.evidence.find((e) => e.source === "USED")!.provider).toMatch(/rrr\.lt/);
+
+    // a US car in the same cache is not served the Lithuanian listings
+    shops.mockClear();
+    await marketPartPrices({ vehicle: m4, parts: [{ index: 0, name: "Hood panel" }], countryCode: null }, withShops);
+    expect(shops).not.toHaveBeenCalled();
+  });
+
+  it("still prices from the shops when eBay is down, and from eBay when the shops find nothing", async () => {
+    const ebayDown: PartsMarketDeps = {
+      ...deps,
+      search: async () => {
+        throw new Error("HTTP 500");
+      },
+      shops: async () => [120, 130, 140].map((p, i) => ({ ...listing(`BMW M4 hood ${i}`, p, "USED", `https://rrr.lt/${i}`), source: "rrr.lt" })),
+      sourcesKey: "down",
+    };
+    const spy = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const out = await marketPartPrices({ vehicle: m4, parts: [{ index: 0, name: "Hood panel" }], countryCode: "LT" }, ebayDown);
+    spy.mockRestore();
+    expect(out).toHaveLength(1);
+    expect(out[0]!.USED).not.toBeNull();
+
+    const noShops: PartsMarketDeps = { ...deps, shops: async () => [], sourcesKey: "none" };
+    const out2 = await marketPartPrices({ vehicle: m4, parts: [{ index: 1, name: "Hood panel" }], countryCode: "LT" }, noShops);
+    expect(out2[0]!.AFTERMARKET).not.toBeNull();
+  });
+
+  it("reads shops for the first parts only", async () => {
+    const shops = vi.fn(async () => [] as PartListing[]);
+    const parts = Array.from({ length: 12 }, (_, i) => ({ index: i, name: `Part ${i}` }));
+    await marketPartPrices({ vehicle: m4, parts, countryCode: "LT" }, { ...deps, shops, sourcesKey: "cap" });
+    expect(shops).toHaveBeenCalledTimes(8);
   });
 
   it("skips a part whose lookup fails without failing the others", async () => {

@@ -270,7 +270,9 @@ export async function buildRepairEstimate(args: {
     unpriced.push(l);
   }
   if (marketFor.size > 0) {
-    notes.push(`Live market prices (eBay listings) for ${marketFor.size} of ${marketable.length} parts; the rest use the reference table or AI estimates.`);
+    notes.push(
+      `Live market prices (eBay and parts-shop listings) for ${marketFor.size} of ${marketable.length} parts; the rest use the reference table or AI estimates.`,
+    );
   }
 
   if (unpriced.length > 0 && args.aiPrices) {

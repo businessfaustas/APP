@@ -135,6 +135,7 @@ Do all of it in **test mode** first, then repeat with live keys.
 | --- | --- | --- | --- |
 | **ScrapingBee** (already have a key; rotate it, step 0) | `SCRAPINGBEE_API_KEY`, `SCRAPE_DAILY_CAP` (default 400/day) | Reading auction pages for people who paste a link | Users paste the listing text or use the browser extension |
 | **eBay developer keyset** | `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET` | Real new and used part prices with evidence | Reference price table + AI estimate |
+| **Lithuanian parts shops** (on by default; nothing to sign up for) | `PARTS_SHOPS` (`off` to disable), `PARTS_SHOPS_EXTRA` | Part prices from rrr.lt, Xdalys.lt and WebAutoParts.lt for cars exported to LT / LV / EE. Press **Admin → Setup → Part prices → Test** after deploying to see what each shop returned. They are read by scraping their search pages, so check their terms; a shop that blocks cloud servers needs the ScrapingBee key above | eBay + reference table + AI estimate |
 | **VinAudit** | `VINAUDIT_API_KEY` | NMVTIS title/odometer history, market value | History section shows "not checked" |
 | **Marketcheck** | `MARKETCHECK_API_KEY` | Comparable listings | AI web research or auction ACV |
 | **Inngest** | `INNGEST_EVENT_KEY`, `INNGEST_SIGNING_KEY` | Queued analyses with retries | Analyses run inside the request (fine at low volume) |

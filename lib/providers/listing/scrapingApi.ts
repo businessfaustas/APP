@@ -17,7 +17,7 @@ async function politeDelay(host: string): Promise<void> {
 }
 
 // Bot-protection pages (Imperva/Incapsula, Cloudflare, Akamai, PerimeterX) instead of the listing.
-const BOT_WALL =
+export const BOT_WALL =
   /(_Incapsula_Resource|Incapsula incident|cf-chl-|challenge-platform|<title>\s*Just a moment|Attention Required! \| Cloudflare|Access Denied|Pardon Our Interruption|px-captcha|captcha-delivery|Request unsuccessful)/i;
 
 const BROWSER_HEADERS = {

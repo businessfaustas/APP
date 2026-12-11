@@ -1,44 +1,82 @@
 import "server-only";
 
+import { log } from "@/lib/observability/log";
 import { cached, TTL } from "@/lib/pipeline/cache";
 
 import { summarizeListings, searchQuery, type MarketPartPrice, type PartListing, type VehicleRef } from "./aggregate";
-import { searchEbayParts } from "./ebay";
+import { ebayConfigured, searchEbayParts } from "./ebay";
+import { enabledShops, searchPartsShops, type ShopsContext } from "./shops";
 
 export type { MarketPartPrice, VehicleRef } from "./aggregate";
 
 export interface PartsMarketDeps {
+  /** eBay: active fixed-price listings; none (not an error) when no eBay keyset is set up. */
   search: (query: string, condition: "NEW" | "USED") => Promise<PartListing[]>;
+  /** The parts shops of the destination country (rrr.lt, Xdalys.lt, WebAutoParts.lt…). Omitted: only eBay. Should not throw. */
+  shops?: (ctx: ShopsContext) => Promise<PartListing[]>;
+  /** Changes when the set of sources does, so listings cached from fewer sources are not reused after a source is switched on. */
+  sourcesKey?: string;
   /** Cache of raw listings (shared across users: it is public market data about a part). */
   cache: <T>(key: string, ttlMs: number, fn: () => Promise<T>) => Promise<T>;
   now: () => Date;
 }
 
-const DEFAULT_DEPS: PartsMarketDeps = { search: searchEbayParts, cache: cached, now: () => new Date() };
+function defaultDeps(): PartsMarketDeps {
+  const ebay = ebayConfigured();
+  return {
+    search: (query, condition) => (ebay ? searchEbayParts(query, condition) : Promise.resolve([])),
+    shops: searchPartsShops,
+    sourcesKey: `${ebay ? "e" : "-"}:${enabledShops()
+      .map((s) => s.id)
+      .sort()
+      .join(",")}`,
+    cache: cached,
+    now: () => new Date(),
+  };
+}
 
 const slug = (s: string | null) => (s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const POOL = 4;
+/** Shops are read for the first parts only (the order is the estimator's): each one is a page fetch, and a rate-limited one. */
+const SHOP_PARTS = 8;
+/** All the shop reading of one analysis has to be over by then; whatever isn't read is priced from the other sources. */
+const SHOP_BUDGET_MS = 40_000;
+/** Pages a language model may read per analysis when a shop's page can't be read otherwise. */
+const SHOP_AI_PAGES = 6;
 
 /**
  * Reads live new and used listings for each part and summarizes them into price ranges.
+ * Sources: eBay, and (when the car is repaired in LT / LV / EE) the Baltic parts shops, each failing on its own.
  * A part whose lookup fails or finds too few listings is simply left out; the caller falls
  * back to its reference prices for that one.
  */
 export async function marketPartPrices(
-  args: { vehicle: VehicleRef; parts: { index: number; name: string }[] },
-  deps: PartsMarketDeps = DEFAULT_DEPS,
+  args: { vehicle: VehicleRef; parts: { index: number; name: string }[]; countryCode?: string | null; analysisId?: string | null },
+  deps: PartsMarketDeps = defaultDeps(),
 ): Promise<(MarketPartPrice & { index: number })[]> {
   const retrievedAt = deps.now().toISOString();
   const results: (MarketPartPrice & { index: number })[] = [];
   const queue = [...args.parts];
+  const country = args.countryCode?.toUpperCase() ?? null;
+  const deadline = Date.now() + SHOP_BUDGET_MS;
+  const aiLeft = { n: SHOP_AI_PAGES };
+  const shopParts = new Set(args.parts.slice(0, SHOP_PARTS).map((p) => p.index));
 
   async function one(part: { index: number; name: string }): Promise<void> {
     const query = searchQuery(args.vehicle, part.name);
-    const key = `parts:ebay:v1:${slug(args.vehicle.make)}:${slug(args.vehicle.model)}:${args.vehicle.year ?? ""}:${slug(part.name)}`;
+    const withShops = Boolean(deps.shops && country && shopParts.has(part.index));
+    const key = `parts:v2:${withShops ? country : "-"}:${deps.sourcesKey ?? ""}:${slug(args.vehicle.make)}:${slug(args.vehicle.model)}:${args.vehicle.year ?? ""}:${slug(part.name)}`;
     try {
       const listings = await deps.cache(key, TTL.days(3), async () => {
-        const [fresh, used] = await Promise.all([deps.search(query, "NEW"), deps.search(query, "USED")]);
-        return [...fresh, ...used];
+        const calls: Promise<PartListing[]>[] = [deps.search(query, "NEW"), deps.search(query, "USED")];
+        if (withShops && deps.shops) {
+          calls.push(deps.shops({ vehicle: args.vehicle, partName: part.name, countryCode: country, analysisId: args.analysisId ?? null, deadline, aiLeft }));
+        }
+        const settled = await Promise.allSettled(calls);
+        const found = settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+        if (found.length === 0) throw (settled[0] as PromiseRejectedResult).reason; // every source failed: don't cache that
+        for (const r of settled) if (r.status === "rejected") log.warn("parts.source_failed", { part: part.name, err: r.reason });
+        return found.flat();
       });
       const summary = summarizeListings(listings, args.vehicle, retrievedAt);
       if (summary.evidence.length > 0) results.push({ index: part.index, ...summary });
