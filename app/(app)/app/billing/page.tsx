@@ -31,30 +31,24 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     <PageContainer>
       <PageHeader title={t("billing.title")} description={t("billing.body")} />
       {sp.status === "success" && <p className="bg-go-soft rounded-md px-3 py-2 text-sm">{t("billing.success")}</p>}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardContent>
-            <div className="text-muted-foreground text-xs">{t("billing.plan")}</div>
-            <div className="text-2xl font-semibold">{t(`pricing.plans.${user.plan}.name`)}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            <div className="text-muted-foreground text-xs">{t("billing.creditsLeft")}</div>
-            <div className="display text-[2.6rem]">{user.creditsRemaining}</div>
-            <div className="text-muted-foreground text-xs">
-              {t("billing.resets", { n: PLANS[user.plan].monthlyCredits })}
-              {account?.creditsResetAt ? t("billing.lastReset", { date: formatDate(account.creditsResetAt, intl) }) : ""}
-            </div>
-            {account && account.packCredits > 0 && <div className="text-muted-foreground text-xs">{t("billing.packPart", { n: account.packCredits })}</div>}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent>
-            <div className="text-muted-foreground text-xs">{t("billing.reports30")}</div>
-            <div className="display text-[2.6rem]">{used}</div>
-          </CardContent>
-        </Card>
+      <div className="bg-card grid divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="space-y-1 p-5">
+          <div className="label">{t("billing.plan")}</div>
+          <div className="text-2xl font-semibold tracking-tight">{t(`pricing.plans.${user.plan}.name`)}</div>
+        </div>
+        <div className="space-y-1 p-5">
+          <div className="label">{t("billing.creditsLeft")}</div>
+          <div className="display text-[2.8rem]">{user.creditsRemaining}</div>
+          <div className="text-muted-foreground text-xs">
+            {t("billing.resets", { n: PLANS[user.plan].monthlyCredits })}
+            {account?.creditsResetAt ? t("billing.lastReset", { date: formatDate(account.creditsResetAt, intl) }) : ""}
+          </div>
+          {account && account.packCredits > 0 && <div className="text-muted-foreground text-xs">{t("billing.packPart", { n: account.packCredits })}</div>}
+        </div>
+        <div className="space-y-1 p-5">
+          <div className="label">{t("billing.reports30")}</div>
+          <div className="display text-[2.8rem]">{used}</div>
+        </div>
       </div>
       <BillingClient plan={user.plan} stripeEnabled={features.stripe()} hasCustomer={Boolean(account?.stripeCustomerId)} />
       <Card>
