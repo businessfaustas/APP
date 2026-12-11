@@ -4,7 +4,7 @@ import { Loader2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { PackCard, packSequence, SaveBanner, SingleCheck } from "@/components/billing/pack-card";
+import { CTA_GLASS, CTA_SOLID, PackCard, PackStage, packSequence, SingleCheck } from "@/components/billing/pack-card";
 import { Button } from "@/components/ui/button";
 import { FEATURED_PACK, PACKS, SINGLE_PACK, type PlanId } from "@/lib/billing/plans";
 import { useT } from "@/lib/i18n/client";
@@ -41,47 +41,46 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
           <div className="text-lg font-semibold tracking-tight">{t("billing.needMore")}</div>
           <div className="text-muted-foreground text-sm">{t("billing.packsBody")}</div>
         </div>
-        <SaveBanner t={t} />
-        <div className="grid gap-5 pt-5 sm:grid-cols-2 lg:grid-cols-4" data-testid="pack-grid">
-          {packSequence().map(({ id, prev }) => {
-            const p = PACKS[id];
-            const featured = id === FEATURED_PACK;
-            return (
-              <PackCard
-                key={id}
-                pack={p}
-                prev={prev}
-                featured={featured}
-                t={t}
-                intl={intl}
-                action={
-                  <Button
-                    size="lg"
-                    className="w-full"
-                    variant={featured ? "default" : "outline"}
-                    disabled={!stripeEnabled || busy !== null}
-                    onClick={() => void run(id, () => go("/api/stripe/checkout", { item: id }))}
-                  >
-                    {busy === id && <Loader2Icon className="animate-spin" />} {t("billing.buyPack", { n: p.reports })}
-                  </Button>
-                }
-              />
-            );
-          })}
-        </div>
-        <SingleCheck
-          t={t}
-          intl={intl}
-          action={
-            <Button
-              variant="outline"
-              disabled={!stripeEnabled || busy !== null}
-              onClick={() => void run(SINGLE_PACK, () => go("/api/stripe/checkout", { item: SINGLE_PACK }))}
-            >
-              {busy === SINGLE_PACK && <Loader2Icon className="animate-spin" />} {t("pricing.buySingle")}
-            </Button>
-          }
-        />
+        <PackStage t={t}>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-testid="pack-grid">
+            {packSequence().map(({ id, prev }) => {
+              const p = PACKS[id];
+              return (
+                <PackCard
+                  key={id}
+                  pack={p}
+                  prev={prev}
+                  featured={id === FEATURED_PACK}
+                  t={t}
+                  intl={intl}
+                  action={
+                    <Button
+                      size="lg"
+                      className={CTA_SOLID}
+                      disabled={!stripeEnabled || busy !== null}
+                      onClick={() => void run(id, () => go("/api/stripe/checkout", { item: id }))}
+                    >
+                      {busy === id && <Loader2Icon className="animate-spin" />} {t("billing.buyPack", { n: p.reports })}
+                    </Button>
+                  }
+                />
+              );
+            })}
+          </div>
+          <SingleCheck
+            t={t}
+            intl={intl}
+            action={
+              <Button
+                className={CTA_GLASS}
+                disabled={!stripeEnabled || busy !== null}
+                onClick={() => void run(SINGLE_PACK, () => go("/api/stripe/checkout", { item: SINGLE_PACK }))}
+              >
+                {busy === SINGLE_PACK && <Loader2Icon className="animate-spin" />} {t("pricing.buySingle")}
+              </Button>
+            }
+          />
+        </PackStage>
       </div>
       {hasCustomer && (
         <div className="flex justify-end">
