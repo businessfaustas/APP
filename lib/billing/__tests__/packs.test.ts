@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { formatEur } from "@/lib/utils";
 
-import { isPackId, PACK_ORDER, PACKS, PLANS, pricePerReport } from "../plans";
+import { BUNDLE_ORDER, isPackId, PACK_ORDER, PACKS, PLANS, pricePerReport, SINGLE_PACK } from "../plans";
 
 const envMock = vi.hoisted(() => ({ values: {} as Record<string, string | undefined> }));
 vi.mock("@/lib/config/env", () => ({ env: () => envMock.values }));
@@ -13,18 +13,21 @@ const { creditsForSession, priceFor } = await import("../stripe");
 describe("packs", () => {
   it("get cheaper per car as they get bigger", () => {
     const perCar = PACK_ORDER.map((id) => pricePerReport(PACKS[id]));
-    expect(perCar).toEqual([3.4, 2.9, 2.5, 1.99]);
+    expect(perCar).toEqual([5, 3.4, 2.9, 2.5, 1.99]);
     expect([...perCar].sort((a, b) => b - a)).toEqual(perCar);
   });
 
-  it("start with a 5-car pack at 17 euros, which is the dearest per car", () => {
-    expect(PACK_ORDER[0]).toBe("PACK_5");
+  it("start with a single car check at 5 euros, then a 5-car pack at 17, each cheaper per car", () => {
+    expect(PACK_ORDER[0]).toBe("PACK_1");
+    expect(PACKS.PACK_1).toEqual({ id: "PACK_1", reports: 1, price: 5 });
     expect(PACKS.PACK_5).toEqual({ id: "PACK_5", reports: 5, price: 17 });
     expect(pricePerReport(PACKS.PACK_5)).toBe(3.4);
+    expect(SINGLE_PACK).toBe("PACK_1");
+    expect(BUNDLE_ORDER).toEqual(["PACK_5", "PACK_10", "PACK_30", "PACK_100"]);
   });
 
   it("are all there is to buy: the plans stay only as the limits of an old subscription", () => {
-    expect(PACK_ORDER).toEqual(["PACK_5", "PACK_10", "PACK_30", "PACK_100"]);
+    expect(PACK_ORDER).toEqual(["PACK_1", "PACK_5", "PACK_10", "PACK_30", "PACK_100"]);
     expect(PLANS.FREE.monthlyCredits).toBe(3);
   });
 

@@ -152,15 +152,16 @@ export function integrations(): Integration[] {
     },
     {
       key: "stripe",
-      name: "Stripe (car packs and plans)",
+      name: "Stripe (car packs)",
       priority: "recommended",
       enabled: features.stripe(),
       unlocks:
-        "Customers pay in euros for packs of 10 / 30 / 100 cars and for monthly plans; the billing portal works. Press Create prices and Create webhook below to set up the products in Stripe: the price variables are then optional (the app finds its prices by name), and only STRIPE_WEBHOOK_SECRET has to be added by hand.",
-      without: "Plans are shown, but checkout is switched off — credits can be given from Admin › Users.",
+        "Customers pay in euros for a single car check and packs of 5 / 10 / 30 / 100 cars; the billing portal works. Press Create prices and Create webhook below to set up the products in Stripe: the price variables are then optional (the app finds its prices by name), and only STRIPE_WEBHOOK_SECRET has to be added by hand.",
+      without: "Prices are shown, but checkout is switched off — credits can be given from Admin › Users.",
       vars: [
         { name: "STRIPE_SECRET_KEY", set: isSet(e.STRIPE_SECRET_KEY) },
         { name: "STRIPE_WEBHOOK_SECRET", set: isSet(e.STRIPE_WEBHOOK_SECRET) },
+        { name: "STRIPE_PRICE_PACK_1", set: isSet(e.STRIPE_PRICE_PACK_1), optional: true },
         { name: "STRIPE_PRICE_PACK_5", set: isSet(e.STRIPE_PRICE_PACK_5), optional: true },
         { name: "STRIPE_PRICE_PACK_10", set: isSet(e.STRIPE_PRICE_PACK_10) || isSet(e.STRIPE_PRICE_CREDITS_10), optional: true },
         { name: "STRIPE_PRICE_PACK_30", set: isSet(e.STRIPE_PRICE_PACK_30), optional: true },

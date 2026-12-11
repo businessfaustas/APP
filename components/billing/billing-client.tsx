@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FEATURED_PACK, PACK_ORDER, PACKS, pricePerReport, type PackId, type PlanId } from "@/lib/billing/plans";
+import { BUNDLE_ORDER, FEATURED_PACK, PACKS, pricePerReport, SINGLE_PACK, type PackId, type PlanId } from "@/lib/billing/plans";
 import { useT } from "@/lib/i18n/client";
 import { INTL_LOCALE } from "@/lib/i18n/locales";
 import { rich } from "@/lib/i18n/rich";
@@ -44,7 +44,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
           <div className="text-muted-foreground text-sm">{t("billing.packsBody")}</div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="pack-grid">
-          {PACK_ORDER.map((id: PackId) => {
+          {BUNDLE_ORDER.map((id: PackId) => {
             const p = PACKS[id];
             const featured = id === FEATURED_PACK;
             return (
@@ -70,6 +70,23 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
               </Card>
             );
           })}
+        </div>
+        <div data-testid="pack-1" className="bg-card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border p-4 sm:p-5">
+          <div className="min-w-0">
+            <div className="font-semibold">{t("pricing.singleTitle")}</div>
+            <div className="text-muted-foreground text-sm">{t("pricing.singleBody")}</div>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="display text-[2.4rem]">{formatEur(PACKS[SINGLE_PACK].price, intl)}</span>
+            <Button
+              variant="outline"
+              disabled={!stripeEnabled || busy !== null}
+              onClick={() => void run(SINGLE_PACK, () => go("/api/stripe/checkout", { item: SINGLE_PACK }))}
+            >
+              {busy === SINGLE_PACK && <Loader2Icon className="animate-spin" />} {t("pricing.buySingle")}
+            </Button>
+          </div>
+          <p className="text-muted-foreground basis-full text-xs leading-relaxed">{t("renewal.pack", { price: formatEur(PACKS[SINGLE_PACK].price, intl) })}</p>
         </div>
       </div>
       {hasCustomer && (

@@ -7,7 +7,7 @@ import { PACK_ORDER, PACKS, type PackId, type PlanId } from "./plans";
 
 /** What can be bought: the one-time packs. (The monthly plans were retired; see RETIRED_PLAN_LOOKUP_KEYS.) */
 export type CheckoutItem = PackId;
-export const CHECKOUT_ITEMS = ["PACK_5", "PACK_10", "PACK_30", "PACK_100"] as const satisfies readonly PackId[];
+export const CHECKOUT_ITEMS = ["PACK_1", "PACK_5", "PACK_10", "PACK_30", "PACK_100"] as const satisfies readonly PackId[];
 
 export interface CatalogEntry {
   item: CheckoutItem;
@@ -24,15 +24,26 @@ export interface CatalogEntry {
   reports: number;
 }
 
-export const CATALOG: readonly CatalogEntry[] = PACK_ORDER.map((item) => ({
-  item,
-  lookupKey: `flagbid_${item.toLowerCase()}`,
-  name: `FlagBid: ${PACKS[item].reports} cars`,
-  amountCents: PACKS[item].price * 100,
-  reports: PACKS[item].reports,
-  description: `One payment for ${PACKS[item].reports} car reports. Each report is a full analysis of one auction lot: verdict, max bid, repair estimate and profit. The reports never expire.`,
-  features: [`${PACKS[item].reports} full car reports`, "Reports never expire", "Invoice included", "No subscription"],
-}));
+export const CATALOG: readonly CatalogEntry[] = PACK_ORDER.map((item) => {
+  const n = PACKS[item].reports;
+  const one = n === 1;
+  return {
+    item,
+    lookupKey: `flagbid_${item.toLowerCase()}`,
+    name: one ? "FlagBid: 1 car check" : `FlagBid: ${n} cars`,
+    amountCents: PACKS[item].price * 100,
+    reports: n,
+    description: one
+      ? "One payment for one car report: a full analysis of one auction lot with verdict, max bid, repair estimate and profit. The credit never expires."
+      : `One payment for ${n} car reports. Each report is a full analysis of one auction lot: verdict, max bid, repair estimate and profit. The reports never expire.`,
+    features: [
+      one ? "1 full car report" : `${n} full car reports`,
+      one ? "Credit never expires" : "Reports never expire",
+      "Invoice included",
+      "No subscription",
+    ],
+  };
+});
 
 export const entryFor = (item: CheckoutItem): CatalogEntry => CATALOG.find((c) => c.item === item)!;
 export const entryForLookupKey = (key: string | null | undefined): CatalogEntry | null => CATALOG.find((c) => c.lookupKey === key) ?? null;

@@ -225,7 +225,7 @@ export default async function LandingPage() {
       description: t("site.metaDescription"),
       offers: [
         { name: "Free", price: 0, description: `${PLANS.FREE.monthlyCredits} free reports` },
-        ...PACK_ORDER.map((id) => ({ name: `${PACKS[id].reports} reports`, price: PACKS[id].price, description: "Prepaid credits that never expire" })),
+        ...PACK_ORDER.map((id) => ({ name: `${PACKS[id].reports} ${PACKS[id].reports === 1 ? "report" : "reports"}`, price: PACKS[id].price, description: "Prepaid credits that never expire" })),
       ],
     }),
     faqSchema(FAQ.map((n) => ({ q: t(`landing.q${n}`), a: t(`landing.a${n}`) }))),

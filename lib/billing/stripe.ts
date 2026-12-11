@@ -27,6 +27,8 @@ export function stripe(): Stripe {
 export function priceFor(item: CheckoutItem): string | null {
   const e = env();
   switch (item) {
+    case "PACK_1":
+      return e.STRIPE_PRICE_PACK_1 ?? null;
     case "PACK_5":
       return e.STRIPE_PRICE_PACK_5 ?? null;
     case "PACK_10":

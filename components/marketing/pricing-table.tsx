@@ -4,16 +4,16 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FEATURED_PACK, PACK_ORDER, PACKS, PLANS, pricePerReport } from "@/lib/billing/plans";
+import { BUNDLE_ORDER, FEATURED_PACK, PACKS, PLANS, pricePerReport, SINGLE_PACK } from "@/lib/billing/plans";
 import { INTL_LOCALE } from "@/lib/i18n/locales";
 import { getT } from "@/lib/i18n/server";
 import { cn, formatEur } from "@/lib/utils";
 
 const PACK_FEATURES = ["packF1", "packF2", "packF3"] as const;
 
-/** Share saved per car against the smallest pack, as a whole percent. */
-function savingPct(id: (typeof PACK_ORDER)[number]): number {
-  const base = pricePerReport(PACKS[PACK_ORDER[0]!]);
+/** Share saved per car against buying the cars one at a time, as a whole percent. */
+function savingPct(id: (typeof BUNDLE_ORDER)[number]): number {
+  const base = pricePerReport(PACKS[SINGLE_PACK]);
   return Math.round((1 - pricePerReport(PACKS[id]) / base) * 100);
 }
 
@@ -24,7 +24,7 @@ export async function PricingTable() {
     <div className="space-y-12">
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-testid="pack-grid">
-          {PACK_ORDER.map((id) => {
+          {BUNDLE_ORDER.map((id) => {
             const p = PACKS[id];
             const featured = id === FEATURED_PACK;
             const save = savingPct(id);
@@ -56,6 +56,19 @@ export async function PricingTable() {
               </Card>
             );
           })}
+        </div>
+        <div data-testid="pack-1" className="bg-card flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border p-4 sm:p-5">
+          <div className="min-w-0">
+            <div className="font-semibold">{t("pricing.singleTitle")}</div>
+            <div className="text-muted-foreground text-sm">{t("pricing.singleBody")}</div>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="display text-[2.4rem]">{formatEur(PACKS[SINGLE_PACK].price, intl)}</span>
+            <Button asChild variant="outline">
+              <Link href="/app/billing">{t("pricing.buySingle")}</Link>
+            </Button>
+          </div>
+          <p className="text-muted-foreground basis-full text-xs leading-relaxed">{t("renewal.pack", { price: formatEur(PACKS[SINGLE_PACK].price, intl) })}</p>
         </div>
         <p className="text-muted-foreground text-center text-sm">{t("pricing.packsNote")}</p>
         <p className="text-center text-sm">

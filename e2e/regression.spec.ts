@@ -108,12 +108,14 @@ test.describe("@regression", () => {
     await expect(page.getByText(/isn't valid/i)).toBeVisible();
   });
 
-  test("pricing sells four one-time packs, each with its one-time payment note, and no subscription", async ({ page }) => {
+  test("pricing sells a single car check and four one-time packs, each with its one-time payment note, and no subscription", async ({ page }) => {
     await open(page, "/pricing");
     await expect(page.getByTestId("pack-grid").locator("[data-testid^='pack-']")).toHaveCount(4);
     for (const n of [5, 10, 30, 100]) await expect(page.getByTestId(`pack-${n}`)).toBeVisible();
     await expect(page.getByTestId("pack-5")).toContainText("€17");
-    await expect(page.getByText(/one-time payment of/i)).toHaveCount(4);
+    await expect(page.getByTestId("pack-1")).toContainText("€5");
+    await expect(page.getByTestId("pack-1")).toContainText("Just one car?");
+    await expect(page.getByText(/one-time payment of/i)).toHaveCount(5);
     await expect(page.getByText(/renews automatically/i)).toHaveCount(0);
     await expect(page.getByText(/per month|\/ month|monthly/i)).toHaveCount(0);
   });

@@ -10,7 +10,7 @@ export const revalidate = 86_400;
  */
 export function GET() {
   const base = appUrl();
-  const packs = PACK_ORDER.map((id) => `${PACKS[id].reports} reports for €${PACKS[id].price}`).join("; ");
+  const packs = PACK_ORDER.map((id) => `${PACKS[id].reports} ${PACKS[id].reports === 1 ? "report" : "reports"} for €${PACKS[id].price}`).join("; ");
   const body = `# FlagBid
 
 > FlagBid tells car buyers their maximum bid before they bid. Paste a salvage-auction listing (Copart, IAAI, Bid.cars), a VIN or the listing text and get a verdict, a max bid, a part-by-part repair estimate with real market prices, resale value and best/expected/worst-case profit, in about a minute.

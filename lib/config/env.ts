@@ -61,6 +61,7 @@ const EnvSchema = z.object({
   // The monthly plans are no longer sold; these two only let the webhook recognise a subscription made while they were.
   STRIPE_PRICE_PRO: opt,
   STRIPE_PRICE_BUSINESS: opt,
+  STRIPE_PRICE_PACK_1: opt,
   STRIPE_PRICE_PACK_5: opt,
   STRIPE_PRICE_PACK_10: opt,
   STRIPE_PRICE_PACK_30: opt,

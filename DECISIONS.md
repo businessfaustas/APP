@@ -110,7 +110,7 @@ Left on the old name on purpose, because they are identifiers rather than brandi
 | Title / registration / inspection | $300                                                                                                                             |
 | Holding                           | $8/day, 30 days expected (best 0.67×, worst 1.5×)                                                                                |
 | Selling costs                     | 2% of resale                                                                                                                     |
-| Pricing                           | EUR: packs of 5 / 10 / 30 / 100 cars for €17 / €29 / €75 / €199 · Free 3/mo · no subscription (see "Pricing") |
+| Pricing                           | EUR: a single car check €5 and packs of 5 / 10 / 30 / 100 cars for €17 / €29 / €75 / €199 · Free 3/mo · no subscription (see "Pricing") |
 | Rate limits                       | 30 analyses/hour; batches of up to 10 lots                                                                                       |
 
 ## Pricing
@@ -119,12 +119,15 @@ Left on the old name on purpose, because they are identifiers rather than brandi
 
 | Pack     | Price | Per car |
 | -------- | ----- | ------- |
+| 1 car    | €5    | €5.00   |
 | 5 cars   | €17   | €3.40   |
 | 10 cars  | €29   | €2.90   |
 | 30 cars  | €75   | €2.50   |
 | 100 cars | €199  | €1.99   |
 
 **No subscription.** The Pro (€59 for 40 a month) and Business (€149 for 120 a month) plans were retired. Their reports cost €1.48 and €1.24 each, under the 100-pack's €1.99 and far under the small packs, so a buyer who understood the page would always pick the plan and the packs would never sell; after Stripe's fee and VAT a plan report left roughly half the margin of a pack report. Packs, a Free tier of 3 reports a month, and nothing else is on sale. The 5-car pack (€17, €3.40 a car) is the small first purchase: the price ladder is 3.40 / 2.90 / 2.50 / 1.99, each step cheaper per car, and 17 is a guess to test, changed in one place (`PACKS` in `lib/billing/plans.ts`; then press Create prices again, because Stripe prices are never edited by the app). Code that serves anyone who still has a subscription stays: `PLANS` keeps the Pro and Business limits, the webhook still handles `customer.subscription.*` and `invoice.paid`, and a retired price is recognised by its old lookup key (`RETIRED_PLAN_LOOKUP_KEYS`). Nothing was deleted in Stripe; archive the two old products there by hand.
+
+**The single car check (€5).** Added because some people only want to look up one car. It is the same pack mechanism with one report (`PACK_1`, lookup key `flagbid_pack_1`), and it is shown as its own slim row under the four packs, not as a fifth card, so the packs stay the main offer. €5 is the top of the price ladder (5.00 / 3.40 / 2.90 / 2.50 / 1.99 a car), so every pack's "Save %" badge is measured against buying one at a time. After VAT, Stripe's fee (1.5% + €0.25) and the guessed cost of a report, it leaves about €3.30. Note that a new account already gets 3 free reports, so the single check matters for someone whose free reports are used up or who was refused them (see "One free trial per person"). There is no checkout without an account: the report needs somewhere to live.
 
 **Why these numbers.** The cost of one report is small: roughly a cent of page-reading credits, a few cents of AI for the photos and text (the vision model is the largest part), and nothing for the part prices (eBay's API is free). That is guessed at about €0.20–0.50, **not measured**: the Admin overview shows the real AI cost per report once an AI key has been running for a while, so check it after the first 50 reports and move the packs if it is far off. Against that, one wrong bid on a salvage car costs thousands, so a few euros a car is easy to justify to a dealer, and the margin stays large even if the real cost is several times the guess. The sums only stop working below roughly €1 a car. The market for comparable reports was not researched; treat the numbers as a starting point to test with the first clients.
 

@@ -9,18 +9,22 @@ describe("what we sell, as Stripe must have it", () => {
     expect(new Set(CATALOG.map((c) => c.lookupKey)).size).toBe(CATALOG.length);
   });
 
-  it("sells only the four packs, smallest first, and no monthly plan", () => {
-    expect(CATALOG.map((c) => c.item)).toEqual(["PACK_5", "PACK_10", "PACK_30", "PACK_100"]);
+  it("sells a single car check and four packs, smallest first, and no monthly plan", () => {
+    expect(CATALOG.map((c) => c.item)).toEqual(["PACK_1", "PACK_5", "PACK_10", "PACK_30", "PACK_100"]);
     expect(CATALOG.map((c) => c.item)).toEqual(PACK_ORDER);
     expect(CATALOG.some((c) => c.lookupKey.includes("monthly"))).toBe(false);
   });
 
   it("takes every amount from plans.ts, in euro cents", () => {
     for (const id of PACK_ORDER) expect(entryFor(id).amountCents).toBe(PACKS[id].price * 100);
+    expect(entryFor("PACK_1").amountCents).toBe(500);
     expect(entryFor("PACK_5").amountCents).toBe(1700);
   });
 
   it("tells the customer what they get: the number of reports, whether it expires, in words", () => {
+    expect(entryFor("PACK_1").name).toBe("FlagBid: 1 car check");
+    expect(entryFor("PACK_1").description).toContain("one car report");
+    expect(entryFor("PACK_1").features[0]).toBe("1 full car report");
     expect(entryFor("PACK_5").description).toContain("5 car reports");
     expect(entryFor("PACK_30").description).toContain("30 car reports");
     expect(entryFor("PACK_30").description).toMatch(/never expire/);
@@ -37,6 +41,7 @@ describe("what we sell, as Stripe must have it", () => {
   });
 
   it("finds an item from its lookup key", () => {
+    expect(entryForLookupKey("flagbid_pack_1")?.item).toBe("PACK_1");
     expect(entryForLookupKey("flagbid_pack_5")?.item).toBe("PACK_5");
     expect(entryForLookupKey("flagbid_pack_10")?.item).toBe("PACK_10");
     expect(entryForLookupKey("flagbid_pro_monthly")).toBeNull(); // retired: not for sale
