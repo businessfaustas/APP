@@ -1,9 +1,27 @@
+import { Slot } from "radix-ui";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn("bg-card text-card-foreground flex flex-col gap-5 rounded-3xl border py-6", className)} {...props} />;
+/**
+ * A tile. `tone` picks what it is made of: the theme's own surface (default), `ink` (always black), `paper` (always white) or
+ * `accent` (the orange, with black text). Everything inside follows the tile's tokens, so a Button or a Badge needs no change.
+ */
+export function Card({ className, tone, asChild, ...props }: React.ComponentProps<"div"> & { tone?: "ink" | "paper" | "accent"; asChild?: boolean }) {
+  const Comp = asChild ? Slot.Root : "div";
+  return (
+    <Comp
+      data-slot="card"
+      className={cn(
+        "bg-card text-card-foreground flex flex-col gap-5 rounded-[1.75rem] border py-6",
+        tone === "ink" && "dark",
+        tone === "paper" && "light",
+        tone === "accent" && "tile-accent border-transparent",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -11,7 +29,7 @@ export function CardHeader({ className, ...props }: React.ComponentProps<"div">)
 }
 
 export function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card-title" className={cn("text-base leading-tight font-semibold tracking-tight", className)} {...props} />;
+  return <div data-slot="card-title" className={cn("text-base leading-tight font-medium tracking-tight", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.ComponentProps<"div">) {

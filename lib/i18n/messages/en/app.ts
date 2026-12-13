@@ -26,6 +26,7 @@ export const app = {
     analysesN: "{n} {n:analysis|analyses|analyses}",
     recentN: "{n} in the last 14 days",
     peakDay: "Busiest day: {n}",
+    recentChip: "14 days",
     verdictMix: "Verdict mix",
     noData: "No finished reports yet.",
     chipDamage: "Damage mapped",

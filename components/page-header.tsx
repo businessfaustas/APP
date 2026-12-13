@@ -12,9 +12,9 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("flex flex-col gap-3 px-2 pt-6 pb-4 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
-        <h1 className="rise display text-[2.2rem] sm:text-[2.7rem]">{title}</h1>
+        <h1 className="rise display text-[2.4rem] sm:text-[3.2rem]">{title}</h1>
         {description && <p className="text-muted-foreground mt-1.5 max-w-2xl text-sm sm:text-base">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -23,12 +23,12 @@ export function PageHeader({
 }
 
 export function PageContainer({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-10", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-[1280px] space-y-2.5 px-3 py-3 sm:px-4", className)}>{children}</div>;
 }
 
 export function EmptyState({ icon, title, children }: { icon?: React.ReactNode; title: string; children?: React.ReactNode }) {
   return (
-    <div className="relative isolate flex flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed px-6 py-16 text-center">
+    <div className="relative isolate flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[1.75rem] border border-dashed px-6 py-16 text-center">
       <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(50%_60%_at_50%_40%,black,transparent)]" />
       {icon && (
         <div className="bg-primary/12 text-primary mb-2 grid size-14 place-items-center rounded-2xl shadow-[0_0_0_8px_color-mix(in_oklab,var(--color-primary)_6%,transparent)] [&_svg]:size-6">

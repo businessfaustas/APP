@@ -22,7 +22,15 @@ import { ManualFields } from "./manual-fields";
 import { PhotoUpload } from "./photo-upload";
 import { VinCard } from "./vin-card";
 
-export function AnalyzeBar({ demoLots, initialInput = "" }: { demoLots: DemoLot[]; initialInput?: string }) {
+export function AnalyzeBar({
+  demoLots,
+  initialInput = "",
+  onAccent = false,
+}: {
+  demoLots: DemoLot[];
+  initialInput?: string;
+  /** On the orange tile: a black input and black chips, dark text around them. */ onAccent?: boolean;
+}) {
   const router = useRouter();
   const t = useT();
   const [input, setInput] = useState(initialInput);
@@ -70,13 +78,16 @@ export function AnalyzeBar({ demoLots, initialInput = "" }: { demoLots: DemoLot[
   }
 
   return (
-    <div className="space-y-3">
+    <div className={cn("space-y-3", onAccent && "on-accent")}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (canSubmit) void submit();
         }}
-        className="bg-background focus-within:ring-ring/40 focus-within:border-primary/50 rounded-2xl border p-2.5 shadow-sm transition-shadow focus-within:ring-[3px]"
+        className={cn(
+          "bg-background focus-within:ring-ring/40 focus-within:border-primary/50 rounded-[1.4rem] border p-2.5 transition-shadow focus-within:ring-[3px]",
+          onAccent && "dark border-transparent bg-[#0f0f0f] text-white",
+        )}
       >
         <Textarea
           aria-label={t("analyze.inputLabel")}
@@ -143,6 +154,7 @@ export function AnalyzeBar({ demoLots, initialInput = "" }: { demoLots: DemoLot[
           {demoLots.map((lot) => (
             <DemoChip
               key={lot.id}
+              onAccent={onAccent}
               lot={lot}
               disabled={busy}
               onPick={() => {
@@ -176,7 +188,7 @@ export function AnalyzeBar({ demoLots, initialInput = "" }: { demoLots: DemoLot[
   );
 }
 
-function DemoChip({ lot, disabled, onPick }: { lot: DemoLot; disabled: boolean; onPick: () => void }) {
+function DemoChip({ lot, disabled, onPick, onAccent }: { lot: DemoLot; disabled: boolean; onPick: () => void; onAccent?: boolean }) {
   const t = useT();
   const { label, description } = demoLotLabel(t, lot);
   return (
@@ -185,7 +197,10 @@ function DemoChip({ lot, disabled, onPick }: { lot: DemoLot; disabled: boolean; 
       disabled={disabled}
       onClick={onPick}
       title={description}
-      className="bg-background hover:border-primary hover:text-primary rounded-md border px-3 py-1 text-xs transition-colors disabled:opacity-50"
+      className={cn(
+        "rounded-full border px-3 py-1 text-xs transition-colors disabled:opacity-50",
+        onAccent ? "border-transparent bg-[#0f0f0f] text-white hover:bg-black" : "bg-background hover:border-foreground",
+      )}
     >
       {label}
     </button>

@@ -31,6 +31,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-go-fill: var(--go-fill);
+  --color-caution-fill: var(--caution-fill);
+  --color-stop-fill: var(--stop-fill);
   --color-go: var(--go);
   --color-go-soft: var(--go-soft);
   --color-caution: var(--caution);
@@ -79,41 +82,45 @@
  * credits card) and always carries white text (--brand-foreground); --primary is the same hue
  * made readable as text and thin lines on the current background.
  */
-:root {
+:root,
+.light {
   --radius: 1rem;
-  /* Cool lavender-tinted neutrals: white cards floating on a soft violet-grey ground, the indigo kept for the brand and actions. */
-  --background: oklch(0.962 0.012 285);
-  --foreground: oklch(0.2 0.03 280);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 280);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 280);
-  --primary: oklch(0.52 0.2 275);
-  --primary-foreground: oklch(0.99 0 0);
-  --brand: oklch(0.52 0.2 275);
-  --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.95 0.035 275);
-  --secondary: oklch(0.94 0.014 285);
-  --secondary-foreground: oklch(0.27 0.03 280);
-  --muted: oklch(0.945 0.012 285);
-  --muted-foreground: oklch(0.47 0.025 280);
-  --accent: oklch(0.945 0.03 280);
-  --accent-foreground: oklch(0.36 0.13 275);
-  --destructive: oklch(0.56 0.21 25);
-  --border: oklch(0.25 0.05 280 / 0.1);
-  --input: oklch(0.25 0.05 280 / 0.16);
-  --ring: oklch(0.58 0.18 275);
-  --sidebar: oklch(1 0 0 / 0.72);
-  --surface-2: oklch(0.955 0.012 285);
-  --brand-2: oklch(0.62 0.17 220);
+  --tile: 1.75rem;
+  /* Tiles on a grey canvas: white tiles and black tiles, ink for text, and one accent (signal orange) for what matters. */
+  --background: #e6e5e1;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #111111; /* text, links and icons: ink; the accent is --brand */
+  --primary-foreground: #ffffff;
+  --brand: #ff5a1f;
+  --brand-foreground: #111111;
+  --brand-soft: #ffe2d4;
+  --secondary: #efeeea;
+  --secondary-foreground: #1a1a1a;
+  --muted: #f1f0ec;
+  --muted-foreground: #5d5c58;
+  --accent: #efeeea;
+  --accent-foreground: #111111;
+  --destructive: #d93025;
+  --border: rgb(17 17 17 / 0.1);
+  --input: rgb(17 17 17 / 0.18);
+  --ring: #ff5a1f;
+  --sidebar: #ffffff;
+  --surface-2: #f1f0ec;
+  --brand-2: #8a8984;
 
-  /* how a raised surface is lit: soft, wide shadow and a bright top edge */
   --surface-top: var(--card);
-  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
-  --surface-shadow: 0 1px 2px rgb(30 27 75 / 0.05), 0 22px 44px -26px rgb(40 36 110 / 0.28);
-  --ambient-a: color-mix(in oklab, var(--primary) 16%, transparent);
-  --ambient-b: color-mix(in oklab, var(--brand-2) 13%, transparent);
+  --surface-highlight: none;
+  --surface-shadow: none;
+  --ambient-a: transparent;
+  --ambient-b: transparent;
 
+  --go-fill: #5fe08a;
+  --caution-fill: #ffc233;
+  --stop-fill: #ff5a4a;
   --go: oklch(0.45 0.11 155);
   --go-soft: oklch(0.94 0.04 155);
   --caution: oklch(0.5 0.11 65);
@@ -122,101 +129,104 @@
   --stop-soft: oklch(0.95 0.03 25);
 
   /* accent tones that sit beside the brand indigo: violet and pink (neighbours on the wheel) and a sky cyan */
-  --violet: oklch(0.5 0.21 305);
-  --violet-soft: oklch(0.95 0.04 305);
-  --cyan: oklch(0.5 0.11 225);
-  --cyan-soft: oklch(0.95 0.035 225);
-  --pink: oklch(0.54 0.21 355);
-  --pink-soft: oklch(0.955 0.035 355);
-  --ambient-c: color-mix(in oklab, var(--violet) 13%, transparent);
+  --violet: #6b6a66;
+  --violet-soft: #ecebe7;
+  --cyan: #44433f;
+  --cyan-soft: #eceae6;
+  --pink: #d9480f;
+  --pink-soft: #ffe3d6;
+  --ambient-c: transparent;
 
-  --chart-1: oklch(0.52 0.2 275);
-  --chart-2: oklch(0.6 0.14 158);
-  --chart-3: oklch(0.7 0.15 70);
-  --chart-4: oklch(0.6 0.19 15);
-  --chart-5: oklch(0.6 0.12 220);
+  --chart-1: #111111;
+  --chart-2: #2f9e5b;
+  --chart-3: #ff5a1f;
+  --chart-4: #a8a7a2;
+  --chart-5: #6b6a66;
 
   /* validated data-viz slots (light) */
-  --series-1: #2872d0;
+  --series-1: #111111;
   --series-1-ink: #ffffff;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-neutral: #b4b8c4;
+  --series-2: #ff5a1f;
+  --series-3: #2f9e5b;
+  --series-neutral: #bdbcb7;
   --status-good: #0ca30c;
   --status-critical: #d03b3b;
   --status-warning: #fab219;
-  --brand-bar: oklch(0.56 0.2 275);
-  --logo: #545ce1;
-  --chart-grid: #e4e4ec;
-  --chart-axis: #c5c5d2;
+  --brand-bar: #ff5a1f;
+  --logo: #111111;
+  --chart-grid: rgb(17 17 17 / 0.1);
+  --chart-axis: rgb(17 17 17 / 0.25);
 }
 
 .dark {
-  --background: oklch(0.135 0.02 282);
-  --foreground: oklch(0.96 0.008 285);
-  --card: oklch(0.185 0.024 282);
-  --card-foreground: oklch(0.95 0.008 285);
-  --popover: oklch(0.21 0.026 282);
-  --popover-foreground: oklch(0.95 0.008 285);
-  --primary: oklch(0.76 0.14 275);
-  --primary-foreground: oklch(0.16 0.03 275);
-  --brand: oklch(0.56 0.21 275);
-  --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.3 0.09 275);
-  --secondary: oklch(0.25 0.026 282);
-  --secondary-foreground: oklch(0.94 0.008 285);
-  --muted: oklch(0.23 0.024 282);
-  --muted-foreground: oklch(0.74 0.02 282);
-  --accent: oklch(0.29 0.055 280);
-  --accent-foreground: oklch(0.92 0.05 275);
-  --destructive: oklch(0.66 0.19 20);
-  --border: oklch(1 0 0 / 0.1);
-  --input: oklch(1 0 0 / 0.14);
-  --ring: oklch(0.68 0.15 275);
-  --sidebar: oklch(0.17 0.024 282 / 0.72);
-  --surface-2: oklch(0.225 0.026 282);
-  --brand-2: oklch(0.76 0.13 220);
+  --background: #1c1c1b;
+  --foreground: #f3f2ee;
+  --card: #0f0f0f;
+  --card-foreground: #f3f2ee;
+  --popover: #171717;
+  --popover-foreground: #f3f2ee;
+  --primary: #ff7a3d;
+  --primary-foreground: #111111;
+  --brand: #ff6a2b;
+  --brand-foreground: #111111;
+  --brand-soft: #3a1d10;
+  --secondary: #202020;
+  --secondary-foreground: #f3f2ee;
+  --muted: #1a1a1a;
+  --muted-foreground: #a3a29c;
+  --accent: #252525;
+  --accent-foreground: #ffffff;
+  --destructive: #ff6b5b;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #ff7a3d;
+  --sidebar: #0f0f0f;
+  --surface-2: #1a1a1a;
+  --brand-2: #8a8984;
 
-  --surface-top: color-mix(in oklab, var(--card) 93%, white);
-  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 28px 56px -30px rgb(0 0 0 / 0.85);
-  --ambient-a: color-mix(in oklab, var(--brand) 34%, transparent);
-  --ambient-b: color-mix(in oklab, var(--brand-2) 16%, transparent);
+  --surface-top: var(--card);
+  --surface-highlight: none;
+  --surface-shadow: none;
+  --ambient-a: transparent;
+  --ambient-b: transparent;
 
-  --go: oklch(0.74 0.12 155);
+  --go-fill: #5fe08a;
+  --caution-fill: #ffc233;
+  --stop-fill: #ff5a4a;
+  --go: oklch(0.8 0.17 150);
   --go-soft: oklch(0.28 0.045 155);
   --caution: oklch(0.8 0.12 80);
   --caution-soft: oklch(0.3 0.045 78);
   --stop: oklch(0.7 0.15 25);
   --stop-soft: oklch(0.28 0.05 25);
 
-  --violet: oklch(0.77 0.14 305);
-  --violet-soft: oklch(0.29 0.075 305);
-  --cyan: oklch(0.79 0.11 225);
-  --cyan-soft: oklch(0.28 0.05 225);
-  --pink: oklch(0.77 0.15 355);
-  --pink-soft: oklch(0.29 0.075 355);
-  --ambient-c: color-mix(in oklab, var(--violet) 24%, transparent);
+  --violet: #b8b7b1;
+  --violet-soft: #262626;
+  --cyan: #cfcec8;
+  --cyan-soft: #262626;
+  --pink: #ff8a57;
+  --pink-soft: #3a1d10;
+  --ambient-c: transparent;
 
-  --chart-1: oklch(0.7 0.16 275);
-  --chart-2: oklch(0.72 0.14 158);
-  --chart-3: oklch(0.8 0.14 80);
-  --chart-4: oklch(0.7 0.17 15);
-  --chart-5: oklch(0.74 0.13 220);
+  --chart-1: #f3f2ee;
+  --chart-2: #4ade80;
+  --chart-3: #ff6a2b;
+  --chart-4: #77766f;
+  --chart-5: #a3a29c;
 
   /* validated data-viz slots (dark) */
-  --series-1: #3987e5;
-  --series-1-ink: #0b0b0f;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-neutral: #9096a6;
+  --series-1: #f3f2ee;
+  --series-1-ink: #111111;
+  --series-2: #ff6a2b;
+  --series-3: #4ade80;
+  --series-neutral: #5b5a56;
   --status-good: #0ca30c;
   --status-critical: #d03b3b;
   --status-warning: #fab219;
-  --brand-bar: oklch(0.7 0.17 275);
-  --logo: #7a84f2;
-  --chart-grid: #2a2a35;
-  --chart-axis: #3a3a48;
+  --brand-bar: #ff6a2b;
+  --logo: #f3f2ee;
+  --chart-grid: rgb(255 255 255 / 0.1);
+  --chart-axis: rgb(255 255 255 / 0.25);
 }
 
 /*
@@ -224,10 +234,7 @@
  * the layers on purpose: the theme blocks above are unlayered too, so only an unlayered rule that comes after them can win.
  */
 .dark.indigo-field {
-  --muted-foreground: #dfe3ff;
-}
-.dark.indigo-field [data-slot="card"] {
-  --muted-foreground: oklch(0.76 0.018 275);
+  --muted-foreground: #b9b8b2;
 }
 /* Links that are normally in the primary colour turn white (underlined) on the blue, where the light primary would not stand out. */
 .dark.indigo-field a.text-primary {
@@ -248,20 +255,6 @@
     @apply bg-background text-foreground antialiased;
     background-image: none;
   }
-  /* Soft coloured light behind everything: indigo top left, violet top right, cyan along the bottom. Fixed, so it stays put while the page scrolls. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(54rem 34rem at 6% -8%, var(--ambient-a), transparent 70%), radial-gradient(46rem 30rem at 100% 2%, var(--ambient-c), transparent 70%),
-      radial-gradient(52rem 30rem at 55% 112%, var(--ambient-b), transparent 70%);
-  }
-  ::selection {
-    background: color-mix(in oklab, var(--primary) 30%, transparent);
-  }
   .num {
     font-variant-numeric: tabular-nums;
   }
@@ -273,11 +266,31 @@
 }
 
 @layer components {
-  /* A glass panel: a faint sheen from the top left, a bright hairline on the top edge and a deep, soft shadow underneath. */
+  /* A tile: flat, no sheen, no shadow, no blur. The contrast between black, white and orange tiles does the work. */
   [data-slot="card"],
   .surface {
-    background-image: linear-gradient(150deg, color-mix(in oklab, var(--foreground) 6%, transparent) 0%, transparent 58%);
-    box-shadow: var(--surface-highlight), var(--surface-shadow);
+    background-image: none;
+    box-shadow: none;
+  }
+  /* Text that sits straight on an orange tile, outside any box. */
+  .on-accent {
+    --muted-foreground: rgb(17 17 17 / 0.86);
+    color: #111111;
+  }
+  /* An orange tile: black text on the accent (use on a Card or a div). */
+  .tile-accent {
+    --card: var(--brand);
+    --card-foreground: #111111;
+    --foreground: #111111;
+    --muted-foreground: rgb(17 17 17 / 0.86);
+    --primary: #111111;
+    --border: rgb(17 17 17 / 0.2);
+    --input: rgb(17 17 17 / 0.28);
+    --secondary: rgb(17 17 17 / 0.1);
+    --muted: rgb(17 17 17 / 0.08);
+    --accent: rgb(17 17 17 / 0.1);
+    background-color: var(--brand);
+    color: #111111;
   }
   /* The same surface when the whole thing is a link or button. */
   .surface-link {
@@ -288,9 +301,7 @@
   }
   /* A card in a tone (it needs a .tone-* class): a faint wash of that colour from the top left, and its colour on the top edge. */
   .tone-tint {
-    background-image:
-      radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--t) 22%, transparent), transparent 62%),
-      linear-gradient(150deg, color-mix(in oklab, var(--foreground) 5%, transparent), transparent 58%);
+    background-image: none;
     --line: var(--t);
   }
   .surface-link:hover {
@@ -450,15 +461,15 @@
     line-height: 1.25;
     color: var(--muted-foreground);
   }
-  /* Amounts and scores: Archivo at its normal width in a semibold, tightly spaced, so a big figure reads as a clean number, not a stencil. */
+  /* Amounts and scores: Archivo at normal width in a regular-to-medium weight with tight spacing: light, even figures like the ones on a bank's or a car maker's own screens, not a heavy stencil. */
   .display {
     font-family: var(--font-figure);
     font-stretch: 100%;
-    font-variation-settings: "wdth" 100; /* the same, for browsers that only read the axis directly */
-    font-weight: 620;
+    font-variation-settings: "wdth" 100;
+    font-weight: 500;
     font-variant-numeric: lining-nums tabular-nums;
-    letter-spacing: -0.035em;
-    line-height: 1;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
   }
   /* Faint blueprint grid for hero panels (mask it with a gradient where used). */
   .grid-lines {
@@ -485,36 +496,34 @@
     letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
   }
-  /* The brand's indigo field: the same in light and dark mode, used for hero panels. Put a `.grain` layer inside for the film grain. */
+  /* The big dark tile for hero panels (it kept the name of the indigo field it replaced). Put a `.grain` layer inside for a film of grain. */
   .indigo-field {
-    background:
-      radial-gradient(60% 70% at 85% 8%, #ffffff38, transparent 62%), radial-gradient(42% 55% at 100% 100%, #c24fe05c, transparent 70%),
-      radial-gradient(40% 50% at 4% 100%, #22c3e63d, transparent 70%), linear-gradient(var(--field-angle, 140deg), #2d2e8e 0%, #4d53d9 50%, #5b63ee 100%);
+    background: #0e0e0e;
   }
   /* A tone for a card and what is on it: set --t (the colour) and --icon-accent (the second colour of the two-tone icons). */
   .tone-indigo {
-    --t: var(--primary);
-    --icon-accent: #e0a014;
+    --t: var(--brand);
+    --icon-accent: var(--foreground);
   }
   .tone-violet {
-    --t: var(--violet);
-    --icon-accent: #e0a014;
+    --t: var(--foreground);
+    --icon-accent: var(--brand);
   }
   .tone-cyan {
-    --t: var(--cyan);
-    --icon-accent: #e0488a;
+    --t: var(--muted-foreground);
+    --icon-accent: var(--brand);
   }
   .tone-pink {
-    --t: var(--pink);
-    --icon-accent: #6f56e8;
+    --t: var(--brand);
+    --icon-accent: var(--foreground);
   }
   .tone-amber {
     --t: var(--caution);
-    --icon-accent: #5b63ee;
+    --icon-accent: var(--foreground);
   }
   .tone-green {
     --t: var(--go);
-    --icon-accent: #e0488a;
+    --icon-accent: var(--foreground);
   }
   /* Fine film grain over a flat colour field (put it on an absolutely positioned layer). */
   .grain {

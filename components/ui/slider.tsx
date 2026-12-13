@@ -13,8 +13,8 @@ export function Slider({ className, ...props }: React.ComponentProps<typeof Slid
       className={cn("relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50", className)}
       {...props}
     >
-      <SliderPrimitive.Track className="bg-foreground/10 relative h-2 w-full grow overflow-hidden rounded-full">
-        <SliderPrimitive.Range className="absolute h-full bg-[linear-gradient(90deg,var(--brand),oklch(0.62_0.2_300))]" />
+      <SliderPrimitive.Track className="bg-foreground/15 relative h-1 w-full grow overflow-hidden rounded-full">
+        <SliderPrimitive.Range className="bg-foreground absolute h-full" />
       </SliderPrimitive.Track>
       {Array.from({ length: count }, (_, i) => (
         <SliderPrimitive.Thumb

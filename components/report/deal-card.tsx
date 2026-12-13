@@ -1,12 +1,13 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
+import { AlertTriangleIcon, CheckCircle2Icon, SearchIcon, XOctagonIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScoreGauge } from "@/components/dashboard/charts";
+import { TileTitle } from "@/components/dashboard/widgets";
 import { CountTo } from "@/components/motion/count-to";
 import type { CalculationResult } from "@/lib/calc/types";
 import { useT } from "@/lib/i18n/client";
@@ -15,7 +16,6 @@ import { cn, formatBps, formatUsd } from "@/lib/utils";
 
 import { PriceLine } from "./price-line";
 import { useReport } from "./report-context";
-import { VerdictBadge } from "./verdict-badge";
 
 export function scoreTone(score: number): "go" | "caution" | "stop" {
   return score >= 70 ? "go" : score >= 40 ? "caution" : "stop";
@@ -169,9 +169,10 @@ export function DealCard() {
   return <DealSummary calc={calc} currentBid={currentBid} />;
 }
 
-const VERDICT_TONE = { GO: "go", BE_CAUTIOUS: "caution", WALK_AWAY: "stop" } as const;
+const VERDICT_FILL = { GO: "var(--go-fill)", BE_CAUTIOUS: "var(--caution-fill)", WALK_AWAY: "var(--stop-fill)" } as const;
+const VERDICT_ICON = { GO: CheckCircle2Icon, BE_CAUTIOUS: AlertTriangleIcon, WALK_AWAY: XOctagonIcon } as const;
 
-/** One figure under the bid scale: a label, the number (glides when it changes) and a short line, on its own rounded tile. */
+/** One figure: a label, the number (glides when it changes) and a short line. */
 function Figure({
   label,
   value,
@@ -186,9 +187,9 @@ function Figure({
   negative?: boolean;
 }) {
   return (
-    <div className="bg-foreground/[0.04] space-y-1.5 rounded-3xl border p-4 sm:p-5">
-      <div className="label">{label}</div>
-      <div className={cn("display text-[2.2rem] sm:text-[2.8rem]", negative && "text-stop")}>
+    <div className="space-y-1.5">
+      <TileTitle>{label}</TileTitle>
+      <div className={cn("display text-[2.6rem] sm:text-[3.2rem]", negative && "text-stop")}>
         {value === null ? "—" : <CountTo value={value} format={format} />}
       </div>
       {sub && <div className="text-muted-foreground text-xs leading-snug">{sub}</div>}
@@ -197,92 +198,88 @@ function Figure({
 }
 
 /**
- * The report's answer on one glass card: the maximum bid in big figures beside the verdict and a score dial, a soft glow in the
- * verdict's colour behind them, the bid scale, the reasons, and the two key figures on rounded tiles.
+ * The report's answer as tiles: the maximum bid on a black one, the verdict as a solid green, amber or red one, the score ring beside it,
+ * and a white tile with the reasons and the two key figures.
  */
 export function DealSummary({ calc, currentBid }: { calc: CalculationResult; currentBid: number | null }) {
   const t = useT();
   const e = calc.scenarios.expected;
-  const tone = VERDICT_TONE[calc.verdict];
   const worst = calc.scenarios.worst.profitAtMaxBid;
+  const VIcon = VERDICT_ICON[calc.verdict];
   return (
-    <Card className="rise relative isolate gap-0 overflow-hidden py-0" data-testid="deal-card">
-      {/* the glow is a gradient painted inside the card, not a blurred shape poking out of it: it can never sit behind text outside the card */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background: `radial-gradient(60% 55% at 88% 0%, color-mix(in oklab, ${TONE_VAR[tone]} 24%, transparent), transparent 72%), radial-gradient(55% 50% at 0% 100%, color-mix(in oklab, var(--brand) 14%, transparent), transparent 70%)`,
-        }}
-      />
-      <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-        <div className="space-y-5">
-          <div className="label">{t("report.doNotBidAbove")}</div>
-          {calc.maxBid !== null ? (
-            <div>
-              <div className="display text-[4.2rem] sm:text-[6rem]" data-testid="max-bid">
-                <CountTo value={calc.maxBid} format={formatUsd} />
-              </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-                {currentBid !== null ? (
-                  <>
-                    <span className="bg-foreground/[0.06] rounded-full border px-3 py-1">
-                      {t("report.currentBid")} <span className="num font-semibold">{formatUsd(currentBid)}</span>
-                    </span>
-                    {calc.headroomBps !== null && (
-                      <span
-                        className={cn(
-                          "num rounded-full border px-3 py-1 font-semibold",
-                          calc.headroomBps < 1500 ? "bg-caution-soft text-caution border-caution/30" : "bg-go-soft text-go border-go/30",
-                        )}
-                      >
-                        {t("report.headroom", { pct: formatBps(calc.headroomBps, 0) })}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span className="text-muted-foreground">{t("report.noCurrentBid")}</span>
-                )}
-              </div>
+    <div className="rise grid gap-2.5 md:grid-cols-5" data-testid="deal-card">
+      <Card tone="ink" className="gap-0 px-6 sm:px-8 sm:py-8 md:col-span-3">
+        <TileTitle>{t("report.doNotBidAbove")}</TileTitle>
+        {calc.maxBid !== null ? (
+          <div className="mt-6">
+            <div className="display text-[4.6rem] sm:text-[6.4rem]" data-testid="max-bid">
+              <CountTo value={calc.maxBid} format={formatUsd} />
             </div>
-          ) : (
-            <div className="max-w-md text-xl font-semibold tracking-tight">{t("report.noBidReaches")}</div>
-          )}
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
+              {currentBid !== null ? (
+                <>
+                  <span className="border-foreground/20 rounded-full border px-3.5 py-1.5">
+                    {t("report.currentBid")} <span className="num font-medium">{formatUsd(currentBid)}</span>
+                  </span>
+                  {calc.headroomBps !== null && (
+                    <span className={cn("num rounded-full px-3.5 py-1.5 font-medium text-[#111]", calc.headroomBps < 1500 ? "bg-caution-fill" : "bg-go-fill")}>
+                      {t("report.headroom", { pct: formatBps(calc.headroomBps, 0) })}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="text-muted-foreground">{t("report.noCurrentBid")}</span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-6 max-w-md text-2xl font-medium tracking-tight">{t("report.noBidReaches")}</div>
+        )}
+        <div className="mt-8">
+          <PriceLine calc={calc} currentBid={currentBid} />
         </div>
-        <div className="flex flex-col items-center gap-5 lg:items-end">
-          <VerdictBadge verdict={calc.verdict} size="lg" />
+      </Card>
+
+      <div className="grid gap-2.5 md:col-span-2">
+        <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] p-6 text-[#111] sm:p-8" style={{ background: VERDICT_FILL[calc.verdict] }}>
+          <div className="flex items-center justify-between text-sm font-medium">
+            <span className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="size-2 bg-[#111]" />
+              {t("report.verdictLabel")}
+            </span>
+            <VIcon aria-hidden="true" className="size-6" />
+          </div>
+          <div className="display text-[3rem] leading-[0.95] uppercase sm:text-[3.6rem]" data-testid="verdict-badge" data-verdict={calc.verdict}>
+            {t(`domain.verdict.${calc.verdict}`)}
+          </div>
+        </div>
+        <Card tone="ink" className="px-6">
           <ScoreGauge value={calc.dealScore} label={t("report.dealScore")} size="md" />
+        </Card>
+      </div>
+
+      <Card tone="paper" className="gap-6 px-6 sm:px-8 sm:py-8 md:col-span-5">
+        {calc.verdictReasons.length > 0 && (
+          <ul className="divide-border divide-y" aria-label={t("report.whyVerdict")}>
+            {calc.verdictReasons.slice(0, 3).map((r) => (
+              <li key={r} className="flex items-start gap-3 py-3 text-sm leading-snug first:pt-0 last:pb-0">
+                <span aria-hidden="true" className="mt-[0.4rem] size-2 shrink-0 rounded-full" style={{ background: VERDICT_FILL[calc.verdict] }} />
+                <span>{trText(t, r)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="grid grid-cols-2 gap-6 border-t pt-6">
+          <Figure
+            label={t("report.expectedProfit")}
+            value={e.profitAtMaxBid}
+            format={formatUsd}
+            negative={(e.profitAtMaxBid ?? 0) < 0}
+            sub={t("report.worstBest", { worst: formatUsd(worst), best: formatUsd(calc.scenarios.best.profitAtMaxBid) })}
+          />
+          <Figure label="ROI" value={e.roiAtMaxBidBps} format={(n) => formatBps(n)} sub={t("report.target", { amount: formatUsd(calc.targetProfit) })} />
         </div>
-      </div>
-      <div className="px-5 pb-6 sm:px-8">
-        <PriceLine calc={calc} currentBid={currentBid} />
-      </div>
-
-      {calc.verdictReasons.length > 0 && (
-        <ul className="space-y-2 px-5 pb-5 sm:px-8" aria-label={t("report.whyVerdict")}>
-          {calc.verdictReasons.slice(0, 3).map((r) => (
-            <li key={r} className="bg-foreground/[0.04] flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm leading-snug">
-              <span
-                aria-hidden="true"
-                className="mt-[0.4rem] size-2 shrink-0 rounded-full"
-                style={{ background: TONE_VAR[tone], boxShadow: `0 0 10px ${TONE_VAR[tone]}` }}
-              />
-              <span>{trText(t, r)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="grid grid-cols-2 gap-3 px-5 pb-5 sm:gap-4 sm:px-8 sm:pb-8">
-        <Figure
-          label={t("report.expectedProfit")}
-          value={e.profitAtMaxBid}
-          format={formatUsd}
-          negative={(e.profitAtMaxBid ?? 0) < 0}
-          sub={t("report.worstBest", { worst: formatUsd(worst), best: formatUsd(calc.scenarios.best.profitAtMaxBid) })}
-        />
-        <Figure label="ROI" value={e.roiAtMaxBidBps} format={(n) => formatBps(n)} sub={t("report.target", { amount: formatUsd(calc.targetProfit) })} />
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 }

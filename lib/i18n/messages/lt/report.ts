@@ -16,6 +16,7 @@ export const report: Pick<Messages, "report"> = {
     profit: "Grynasis pelnas",
     dealScore: "Sandorio balas",
     doNotBidAbove: "Nestatykite daugiau nei",
+    verdictLabel: "Verdiktas",
     currentBid: "Dabartinis statymas",
     headroom: "{pct} atsargos",
     noCurrentBid: "Statymų dar nėra",

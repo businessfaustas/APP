@@ -5,12 +5,11 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all outline-none active:scale-[0.98] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-all outline-none active:scale-[0.98] focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default:
-          "btn-primary bg-[linear-gradient(135deg,var(--brand),oklch(0.55_0.22_300))] text-brand-foreground shadow-[0_10px_26px_-10px_var(--brand),inset_0_1px_0_rgb(255_255_255/0.22)]",
+        default: "btn-primary bg-brand text-brand-foreground hover:brightness-105",
         destructive: "bg-destructive text-white dark:text-[oklch(0.2_0.02_20)] shadow-xs hover:bg-destructive/90",
         outline: "border border-input bg-foreground/[0.04] backdrop-blur-sm hover:border-brand/60 hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-foreground text-background hover:bg-foreground/85",

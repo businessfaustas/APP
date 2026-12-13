@@ -14,6 +14,7 @@ export const report = {
     dealScore: "Deal score",
     // deal card
     doNotBidAbove: "Do not bid above",
+    verdictLabel: "Verdict",
     currentBid: "Current bid",
     headroom: "{pct} headroom",
     noCurrentBid: "No current bid yet",
