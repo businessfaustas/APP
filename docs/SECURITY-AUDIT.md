@@ -73,6 +73,12 @@ The launch rule: *core flows pass repeatedly + edge cases fail gracefully + perm
 - Pages render dynamically (language comes from a cookie), so they are not CDN-cached. Static assets, car pictures and icons are cached for a week.
 - The demo account is a shared admin in development only; on any production build it is a plain user.
 
+### Update, 13 December 2026
+
+| ID | Finding | Fix | Files |
+| --- | --- | --- | --- |
+| U1 | The dependency gate in CI started failing on new advisories for `cross-spawn` 7.0.6 (one critical, two high: command injection on Windows), pulled in by ESLint and the Prisma CLI. They are build-time and Windows-only, but the failing gate stopped every later CI step (format check, lint, tests, build, e2e) from running, on every push since | `pnpm.overrides` forces `cross-spawn` to 7.1.2 or later in the 7.x line; the gate passes again with only the two accepted Prisma-CLI findings left | `package.json`, `pnpm-lock.yaml` |
+
 ## About your "runner scheduling app" audit prompt
 
 That prompt describes a different product (running events), so I applied its **concerns** to FlagBid instead of its literal items:
