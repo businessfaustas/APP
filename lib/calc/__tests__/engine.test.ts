@@ -155,6 +155,26 @@ describe("verdicts", () => {
     expect(w.verdictReasons.join(" ")).toMatch(/Worst case loses/);
   });
 
+  it("a worst case that loses between 10% and 20% of the cost is a GO; beyond 20% is a caution", () => {
+    // the same car with a worse and worse worst case (only the worst scenario's parts change)
+    const loss = (parts: number) => {
+      const i = referenceInput();
+      i.scenarios.worst.repair.partsCost = parts;
+      const r = calculate(i, REFERENCE_SETTINGS);
+      const w = r.scenarios.worst;
+      return { r, pct: (-w.profitAtMaxBid! / w.totalCostAtMaxBid!) * 100 };
+    };
+    const mild = loss(3700); // loses roughly 13%
+    expect(mild.pct).toBeGreaterThan(10);
+    expect(mild.pct).toBeLessThan(20);
+    expect(mild.r.verdict).toBe("GO");
+    const bad = loss(5000);
+    expect(bad.pct).toBeGreaterThan(20);
+    expect(bad.r.verdict).toBe("BE_CAUTIOUS");
+    // the comfort bid still tells the buyer where the worst case breaks even
+    expect(mild.r.comfortBid!).toBeLessThan(mild.r.maxBid!);
+  });
+
   it("deal score penalties", () => {
     const input = referenceInput();
     input.signals = { ...input.signals, frameSuspected: true, floodSuspected: true, airbagsDeployed: true, overallConfidence: 0.55 };

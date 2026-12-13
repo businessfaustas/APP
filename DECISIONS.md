@@ -101,17 +101,17 @@ Left on the old name on purpose, because they are identifiers rather than brandi
 
 ## Defaults worth knowing
 
-| Setting                           | Default                                                                                                                          |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Labor rate                        | $70/h; paint materials $40 per paint hour                                                                                        |
-| Parts preference                  | Aftermarket                                                                                                                      |
-| Profit target                     | max(15% of expected resale, $2,500)                                                                                              |
-| Transport                         | $1.50/mi, $150 minimum                                                                                                           |
-| Title / registration / inspection | $300                                                                                                                             |
-| Holding                           | $8/day, 30 days expected (best 0.67×, worst 1.5×)                                                                                |
-| Selling costs                     | 2% of resale                                                                                                                     |
+| Setting                           | Default                                                                                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Labor rate                        | $70/h; paint materials $40 per paint hour                                                                                               |
+| Parts preference                  | Aftermarket                                                                                                                             |
+| Profit target                     | max(15% of expected resale, $2,500)                                                                                                     |
+| Transport                         | $1.50/mi, $150 minimum                                                                                                                  |
+| Title / registration / inspection | $300                                                                                                                                    |
+| Holding                           | $8/day, 30 days expected (best 0.67×, worst 1.5×)                                                                                       |
+| Selling costs                     | 2% of resale                                                                                                                            |
 | Pricing                           | EUR: a single car check €5 and packs of 5 / 10 / 30 / 100 cars for €17 / €29 / €75 / €199 · Free 3/mo · no subscription (see "Pricing") |
-| Rate limits                       | 30 analyses/hour; batches of up to 10 lots                                                                                       |
+| Rate limits                       | 30 analyses/hour; batches of up to 10 lots                                                                                              |
 
 ## Pricing
 
@@ -255,3 +255,9 @@ A test purchase showed it: a Pro customer with 0 credits bought the 10-pack and 
 **How it is kept honest.** (1) A listing counts only if its title names the car's make and model (and a year range that includes its year); three or more are needed for a range, or the part falls back to the reference table as before. (2) Reading is markup-agnostic (structured data, then links followed by a price, then the AI reading the page text), because the people who wrote it could not reach these sites: the sandbox's network policy blocked them, so **no real shop page was ever fetched or parsed during development**. The tests use clearly labelled synthetic pages. The Admin "Part prices → Test" button reads one real search on each shop; the first thing to do after deploying is press it, and if a shop says it could not find listings, give its exact search address in `PARTS_SHOPS_EXTRA` (with `{q}` where the words go). (3) Prices are euros converted at the day's rate; the euro price stays in the proof's title. (4) Good-citizen limits: one request at a time per shop, 1.5 s apart, results cached 3 days, the first 8 parts of a report only, 40 s of shop reading per report, at most 6 AI-read pages per report, and a failing shop is paused for 30 minutes after 6 strikes.
 
 **What it does not do.** It does not change the Audi A3 reference numbers (demo lots use fixtures and never read shops; shops are only read for LT/LV/EE exports) and it never blocks an analysis: any shop failure just means that source adds nothing.
+
+## The verdict's worst-case rule is 20%, not 10%
+
+**What was wrong.** "Be cautious" fired whenever the worst case lost more than 10% of the cost at the maximum bid. The worst case is built to be bad: every hidden repair counts (probability 0.2 and up), every part at its high price, a contingency 10 points larger and the low resale, all at once. With an ordinary repair range (worst case 1.4× the expected repair) a $22k car lost 15% in it and a $75k car 11%, so nearly every real lot came out BE CAUTIOUS or WALK AWAY and the verdict stopped telling lots apart. (With a tight range the same cars were GO; the Audi A3 reference case loses 6.4% and is unchanged.)
+
+**What it is now.** `cautionWorstLossBps` in `lib/config/verdictWeights.ts` is 2000 (20%). Everything else is as before: severity 8+, frame or flood suspected, confidence under 50%, under 15% headroom, two or more high flags, and a title hard stop or a current bid above the maximum bid (WALK AWAY). The comfort bid on the report still shows where the worst case breaks even, so the buyer can see the margin for himself. `lib/calc/__tests__/engine.test.ts` covers the band between 10% and 20% (GO) and beyond 20% (BE CAUTIOUS). This is a tuning number: move it from real outcomes in the deal journal, as the file says.

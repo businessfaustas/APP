@@ -7,8 +7,13 @@ export const VERDICT_WEIGHTS = {
   cautionSeverity: 8,
   cautionConfidence: 0.5,
   cautionHeadroomBps: 1500,
-  /** worst-case loss at max bid larger than this share of worst-case total cost → caution */
-  cautionWorstLossBps: 1000,
+  /**
+   * Worst-case loss at max bid larger than this share of worst-case total cost → caution.
+   * 20%, not 10%: the worst case stacks every hidden repair, the high price of every part, a 10-point larger contingency and the
+   * low resale at once, so with a normal repair range most salvage cars lose more than 10% in it. At 10% almost every lot was
+   * "be cautious" and the verdict told the buyer nothing. The comfort bid on the report still shows where the worst case breaks even.
+   */
+  cautionWorstLossBps: 2000,
   cautionHighFlags: 2,
 
   // Deal score (start at 100)
