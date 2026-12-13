@@ -32,7 +32,16 @@ describe("estimated export profiles", () => {
 
   it("builds a placeholder profile around the buyer's own duty, VAT and freight", () => {
     const p = estimatedProfileFields({ countryCode: "ES", countryName: "Spain", dutyBps: 1000, vatBps: 2100, oceanFreight: 1700 });
-    expect(p).toMatchObject({ name: "Spain (estimated)", countryCode: "ES", currency: "EUR", dutyBps: 1000, vatBps: 2100, oceanFreight: 1700, isPlaceholder: true, vatRecoverableDefault: false });
+    expect(p).toMatchObject({
+      name: "Spain (estimated)",
+      countryCode: "ES",
+      currency: "EUR",
+      dutyBps: 1000,
+      vatBps: 2100,
+      oceanFreight: 1700,
+      isPlaceholder: true,
+      vatRecoverableDefault: false,
+    });
     for (const key of ["portAndLoading", "destinationPortFees", "customsBrokerFee", "registrationTax", "complianceConversion", "deliveryFromPort"] as const)
       expect(Number.isInteger(p[key])).toBe(true);
   });

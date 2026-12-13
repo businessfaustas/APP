@@ -225,7 +225,11 @@ export default async function LandingPage() {
       description: t("site.metaDescription"),
       offers: [
         { name: "Free", price: 0, description: `${PLANS.FREE.monthlyCredits} free reports` },
-        ...PACK_ORDER.map((id) => ({ name: `${PACKS[id].reports} ${PACKS[id].reports === 1 ? "report" : "reports"}`, price: PACKS[id].price, description: "Prepaid credits that never expire" })),
+        ...PACK_ORDER.map((id) => ({
+          name: `${PACKS[id].reports} ${PACKS[id].reports === 1 ? "report" : "reports"}`,
+          price: PACKS[id].price,
+          description: "Prepaid credits that never expire",
+        })),
       ],
     }),
     faqSchema(FAQ.map((n) => ({ q: t(`landing.q${n}`), a: t(`landing.a${n}`) }))),
@@ -233,12 +237,7 @@ export default async function LandingPage() {
   return (
     <>
       <JsonLd data={structured} />
-      <LandingHero
-        t={t}
-        showcase={demoShowcase(t, now)}
-        maxBid={sample.calc.maxBid}
-        breakEven={sample.calc.breakEvenBid}
-      />
+      <LandingHero t={t} showcase={demoShowcase(t, now)} maxBid={sample.calc.maxBid} breakEven={sample.calc.breakEvenBid} />
 
       <section id="how-it-works" className="relative isolate scroll-mt-16 overflow-hidden border-b">
         <SectionGlow variant="a" />
@@ -252,7 +251,10 @@ export default async function LandingPage() {
             {STEPS.map((n) => {
               const Icon = STEP_ICONS[n];
               return (
-                <li key={n} className={cn("surface tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-6", TONE_VARS[STEP_TONES[n]])}>
+                <li
+                  key={n}
+                  className={cn("surface tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-6", TONE_VARS[STEP_TONES[n]])}
+                >
                   <span
                     className="display pointer-events-none absolute -top-3 right-3 text-8xl text-[color-mix(in_oklab,var(--t)_16%,transparent)] select-none"
                     aria-hidden="true"
@@ -304,7 +306,13 @@ export default async function LandingPage() {
             {FEATURES.map((n) => {
               const Icon = FEATURE_ICONS[n];
               return (
-                <div key={n} className={cn("surface surface-link tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-5", TONE_VARS[toneAt(n - 1)])}>
+                <div
+                  key={n}
+                  className={cn(
+                    "surface surface-link tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-5",
+                    TONE_VARS[toneAt(n - 1)],
+                  )}
+                >
                   <div className="mb-4 flex items-start justify-between">
                     <IconPlate>
                       <Icon />

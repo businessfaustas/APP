@@ -71,10 +71,7 @@ export async function POST(req: Request) {
       profiles = [...shared, saved];
     }
 
-    const derived = deriveSettings(
-      { ...answers, resale: resale.kind === "US" ? resale : { kind: "EXPORT", country: country ?? "" } },
-      profiles,
-    );
+    const derived = deriveSettings({ ...answers, resale: resale.kind === "US" ? resale : { kind: "EXPORT", country: country ?? "" } }, profiles);
     if ("error" in derived) return errorResponse("That country can't be priced yet. Choose another, or the USA.", 400);
     const settings = await prisma.userSettings.upsert({
       where: { userId: user.id },

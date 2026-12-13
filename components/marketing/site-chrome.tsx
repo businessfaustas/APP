@@ -43,7 +43,7 @@ export async function SiteHeader() {
             asChild
             variant="ghost"
             size="sm"
-            className="hidden sm:inline-flex group-data-[hero=true]/hdr:text-white group-data-[hero=true]/hdr:hover:bg-white/10 group-data-[hero=true]/hdr:hover:text-white"
+            className="hidden group-data-[hero=true]/hdr:text-white group-data-[hero=true]/hdr:hover:bg-white/10 group-data-[hero=true]/hdr:hover:text-white sm:inline-flex"
           >
             <Link href="/login">{t("common.signIn")}</Link>
           </Button>

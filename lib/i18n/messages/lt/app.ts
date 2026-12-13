@@ -2,7 +2,21 @@ import type { Messages } from "..";
 
 export const app: Pick<
   Messages,
-  "dash" | "analyze" | "parse" | "demoLots" | "fields" | "photos" | "compare" | "watch" | "history" | "journal" | "setup" | "settings" | "billing" | "trial" | "calc"
+  | "dash"
+  | "analyze"
+  | "parse"
+  | "demoLots"
+  | "fields"
+  | "photos"
+  | "compare"
+  | "watch"
+  | "history"
+  | "journal"
+  | "setup"
+  | "settings"
+  | "billing"
+  | "trial"
+  | "calc"
 > = {
   dash: {
     title: "Pradžia",
@@ -229,7 +243,8 @@ export const app: Pick<
     percentInvalid: "Įveskite procentą nuo 0 iki 100.",
     estimatedKnown: "Įrašėme įprastą šios šalies muitą ir PVM. Pasitikslinkite pas muitinės tarpininką.",
     estimatedUnknown: "Šios šalies patikrintų skaičių dar neturime. Įveskite muitą ir PVM, kuriuos ten mokate.",
-    estimatedNote: "Visa kita (uosto mokesčiai, muitinės tarpininkas, registracija) įvertinta apytiksliai. Norėdami pakeisti šiuos skaičius, paleiskite nustatymą iš naujo.",
+    estimatedNote:
+      "Visa kita (uosto mokesčiai, muitinės tarpininkas, registracija) įvertinta apytiksliai. Norėdami pakeisti šiuos skaičius, paleiskite nustatymą iš naujo.",
     zip: "Jūsų JAV pašto kodas (transportui iš aikštelės)",
     zipInvalid: "Įveskite 5 skaitmenų JAV pašto kodą.",
     q2: "Ar turite PVM kodą?",
@@ -340,7 +355,8 @@ export const app: Pick<
   },
   trial: {
     usedTitle: "Šioje paskyroje nemokamų ataskaitų nėra",
-    usedBody: "Šis telefono numeris arba el. pašto adresas nemokamas ataskaitas jau gavo kitoje paskyroje, todėl čia jų nėra. Nusipirkite paketą arba prisijunkite pirmąja paskyra.",
+    usedBody:
+      "Šis telefono numeris arba el. pašto adresas nemokamas ataskaitas jau gavo kitoje paskyroje, todėl čia jų nėra. Nusipirkite paketą arba prisijunkite pirmąja paskyra.",
     needsTitle: "Pridėkite telefono numerį ir gaukite nemokamų ataskaitų",
     needsBody: "Nemokamos ataskaitos skiriamos vienai paskyrai vienam telefono numeriui. Pridėkite savo numerį ir atrakinkite {n} nemokamas ataskaitas.",
     phoneLabel: "Telefono numeris",

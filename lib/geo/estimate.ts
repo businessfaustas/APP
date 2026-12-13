@@ -8,19 +8,42 @@ import { normalizeCountry } from "./countries";
 
 /** Standard VAT rates (basis points) of the EU member states and the UK, 2026. Poland, Germany and the Baltics are seeded profiles. */
 const VAT_BPS: Record<string, number> = {
-  AT: 2000, BE: 2100, BG: 2000, HR: 2500, CY: 1900, CZ: 2100, DK: 2500, FI: 2550, FR: 2000, GR: 2400, HU: 2700, IE: 2300,
-  IT: 2200, LU: 1700, MT: 1800, NL: 2100, PT: 2300, RO: 2100, SK: 2300, SI: 2200, ES: 2100, SE: 2500, GB: 2000,
+  AT: 2000,
+  BE: 2100,
+  BG: 2000,
+  HR: 2500,
+  CY: 1900,
+  CZ: 2100,
+  DK: 2500,
+  FI: 2550,
+  FR: 2000,
+  GR: 2400,
+  HU: 2700,
+  IE: 2300,
+  IT: 2200,
+  LU: 1700,
+  MT: 1800,
+  NL: 2100,
+  PT: 2300,
+  RO: 2100,
+  SK: 2300,
+  SI: 2200,
+  ES: 2100,
+  SE: 2500,
+  GB: 2000,
   // the seeded export countries, so a profile made for one of them (a database without the seed) is still right
-  LT: 2100, LV: 2100, EE: 2400, PL: 2300, DE: 1900,
+  LT: 2100,
+  LV: 2100,
+  EE: 2400,
+  PL: 2300,
+  DE: 1900,
 };
 
 /** Customs duty on a passenger car from the USA: the EU's common tariff and the UK's are both 10%. */
 const DUTY_BPS = 1000;
 
 /** Countries that use the euro. Everywhere else the profile is kept in dollars: the AI converts local prices, so no exchange rate beyond USD/EUR/PLN is needed. */
-const EURO = new Set(
-  "AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES".split(" "),
-);
+const EURO = new Set("AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES".split(" "));
 
 export interface CountryTaxDefaults {
   /** Null when we don't have a figure we trust for this country: the buyer types it. */
@@ -82,7 +105,9 @@ export function percentToBps(text: string): number | null {
 /** Basis points as the text the buyer would type ("1000" → "10", "2550" → "25.5"). */
 export function bpsToPercent(bps: number): string {
   const whole = Math.floor(bps / 100);
-  const frac = String(bps % 100).padStart(2, "0").replace(/0+$/, "");
+  const frac = String(bps % 100)
+    .padStart(2, "0")
+    .replace(/0+$/, "");
   return frac ? `${whole}.${frac}` : String(whole);
 }
 

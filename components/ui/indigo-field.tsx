@@ -22,10 +22,7 @@ export function IndigoField({
   id?: string;
 }) {
   return (
-    <Tag
-      id={id}
-      className={cn("dark indigo-field relative isolate overflow-hidden text-white", flip && "[--field-angle:220deg]", className)}
-    >
+    <Tag id={id} className={cn("dark indigo-field relative isolate overflow-hidden text-white", flip && "[--field-angle:220deg]", className)}>
       {arcs && (
         <>
           <span aria-hidden="true" className="absolute -top-[26rem] -left-[18rem] -z-10 size-[56rem] rounded-full border border-white/15" />

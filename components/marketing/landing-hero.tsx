@@ -75,7 +75,7 @@ function PriceRuler({ t, maxBid, breakEven }: { t: Translator; maxBid: number | 
       {mid !== null && (
         // On a phone the label starts at the flag and the arrows are dropped, so a longer word (Lithuanian "RIZIKOS ZONA") stays in the hatched stretch.
         <span
-          className="absolute bottom-[3rem] left-[calc(var(--start)+0.6rem)] font-mono text-[0.62rem] tracking-[0.1em] whitespace-nowrap text-white/90 uppercase sm:-translate-x-1/2 sm:left-[var(--mid)] sm:tracking-[0.14em]"
+          className="absolute bottom-[3rem] left-[calc(var(--start)+0.6rem)] font-mono text-[0.62rem] tracking-[0.1em] whitespace-nowrap text-white/90 uppercase sm:left-[var(--mid)] sm:-translate-x-1/2 sm:tracking-[0.14em]"
           style={{ ["--start" as string]: `${r.maxBidPct}%`, ["--mid" as string]: `${mid}%` }}
         >
           {t("landing.rulerRisk")}
@@ -166,7 +166,10 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
           </div>
 
           <div className="relative mt-8 h-44 lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-32">
-            <div aria-hidden="true" className="pointer-events-none absolute bottom-[2.1rem] left-[1%] h-7 w-[44%] rounded-[50%] bg-[#0a0a46]/60 blur-lg lg:h-9 lg:blur-xl" />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[2.1rem] left-[1%] h-7 w-[44%] rounded-[50%] bg-[#0a0a46]/60 blur-lg lg:h-9 lg:blur-xl"
+            />
             <Image
               src="/cars/coupe-crashed.webp"
               alt=""

@@ -139,7 +139,8 @@ export const marketing: Pick<Messages, "site" | "landing" | "pricing" | "legal" 
     trustRefund: "Nepanaudotų kreditų grąžinimas per 14 dienų",
     packsNote: "Viena ataskaita = vienas išanalizuotas lotas. Slankiklių judinimas, PDF eksportas ar dalinimasis nuoroda nemokami. Kainos nurodytos eurais.",
     freeTitle: "Dar abejojate? Išbandykite nemokamai.",
-    freeBody: "{n} {n:nemokama ataskaita|nemokamos ataskaitos|nemokamų ataskaitų} – kiekviena pilna investuotojo ataskaita, kortelės nereikia. Vienas nemokamas bandymas vienam asmeniui.",
+    freeBody:
+      "{n} {n:nemokama ataskaita|nemokamos ataskaitos|nemokamų ataskaitų} – kiekviena pilna investuotojo ataskaita, kortelės nereikia. Vienas nemokamas bandymas vienam asmeniui.",
     freeCta: "Pradėti nemokamai",
     n1q: "Kas laikoma ataskaita?",
     n1a: "Vienas pilnai išanalizuotas lotas. Slankiklių judinimas, PDF eksportas ar nuorodos dalinimasis papildomos ataskaitos nenaudoja. Pakartotinė loto analizė su naujais duomenimis — naudoja.",

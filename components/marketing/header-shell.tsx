@@ -46,7 +46,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
           ? scrolled
             ? "border-white/10 bg-[#2d2e8e]/80 text-white backdrop-blur-xl"
             : "border-transparent bg-transparent text-white"
-          : "bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60",
+          : "bg-background/80 supports-[backdrop-filter]:bg-background/60 backdrop-blur-xl",
       )}
     >
       {children}

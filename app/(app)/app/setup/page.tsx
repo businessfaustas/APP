@@ -27,9 +27,7 @@ export default async function SetupPage() {
   const exportCountries = listed.map((code) => ({ code, name: countryName(code, t.locale) }));
 
   // A buyer who already made an estimated profile gets its figures back; otherwise the sign-up country starts the "other country" inputs.
-  const own = row?.exportProfileId
-    ? await prisma.exportProfile.findFirst({ where: { id: row.exportProfileId, ownerUserId: user.id } })
-    : null;
+  const own = row?.exportProfileId ? await prisma.exportProfile.findFirst({ where: { id: row.exportProfileId, ownerUserId: user.id } }) : null;
   const country = normalizeCountry(account?.country);
   let initialOther: OtherCountryDraft | null = null;
   let suggested = suggestedResale(country, priced);

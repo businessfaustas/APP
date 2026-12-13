@@ -113,7 +113,7 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
     expect((await prisma.userSettings.findUniqueOrThrow({ where: { userId: B } })).onboardedAt).toBeNull();
   });
 
-  describe("a country without a shared profile (\"Don't see your country?\")", () => {
+  describe('a country without a shared profile ("Don\'t see your country?")', () => {
     it("makes an estimated profile for that buyer alone, prefilled from what is known about the country", async () => {
       await prisma.exportProfile.deleteMany({ where: { countryCode: "ES", ownerUserId: null } }); // no shared Spain profile on this database
       session.user = asUser(A);
@@ -121,7 +121,15 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
       expect(res.status).toBe(200);
       const mine = await prisma.userSettings.findUniqueOrThrow({ where: { userId: A } });
       const profile = await prisma.exportProfile.findUniqueOrThrow({ where: { id: mine.exportProfileId! } });
-      expect(profile).toMatchObject({ ownerUserId: A, countryCode: "ES", currency: "EUR", dutyBps: 1000, vatBps: 2100, oceanFreight: 1500, isPlaceholder: true });
+      expect(profile).toMatchObject({
+        ownerUserId: A,
+        countryCode: "ES",
+        currency: "EUR",
+        dutyBps: 1000,
+        vatBps: 2100,
+        oceanFreight: 1500,
+        isPlaceholder: true,
+      });
       expect(mine).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, rebuiltFactorBps: 8000 });
       expect(mine.onboardedAt).not.toBeNull();
     });
@@ -134,7 +142,11 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
       const after = await prisma.userSettings.findUniqueOrThrow({ where: { userId: A } });
       expect(after.exportProfileId).toBe(before.exportProfileId);
       expect(await prisma.exportProfile.count({ where: { ownerUserId: A, countryCode: "ES" } })).toBe(1);
-      expect(await prisma.exportProfile.findUniqueOrThrow({ where: { id: after.exportProfileId! } })).toMatchObject({ dutyBps: 650, vatBps: 1000, oceanFreight: 1900 });
+      expect(await prisma.exportProfile.findUniqueOrThrow({ where: { id: after.exportProfileId! } })).toMatchObject({
+        dutyBps: 650,
+        vatBps: 1000,
+        oceanFreight: 1900,
+      });
     });
 
     it("asks for the duty and VAT of a country we have no figures for, then saves them", async () => {
@@ -145,7 +157,13 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
       const ok = await POST(post({ resale: { kind: "CUSTOM", country: "UA", dutyBps: 500, vatBps: 2000 }, hasLicence: true }));
       expect(ok.status).toBe(200);
       const mine = await prisma.userSettings.findUniqueOrThrow({ where: { userId: B } });
-      expect(await prisma.exportProfile.findUniqueOrThrow({ where: { id: mine.exportProfileId! } })).toMatchObject({ ownerUserId: B, countryCode: "UA", currency: "USD", dutyBps: 500, vatBps: 2000 });
+      expect(await prisma.exportProfile.findUniqueOrThrow({ where: { id: mine.exportProfileId! } })).toMatchObject({
+        ownerUserId: B,
+        countryCode: "UA",
+        currency: "USD",
+        dutyBps: 500,
+        vatBps: 2000,
+      });
     });
 
     it("keeps one buyer's estimate out of everybody else's reach", async () => {
@@ -153,7 +171,13 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
       const theirs = await prisma.exportProfile.findFirstOrThrow({ where: { ownerUserId: B, countryCode: "UA" } });
       session.user = asUser(C);
       const { PATCH } = await import("@/app/api/settings/route");
-      const res = await PATCH(new Request("http://localhost/api/settings", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ exportProfileId: theirs.id }) }));
+      const res = await PATCH(
+        new Request("http://localhost/api/settings", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ exportProfileId: theirs.id }),
+        }),
+      );
       expect(res.status).toBe(200);
       expect((await prisma.userSettings.findUniqueOrThrow({ where: { userId: C } })).exportProfileId).toBeNull();
     });

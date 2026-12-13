@@ -475,10 +475,8 @@
   /* The brand's indigo field: the same in light and dark mode, used for hero panels. Put a `.grain` layer inside for the film grain. */
   .indigo-field {
     background:
-      radial-gradient(60% 70% at 85% 8%, #ffffff38, transparent 62%),
-      radial-gradient(42% 55% at 100% 100%, #c24fe05c, transparent 70%),
-      radial-gradient(40% 50% at 4% 100%, #22c3e63d, transparent 70%),
-      linear-gradient(var(--field-angle, 140deg), #2d2e8e 0%, #4d53d9 50%, #5b63ee 100%);
+      radial-gradient(60% 70% at 85% 8%, #ffffff38, transparent 62%), radial-gradient(42% 55% at 100% 100%, #c24fe05c, transparent 70%),
+      radial-gradient(40% 50% at 4% 100%, #22c3e63d, transparent 70%), linear-gradient(var(--field-angle, 140deg), #2d2e8e 0%, #4d53d9 50%, #5b63ee 100%);
   }
   /* A tone for a card and what is on it: set --t (the colour) and --icon-accent (the second colour of the two-tone icons). */
   .tone-indigo {
@@ -520,7 +518,8 @@
   font-weight: 800;
   font-display: swap;
   src: url("/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 /* Lithuanian letters (ė, ų, ž, š, ą, č, ę, į, ū) live in the Latin Extended file. */
 @font-face {
@@ -529,7 +528,9 @@
   font-weight: 800;
   font-display: swap;
   src: url("/fonts/bricolage-grotesque-latin-ext-800-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -552,7 +553,8 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/bricolage-grotesque-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -560,7 +562,9 @@
   font-weight: 500;
   font-display: swap;
   src: url("/fonts/bricolage-grotesque-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* Archivo: one variable file per script (weight 100-900, width 62-125%), SIL OFL. Lithuanian letters live in the Latin Extended file. */
@@ -571,7 +575,9 @@
   font-stretch: 62% 125%;
   font-display: swap;
   src: url("/fonts/archivo-latin-wdth-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: "Archivo";
@@ -580,5 +586,7 @@
   font-stretch: 62% 125%;
   font-display: swap;
   src: url("/fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }

@@ -52,7 +52,7 @@ test("a US reseller is asked for a ZIP and no VAT question", async ({ page }) =>
   }
 });
 
-test("\"Don't see your country?\" prices an export to any country", async ({ page }) => {
+test('"Don\'t see your country?" prices an export to any country', async ({ page }) => {
   await signInAsDemo(page);
   try {
     await open(page, "/app/setup");

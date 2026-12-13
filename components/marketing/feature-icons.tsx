@@ -259,7 +259,7 @@ export function IconPlate({ children, className }: { children: ReactNode; classN
   return (
     <span
       className={cn(
-        "text-[var(--t,var(--primary))] relative isolate flex size-16 items-center justify-center rounded-[1.35rem] p-2 transition-transform duration-300 [--icon-bg:color-mix(in_oklab,var(--t,var(--primary))_16%,var(--card))] group-hover:scale-105 group-hover:-rotate-3",
+        "relative isolate flex size-16 items-center justify-center rounded-[1.35rem] p-2 text-[var(--t,var(--primary))] transition-transform duration-300 [--icon-bg:color-mix(in_oklab,var(--t,var(--primary))_16%,var(--card))] group-hover:scale-105 group-hover:-rotate-3",
         "bg-[linear-gradient(145deg,color-mix(in_oklab,var(--t,var(--primary))_26%,transparent),color-mix(in_oklab,var(--t,var(--primary))_7%,transparent))]",
         "ring-1 ring-[color-mix(in_oklab,var(--t,var(--primary))_32%,transparent)] ring-inset",
         "shadow-[0_10px_24px_-12px_color-mix(in_oklab,var(--t,var(--primary))_75%,transparent),inset_0_1px_0_rgb(255_255_255/0.22)]",

@@ -31,7 +31,7 @@ describe("countries", () => {
     expect(isExportCountry(null)).toBe(false);
   });
 
-  it("lists every other country for \"Don't see your country?\", without the ones already offered", () => {
+  it('lists every other country for "Don\'t see your country?", without the ones already offered', () => {
     const list = otherCountryOptions("en", ["US", "LT", "LV"]);
     const codes = list.map((c) => c.code);
     expect(codes).not.toContain("US");
