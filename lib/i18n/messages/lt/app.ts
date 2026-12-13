@@ -44,6 +44,7 @@ export const app: Pick<
     activitySub: "Analizės per paskutines 14 dienų",
     analysesN: "{n} {n:analizė|analizės|analizių}",
     recentN: "{n} per paskutines 14 dienų",
+    peakDay: "Daugiausia per dieną: {n}",
     verdictMix: "Verdiktų pasiskirstymas",
     noData: "Baigtų ataskaitų dar nėra.",
     chipDamage: "Pažeidimai pažymėti",

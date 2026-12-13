@@ -9,7 +9,7 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   /* The home page's headline: Bricolage Grotesque (files in public/fonts). */
   --font-display: "Bricolage Grotesque", "Archivo", ui-sans-serif, system-ui, sans-serif;
-  /* Amounts and scores: Archivo squeezed to 68% width and set heavy, like the numbers on a lot sticker or a price paddle. */
+  /* Amounts and scores: Archivo at normal width, semibold (see .display). */
   --font-figure: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
@@ -80,39 +80,39 @@
  * made readable as text and thin lines on the current background.
  */
 :root {
-  --radius: 0.625rem;
-  /* Neutrals are warm paper and ink, not blue-grey; the indigo is kept for the brand and actions. */
-  --background: oklch(0.968 0.007 85);
-  --foreground: oklch(0.2 0.012 70);
-  --card: oklch(0.992 0.003 85);
-  --card-foreground: oklch(0.2 0.012 70);
-  --popover: oklch(0.992 0.003 85);
-  --popover-foreground: oklch(0.2 0.012 70);
+  --radius: 1rem;
+  /* Cool lavender-tinted neutrals: white cards floating on a soft violet-grey ground, the indigo kept for the brand and actions. */
+  --background: oklch(0.962 0.012 285);
+  --foreground: oklch(0.2 0.03 280);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.03 280);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 280);
   --primary: oklch(0.52 0.2 275);
   --primary-foreground: oklch(0.99 0 0);
   --brand: oklch(0.52 0.2 275);
   --brand-foreground: oklch(0.99 0 0);
   --brand-soft: oklch(0.95 0.035 275);
-  --secondary: oklch(0.94 0.008 85);
-  --secondary-foreground: oklch(0.27 0.012 70);
-  --muted: oklch(0.945 0.008 85);
-  --muted-foreground: oklch(0.47 0.015 70);
-  --accent: oklch(0.945 0.025 275);
+  --secondary: oklch(0.94 0.014 285);
+  --secondary-foreground: oklch(0.27 0.03 280);
+  --muted: oklch(0.945 0.012 285);
+  --muted-foreground: oklch(0.47 0.025 280);
+  --accent: oklch(0.945 0.03 280);
   --accent-foreground: oklch(0.36 0.13 275);
   --destructive: oklch(0.56 0.21 25);
-  --border: oklch(0.885 0.01 85);
-  --input: oklch(0.84 0.012 85);
+  --border: oklch(0.25 0.05 280 / 0.1);
+  --input: oklch(0.25 0.05 280 / 0.16);
   --ring: oklch(0.58 0.18 275);
-  --sidebar: oklch(0.98 0.005 85);
-  --surface-2: oklch(0.955 0.008 85);
+  --sidebar: oklch(1 0 0 / 0.72);
+  --surface-2: oklch(0.955 0.012 285);
   --brand-2: oklch(0.62 0.17 220);
 
   /* how a raised surface is lit: soft, wide shadow and a bright top edge */
   --surface-top: var(--card);
   --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
-  --surface-shadow: 0 1px 2px rgb(22 24 48 / 0.05), 0 18px 40px -26px rgb(22 24 48 / 0.22);
-  --ambient-a: color-mix(in oklab, var(--primary) 11%, transparent);
-  --ambient-b: color-mix(in oklab, var(--brand-2) 9%, transparent);
+  --surface-shadow: 0 1px 2px rgb(30 27 75 / 0.05), 0 22px 44px -26px rgb(40 36 110 / 0.28);
+  --ambient-a: color-mix(in oklab, var(--primary) 16%, transparent);
+  --ambient-b: color-mix(in oklab, var(--brand-2) 13%, transparent);
 
   --go: oklch(0.45 0.11 155);
   --go-soft: oklch(0.94 0.04 155);
@@ -128,7 +128,7 @@
   --cyan-soft: oklch(0.95 0.035 225);
   --pink: oklch(0.54 0.21 355);
   --pink-soft: oklch(0.955 0.035 355);
-  --ambient-c: color-mix(in oklab, var(--violet) 7%, transparent);
+  --ambient-c: color-mix(in oklab, var(--violet) 13%, transparent);
 
   --chart-1: oklch(0.52 0.2 275);
   --chart-2: oklch(0.6 0.14 158);
@@ -152,36 +152,36 @@
 }
 
 .dark {
-  --background: oklch(0.15 0.005 70);
-  --foreground: oklch(0.955 0.006 85);
-  --card: oklch(0.2 0.006 70);
-  --card-foreground: oklch(0.95 0.006 85);
-  --popover: oklch(0.225 0.007 70);
-  --popover-foreground: oklch(0.95 0.006 85);
-  --primary: oklch(0.74 0.15 275);
+  --background: oklch(0.135 0.02 282);
+  --foreground: oklch(0.96 0.008 285);
+  --card: oklch(0.185 0.024 282);
+  --card-foreground: oklch(0.95 0.008 285);
+  --popover: oklch(0.21 0.026 282);
+  --popover-foreground: oklch(0.95 0.008 285);
+  --primary: oklch(0.76 0.14 275);
   --primary-foreground: oklch(0.16 0.03 275);
-  --brand: oklch(0.54 0.2 275);
+  --brand: oklch(0.56 0.21 275);
   --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.3 0.08 275);
-  --secondary: oklch(0.25 0.007 70);
-  --secondary-foreground: oklch(0.94 0.006 85);
-  --muted: oklch(0.24 0.007 70);
-  --muted-foreground: oklch(0.72 0.012 75);
-  --accent: oklch(0.27 0.04 275);
-  --accent-foreground: oklch(0.9 0.05 275);
+  --brand-soft: oklch(0.3 0.09 275);
+  --secondary: oklch(0.25 0.026 282);
+  --secondary-foreground: oklch(0.94 0.008 285);
+  --muted: oklch(0.23 0.024 282);
+  --muted-foreground: oklch(0.74 0.02 282);
+  --accent: oklch(0.29 0.055 280);
+  --accent-foreground: oklch(0.92 0.05 275);
   --destructive: oklch(0.66 0.19 20);
-  --border: oklch(0.3 0.008 70);
-  --input: oklch(0.34 0.009 70);
-  --ring: oklch(0.66 0.15 275);
-  --sidebar: oklch(0.13 0.004 70);
-  --surface-2: oklch(0.225 0.007 70);
-  --brand-2: oklch(0.74 0.13 220);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.14);
+  --ring: oklch(0.68 0.15 275);
+  --sidebar: oklch(0.17 0.024 282 / 0.72);
+  --surface-2: oklch(0.225 0.026 282);
+  --brand-2: oklch(0.76 0.13 220);
 
   --surface-top: color-mix(in oklab, var(--card) 93%, white);
-  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -28px rgb(0 0 0 / 0.78);
-  --ambient-a: color-mix(in oklab, var(--primary) 18%, transparent);
-  --ambient-b: color-mix(in oklab, var(--brand-2) 12%, transparent);
+  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --surface-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 28px 56px -30px rgb(0 0 0 / 0.85);
+  --ambient-a: color-mix(in oklab, var(--brand) 34%, transparent);
+  --ambient-b: color-mix(in oklab, var(--brand-2) 16%, transparent);
 
   --go: oklch(0.74 0.12 155);
   --go-soft: oklch(0.28 0.045 155);
@@ -196,7 +196,7 @@
   --cyan-soft: oklch(0.28 0.05 225);
   --pink: oklch(0.77 0.15 355);
   --pink-soft: oklch(0.29 0.075 355);
-  --ambient-c: color-mix(in oklab, var(--violet) 11%, transparent);
+  --ambient-c: color-mix(in oklab, var(--violet) 24%, transparent);
 
   --chart-1: oklch(0.7 0.16 275);
   --chart-2: oklch(0.72 0.14 158);
@@ -248,6 +248,17 @@
     @apply bg-background text-foreground antialiased;
     background-image: none;
   }
+  /* Soft coloured light behind everything: indigo top left, violet top right, cyan along the bottom. Fixed, so it stays put while the page scrolls. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(54rem 34rem at 6% -8%, var(--ambient-a), transparent 70%), radial-gradient(46rem 30rem at 100% 2%, var(--ambient-c), transparent 70%),
+      radial-gradient(52rem 30rem at 55% 112%, var(--ambient-b), transparent 70%);
+  }
   ::selection {
     background: color-mix(in oklab, var(--primary) 30%, transparent);
   }
@@ -262,11 +273,11 @@
 }
 
 @layer components {
-  /* A raised surface: lighter at the top edge, with a hairline highlight and a soft shadow. */
+  /* A glass panel: a faint sheen from the top left, a bright hairline on the top edge and a deep, soft shadow underneath. */
   [data-slot="card"],
   .surface {
-    background-image: none;
-    box-shadow: none;
+    background-image: linear-gradient(150deg, color-mix(in oklab, var(--foreground) 6%, transparent) 0%, transparent 58%);
+    box-shadow: var(--surface-highlight), var(--surface-shadow);
   }
   /* The same surface when the whole thing is a link or button. */
   .surface-link {
@@ -277,7 +288,9 @@
   }
   /* A card in a tone (it needs a .tone-* class): a faint wash of that colour from the top left, and its colour on the top edge. */
   .tone-tint {
-    background-image: none;
+    background-image:
+      radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--t) 22%, transparent), transparent 62%),
+      linear-gradient(150deg, color-mix(in oklab, var(--foreground) 5%, transparent), transparent 58%);
     --line: var(--t);
   }
   .surface-link:hover {
@@ -437,15 +450,15 @@
     line-height: 1.25;
     color: var(--muted-foreground);
   }
-  /* Amounts and scores: Archivo squeezed to 68% width and set heavy, like the numbers on a lot sticker or a price paddle. */
+  /* Amounts and scores: Archivo at its normal width in a semibold, tightly spaced, so a big figure reads as a clean number, not a stencil. */
   .display {
     font-family: var(--font-figure);
-    font-stretch: 68%;
-    font-variation-settings: "wdth" 68; /* the same, for browsers that only read the axis directly */
-    font-weight: 800;
+    font-stretch: 100%;
+    font-variation-settings: "wdth" 100; /* the same, for browsers that only read the axis directly */
+    font-weight: 620;
     font-variant-numeric: lining-nums tabular-nums;
-    letter-spacing: -0.005em;
-    line-height: 0.95;
+    letter-spacing: -0.035em;
+    line-height: 1;
   }
   /* Faint blueprint grid for hero panels (mask it with a gradient where used). */
   .grid-lines {

@@ -1,9 +1,10 @@
-import { CalendarClockIcon, FileSearchIcon } from "lucide-react";
+import { BadgeCheckIcon, CalendarClockIcon, CircleDollarSignIcon, FileSearchIcon, FileTextIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { HeroScan } from "@/components/dashboard/hero-scan";
 import { IndigoField } from "@/components/ui/indigo-field";
+import { ScoreGauge } from "@/components/dashboard/charts";
 import { ActivityChart, KpiTile, LotCard, VerdictMix, type LotCardData } from "@/components/dashboard/widgets";
 import { AnalyzeBar } from "@/components/input/analyze-bar";
 import { EmptyState, PageContainer } from "@/components/page-header";
@@ -89,6 +90,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     return { date: key, label: dayFmt.format(d), count: lastDays.filter((a) => a.createdAt.toISOString().slice(0, 10) === key).length };
   });
   const recentDays = days.reduce((a, d) => a + d.count, 0);
+  const peakDay = Math.max(0, ...days.map((d) => d.count));
 
   const lots: LotCardData[] = recent.map((a) => {
     const l = a.listingSnapshot as NormalizedListing | null;
@@ -115,7 +117,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <PageContainer>
-      <IndigoField as="section" className="rounded-3xl p-5 shadow-xl sm:p-8">
+      <IndigoField as="section" className="rounded-[2rem] p-5 shadow-2xl shadow-[#2a2a9a]/25 sm:p-10">
         <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_1fr]">
           <div className="space-y-5">
             <div className="rise">
@@ -144,38 +146,74 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
       )}
 
-      {/* one ruled strip of figures, not four cards: the 1px gaps over a border-coloured ground are the lines */}
-      <div className="bg-border grid grid-cols-2 gap-px overflow-hidden rounded-xl border lg:grid-cols-4">
-        <KpiTile label={t("dash.reports")} value={total} sub={t("dash.recentN", { n: recentDays })} href="/app/history" />
+      {/* the bento: figure tiles, the activity curve beside the score dial, then the verdict ring beside the upcoming sales */}
+      <div className="grid gap-5 lg:grid-cols-12">
         <KpiTile
+          className="rise lg:col-span-4"
+          icon={<FileTextIcon />}
+          tone="indigo"
+          label={t("dash.reports")}
+          value={total}
+          sub={t("dash.recentN", { n: recentDays })}
+          href="/app/history"
+          spark={days.map((d) => d.count)}
+        />
+        <KpiTile
+          className="rise lg:col-span-4"
+          icon={<BadgeCheckIcon />}
+          tone="green"
           label={t("dash.goDeals")}
           value={goCount}
           sub={total ? t("dash.goShare", { pct: formatBps(Math.round((goCount / total) * 10_000), 0) }) : undefined}
         />
-        <KpiTile label={t("dash.avgScore")} value={avgScore} sub={t("dash.scoreSub")} />
-        <KpiTile label={t("dash.potentialProfit")} value={goProfit._sum.expectedProfit ?? 0} format="usd" sub={t("dash.profitSub")} />
-      </div>
+        <KpiTile
+          className="rise lg:col-span-4"
+          icon={<CircleDollarSignIcon />}
+          tone="violet"
+          label={t("dash.potentialProfit")}
+          value={goProfit._sum.expectedProfit ?? 0}
+          format="usd"
+          sub={t("dash.profitSub")}
+        />
 
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <Card className="rise" style={{ ["--i" as string]: 5 }}>
-          <CardHeader>
-            <CardTitle>{t("dash.activity")}</CardTitle>
-            <CardDescription>{t("dash.activitySub")}</CardDescription>
+        <Card className="rise lg:col-span-8" style={{ ["--i" as string]: 4 }}>
+          <CardHeader className="flex-row items-start justify-between gap-4">
+            <div>
+              <CardTitle className="text-lg">{t("dash.activity")}</CardTitle>
+              <CardDescription>{t("dash.activitySub")}</CardDescription>
+            </div>
+            <div className="text-right">
+              <div className="display text-[2.4rem]">{recentDays}</div>
+              {peakDay > 0 && (
+                <span className="bg-go-soft text-go mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
+                  {t("dash.peakDay", { n: peakDay })}
+                </span>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <ActivityChart days={days} />
           </CardContent>
         </Card>
-        <Card className="rise" style={{ ["--i" as string]: 6 }}>
+        <Card className="rise tone-violet tone-tint lg:col-span-4" style={{ ["--i" as string]: 5 }}>
           <CardHeader>
-            <CardTitle>{t("dash.verdictMix")}</CardTitle>
+            <CardTitle className="text-lg">{t("dash.avgScore")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-1 items-center justify-center">
+            <ScoreGauge value={avgScore} label={t("dash.avgScore")} sub={t("dash.scoreSub")} />
+          </CardContent>
+        </Card>
+
+        <Card className="rise lg:col-span-7" style={{ ["--i" as string]: 6 }}>
+          <CardHeader>
+            <CardTitle className="text-lg">{t("dash.verdictMix")}</CardTitle>
             <CardDescription>{t("dash.analysesN", { n: total })}</CardDescription>
           </CardHeader>
           <CardContent>
             <VerdictMix counts={byVerdict} />
           </CardContent>
         </Card>
-        <Card className="rise tone-tint top-line tone-cyan" style={{ ["--i" as string]: 7 }}>
+        <Card className="tone-cyan tone-tint rise lg:col-span-5" style={{ ["--i" as string]: 7 }}>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle>{t("dash.upcoming")}</CardTitle>
             <Link href="/app/watchlist" className="text-primary text-sm font-medium hover:underline">
@@ -223,8 +261,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {lots.map((lot, i) => (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {lots.slice(0, 6).map((lot, i) => (
               <LotCard key={lot.id} lot={lot} index={i} />
             ))}
           </div>

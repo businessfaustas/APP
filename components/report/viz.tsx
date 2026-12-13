@@ -38,7 +38,7 @@ export function SegmentedBar({
   const total = shown.reduce((a, p) => a + p.value, 0) || 1;
   return (
     <figure className="space-y-3" aria-label={ariaLabel}>
-      <div className="grow-x flex h-7 w-full gap-px" role="list">
+      <div className="grow-x flex h-9 w-full gap-1" role="list">
         {shown.map((p) => {
           const share = p.value / total;
           return (
@@ -48,7 +48,7 @@ export function SegmentedBar({
               tabIndex={0}
               title={`${p.label}: ${format(p.value)} (${Math.round(share * 100)}%)`}
               aria-label={`${p.label}: ${format(p.value)}, ${Math.round(share * 100)}%`}
-              className="flex min-w-1 items-center overflow-hidden px-2 outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+              className="flex min-w-1 items-center overflow-hidden rounded-lg px-2.5 outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
               style={{ flexGrow: p.value, flexBasis: 0, background: p.color, color: p.ink ?? "#0b0b0f" }}
             >
               {share >= 0.12 && <span className="display text-[0.95rem] whitespace-nowrap">{short(p.value)}</span>}
@@ -60,7 +60,7 @@ export function SegmentedBar({
         <figcaption className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
           {shown.map((p) => (
             <span key={p.key} className="inline-flex items-center gap-1.5">
-              <span className="size-2.5" style={{ background: p.color }} aria-hidden="true" />
+              <span className="size-2.5 rounded-full" style={{ background: p.color }} aria-hidden="true" />
               {p.label}
             </span>
           ))}
@@ -98,7 +98,7 @@ export function SignedBars({ rows, format, ariaLabel }: { rows: SignedRow[]; for
               <div className="absolute inset-y-0" style={{ left: lo < 0 ? "4.25rem" : 0, right: hi > 0 ? "4.25rem" : 0 }}>
                 <div className="bg-chart-axis absolute inset-y-0 w-px" style={{ left: `${zero}%` }} aria-hidden="true" />
                 <div
-                  className="grow-x absolute top-1/2 h-5 -translate-y-1/2"
+                  className="grow-x absolute top-1/2 h-5 -translate-y-1/2 rounded-full"
                   style={{
                     left: neg ? `${zero - w}%` : `${zero}%`,
                     width: `${Math.max(w, 0.5)}%`,
@@ -143,7 +143,7 @@ export function DayColumns({
         {days.map((d, i) => (
           <div key={d.date} className="group relative flex h-full flex-1 items-end justify-center" title={`${d.label}: ${valueLabel(d.count)}`}>
             <div
-              className="grow-y w-full max-w-6"
+              className="grow-y w-full max-w-6 rounded-t-md"
               style={{ height: d.count ? `${(d.count / max) * 100}%` : 0, background: "var(--brand-bar)", ["--i" as string]: i }}
             />
             {d.count > 0 && (

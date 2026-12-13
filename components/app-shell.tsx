@@ -67,17 +67,19 @@ function initials(name: string | null, email: string): string {
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
+const ACTIVE_PILL = "bg-[linear-gradient(135deg,var(--brand),oklch(0.55_0.22_300))] text-white shadow-[0_10px_24px_-10px_var(--brand)]";
+
 function NavLink({ item, active, label }: { item: NavItem; active: boolean; label: string }) {
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group text-muted-foreground hover:bg-accent/60 hover:text-foreground relative flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2 text-sm font-medium transition-colors",
-        active && "text-foreground bg-accent/70 border-primary font-semibold",
+        "group text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-all",
+        active && cn(ACTIVE_PILL, "font-semibold hover:bg-transparent hover:text-white"),
       )}
     >
-      <item.icon className="size-[17px] shrink-0 opacity-80" />
+      <item.icon className={cn("size-[17px] shrink-0", active ? "opacity-100" : "opacity-75")} />
       {label}
     </Link>
   );
@@ -87,87 +89,92 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   const pathname = usePathname();
   const t = useT();
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[248px_1fr]">
-      {/* Desktop sidebar */}
-      <aside className="bg-sidebar sticky top-0 isolate hidden h-dvh flex-col overflow-hidden border-r md:flex">
-        <div className="px-5 pt-5 pb-4">
-          <Logo href="/app" className="text-2xl" />
-        </div>
-        <div className="px-4 pb-2">
-          <Button asChild className="w-full justify-start" size="default">
-            <Link href="/app">
-              <PlusIcon /> {t("nav.newAnalysis")}
-            </Link>
-          </Button>
-        </div>
-        <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-3" aria-label={t("nav.main")}>
-          {GROUPS.map((g, i) => (
-            <div key={i} className="space-y-1">
-              {g.label && <div className="label px-3 pb-1">{t(`nav.${g.label}`)}</div>}
-              {g.items.map((item) => (
-                <NavLink key={item.href} item={item} active={isActive(pathname, item.href, item.exact)} label={t(`nav.${item.key}`)} />
-              ))}
-            </div>
-          ))}
-          {user.role === "ADMIN" && (
-            <div className="space-y-1">
-              <Link
-                href="/admin"
-                className={cn(
-                  "text-muted-foreground hover:bg-accent/60 hover:text-foreground flex items-center gap-3 rounded-md border-l-2 border-transparent px-3 py-2 text-sm font-medium",
-                  pathname.startsWith("/admin") && "bg-accent/70 text-foreground border-primary",
-                )}
-              >
-                <ShieldIcon className="size-[18px] opacity-80" />
-                {t("nav.admin")}
+    <div className="min-h-dvh md:grid md:grid-cols-[288px_1fr]">
+      {/* Desktop sidebar: a floating glass panel */}
+      <div className="hidden p-3 pr-0 md:block">
+        <aside className="bg-sidebar surface sticky top-3 isolate flex h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[2rem] border backdrop-blur-xl">
+          <div className="px-6 pt-6 pb-4">
+            <Logo href="/app" className="text-2xl" />
+          </div>
+          <div className="px-4 pb-2">
+            <Button asChild className="w-full" size="lg">
+              <Link href="/app">
+                <PlusIcon /> {t("nav.newAnalysis")}
               </Link>
-            </div>
-          )}
-        </nav>
-        <div className="space-y-3 border-t p-4">
-          <Link href="/app/billing" className="hover:bg-accent/50 group flex items-end justify-between gap-3 rounded-lg border px-4 py-3 transition-colors">
-            <span className="min-w-0">
-              <span className="label block">{t("billing.creditsLeft")}</span>
-              <span className="display block text-[2.1rem]">{user.creditsRemaining}</span>
-            </span>
-            <span className="text-muted-foreground flex items-center gap-1 pb-1 text-xs font-medium">
-              {t(`pricing.plans.${planId(user.plan)}.name`)}
-              <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
-          </Link>
-          <div className="flex items-center gap-3">
-            <span className="bg-secondary text-secondary-foreground grid size-9 shrink-0 place-items-center rounded-md text-xs font-bold">
-              {initials(user.name, user.email)}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium">{user.name ?? user.email}</div>
-              <div className="flex items-center gap-1.5">
-                {user.isDemo ? <Badge variant="info">{t("common.demo")}</Badge> : <span className="text-muted-foreground truncate text-xs">{user.email}</span>}
+            </Button>
+          </div>
+          <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-3" aria-label={t("nav.main")}>
+            {GROUPS.map((g, i) => (
+              <div key={i} className="space-y-1">
+                {g.label && <div className="label px-4 pb-1">{t(`nav.${g.label}`)}</div>}
+                {g.items.map((item) => (
+                  <NavLink key={item.href} item={item} active={isActive(pathname, item.href, item.exact)} label={t(`nav.${item.key}`)} />
+                ))}
               </div>
-            </div>
-            <form action="/api/auth/logout" method="post">
-              <button
-                type="submit"
-                aria-label={t("common.signOut")}
-                title={t("common.signOut")}
-                className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-9 cursor-pointer items-center justify-center rounded-lg"
+            ))}
+            {user.role === "ADMIN" && (
+              <div className="space-y-1">
+                <NavLink item={{ href: "/admin", key: "dashboard", icon: ShieldIcon }} active={pathname.startsWith("/admin")} label={t("nav.admin")} />
+              </div>
+            )}
+          </nav>
+          <div className="space-y-3 p-4">
+            <Link
+              href="/app/billing"
+              className="dark group relative isolate flex items-end justify-between gap-3 overflow-hidden rounded-3xl px-5 py-4 text-white transition-transform hover:-translate-y-0.5"
+              style={{ background: "linear-gradient(140deg, oklch(0.46 0.2 275), oklch(0.34 0.19 300))" }}
+            >
+              <span aria-hidden="true" className="absolute -top-10 -right-8 -z-10 size-32 rounded-full bg-white/15 blur-2xl" />
+              <span className="min-w-0">
+                <span className="block text-xs font-medium text-white/80">{t("billing.creditsLeft")}</span>
+                <span className="display block text-[2.4rem]">{user.creditsRemaining}</span>
+              </span>
+              <span className="flex items-center gap-1 pb-1.5 text-xs font-semibold text-white/90">
+                {t(`pricing.plans.${planId(user.plan)}.name`)}
+                <ArrowUpRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </Link>
+            <div className="flex items-center gap-3 px-1">
+              <span
+                className="grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                style={{ background: "linear-gradient(135deg, oklch(0.56 0.21 275), oklch(0.6 0.2 320))" }}
               >
-                <LogOutIcon className="size-4" />
-              </button>
-            </form>
+                {initials(user.name, user.email)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">{user.name ?? user.email}</div>
+                <div className="flex items-center gap-1.5">
+                  {user.isDemo ? (
+                    <Badge variant="info">{t("common.demo")}</Badge>
+                  ) : (
+                    <span className="text-muted-foreground truncate text-xs">{user.email}</span>
+                  )}
+                </div>
+              </div>
+              <form action="/api/auth/logout" method="post">
+                <button
+                  type="submit"
+                  aria-label={t("common.signOut")}
+                  title={t("common.signOut")}
+                  className="text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground inline-flex size-9 cursor-pointer items-center justify-center rounded-full"
+                >
+                  <LogOutIcon className="size-4" />
+                </button>
+              </form>
+            </div>
+            <div className="flex items-center justify-between gap-2 px-1">
+              <LanguageSwitcher />
+              <ThemeToggle />
+            </div>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <LanguageSwitcher />
-            <ThemeToggle />
-          </div>
-        </div>
-      </aside>
+        </aside>
+      </div>
 
       {/* Mobile top bar */}
-      <header className="bg-background/85 sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-2.5 backdrop-blur md:hidden">
+      <header className="bg-background/70 sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-2.5 backdrop-blur-xl md:hidden">
         <Logo href="/app" className="text-lg" />
         <div className="flex items-center gap-1">
-          <Link href="/app/billing" className="num bg-muted rounded-md px-2.5 py-1 text-xs font-semibold">
+          <Link href="/app/billing" className="num bg-muted rounded-full px-3 py-1.5 text-xs font-semibold">
             {t("common.creditsN", { n: user.creditsRemaining })}
           </Link>
           <LanguageSwitcher />
@@ -175,10 +182,13 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         </div>
       </header>
 
-      <main className="min-w-0 pb-24 md:pb-10">{children}</main>
+      <main className="min-w-0 pb-28 md:pb-10">{children}</main>
 
       {/* Mobile bottom nav */}
-      <nav className="pb-safe bg-background/95 fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t backdrop-blur md:hidden" aria-label={t("nav.main")}>
+      <nav
+        className="pb-safe bg-card/85 surface fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 gap-1 rounded-full border p-1.5 backdrop-blur-xl md:hidden"
+        aria-label={t("nav.main")}
+      >
         {MOBILE_NAV.map((item) => {
           const active = isActive(pathname, item.href, item.exact);
           return (
@@ -186,7 +196,10 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={cn("text-muted-foreground flex flex-col items-center gap-1 pt-2.5 pb-1 text-[11px] font-medium", active && "text-primary")}
+              className={cn(
+                "text-muted-foreground flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[11px] font-medium transition-all",
+                active && cn(ACTIVE_PILL, "font-semibold"),
+              )}
             >
               <item.icon className="size-5" />
               {t(`nav.${item.key}`)}

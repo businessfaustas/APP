@@ -1,6 +1,18 @@
 "use client";
 
-import { CheckCircle2Icon, CopyIcon, KeyRoundIcon, Loader2Icon, XCircleIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  CopyIcon,
+  GlobeIcon,
+  KeyRoundIcon,
+  Loader2Icon,
+  MapPinIcon,
+  PlugIcon,
+  ReceiptIcon,
+  TrendingUpIcon,
+  WrenchIcon,
+  XCircleIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -43,6 +55,29 @@ export interface SettingsValues {
   exitStrategy: "RETAIL_REBUILT" | "EXPORT";
   exportProfileId: string | null;
   vatRecoverable: boolean;
+}
+
+/** A card's title with its icon on a tinted tile, so a long page of forms has landmarks. */
+function SectionTitle({
+  icon,
+  tone = "indigo",
+  children,
+}: {
+  icon: React.ReactNode;
+  tone?: "indigo" | "violet" | "cyan" | "green" | "amber";
+  children: React.ReactNode;
+}) {
+  return (
+    <CardTitle className={`tone-${tone} flex items-center gap-3 text-lg`}>
+      <span
+        className="grid size-10 place-items-center rounded-2xl text-[color:var(--t)] [&_svg]:size-5"
+        style={{ background: "color-mix(in oklab, var(--t) 16%, transparent)" }}
+      >
+        {icon}
+      </span>
+      {children}
+    </CardTitle>
+  );
 }
 
 type NumKey = { [K in keyof SettingsValues]: SettingsValues[K] extends number ? K : never }[keyof SettingsValues];
@@ -151,7 +186,7 @@ export function SettingsForm({
     <div className="space-y-5">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("settings.business")}</CardTitle>
+          <SectionTitle icon={<MapPinIcon />}>{t("settings.business")}</SectionTitle>
           <CardDescription>{t("settings.businessBody")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -178,7 +213,9 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("settings.repairCosts")}</CardTitle>
+          <SectionTitle icon={<WrenchIcon />} tone="violet">
+            {t("settings.repairCosts")}
+          </SectionTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <NumField id="s-labor" label={t("settings.laborRate")} value={v.laborRate} onChange={num("laborRate")} />
@@ -219,7 +256,9 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("settings.profitResale")}</CardTitle>
+          <SectionTitle icon={<TrendingUpIcon />} tone="green">
+            {t("settings.profitResale")}
+          </SectionTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-4">
           <NumField
@@ -252,7 +291,9 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("settings.otherCosts")}</CardTitle>
+          <SectionTitle icon={<ReceiptIcon />} tone="amber">
+            {t("settings.otherCosts")}
+          </SectionTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-4">
           <NumField id="s-tr" label={t("settings.transportMile")} kind="cents" value={v.transportCentsPerMile} onChange={num("transportCentsPerMile")} />
@@ -278,7 +319,9 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("settings.exportMode")}</CardTitle>
+          <SectionTitle icon={<GlobeIcon />} tone="cyan">
+            {t("settings.exportMode")}
+          </SectionTitle>
           <CardDescription>{t("settings.exportBody")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -366,7 +409,9 @@ export function SettingsForm({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("settings.integrations")}</CardTitle>
+          <SectionTitle icon={<PlugIcon />} tone="violet">
+            {t("settings.integrations")}
+          </SectionTitle>
           <CardDescription>{t("settings.integrationsBody")}</CardDescription>
         </CardHeader>
         <CardContent>

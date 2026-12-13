@@ -92,13 +92,13 @@ export function SegmentedControl<T extends string>({
       onValueChange={(v) => {
         if (v) onValueChange(v as T);
       }}
-      className={cn("bg-muted inline-flex w-full rounded-md p-1", className)}
+      className={cn("bg-muted/70 inline-flex w-full gap-1 rounded-full border p-1", className)}
     >
       {options.map((o) => (
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
-          className="text-muted-foreground focus-visible:ring-ring/50 data-[state=on]:bg-card data-[state=on]:text-foreground dark:data-[state=on]:bg-surface-2 hover:text-foreground flex-1 cursor-pointer rounded-[5px] px-2 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          className="text-muted-foreground focus-visible:ring-ring/50 data-[state=on]:text-brand-foreground hover:text-foreground flex-1 cursor-pointer rounded-full px-3 py-2 text-xs font-semibold transition-all focus-visible:ring-2 focus-visible:outline-none data-[state=on]:bg-[linear-gradient(135deg,var(--brand),oklch(0.55_0.22_300))] data-[state=on]:shadow-[0_6px_16px_-6px_var(--brand)]"
         >
           {o.label}
         </ToggleGroupPrimitive.Item>
@@ -108,7 +108,7 @@ export function SegmentedControl<T extends string>({
 }
 
 export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("bg-muted animate-pulse rounded-md", className)} {...props} />;
+  return <div className={cn("bg-muted animate-pulse rounded-xl", className)} {...props} />;
 }
 
 export function Alert({ className, variant = "default", ...props }: React.ComponentProps<"div"> & { variant?: "default" | "caution" | "stop" | "go" }) {
@@ -116,7 +116,7 @@ export function Alert({ className, variant = "default", ...props }: React.Compon
     <div
       role="alert"
       className={cn(
-        "relative w-full rounded-lg border px-4 py-3 text-sm [&>svg]:absolute [&>svg]:top-3.5 [&>svg]:left-4 [&>svg]:size-4 [&>svg~*]:pl-7",
+        "relative w-full rounded-2xl border px-4 py-3 text-sm [&>svg]:absolute [&>svg]:top-3.5 [&>svg]:left-4 [&>svg]:size-4 [&>svg~*]:pl-7",
         variant === "caution" && "border-caution/40 bg-caution-soft/60 text-foreground [&>svg]:text-caution",
         variant === "stop" && "border-stop/40 bg-stop-soft/60 text-foreground [&>svg]:text-stop",
         variant === "go" && "border-go/40 bg-go-soft/60 text-foreground [&>svg]:text-go",

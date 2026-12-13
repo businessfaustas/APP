@@ -37,7 +37,7 @@ export function NoPreview({ tone = "neutral", label, className }: { tone?: Tone;
         }}
       />
       <LogoArt className="absolute top-1/2 left-1/2 h-auto w-[84%] max-w-none -translate-x-1/2 -translate-y-[52%] -rotate-6 opacity-[0.13]" />
-      <div className="absolute inset-x-0 bottom-[11%] flex justify-center px-[6%]">
+      <div className="absolute inset-x-0 top-[57%] flex justify-center px-[6%]">
         <span className="bg-background/70 text-muted-foreground inline-flex max-w-full items-center gap-[1.6cqw] rounded-full border px-[3.2cqw] py-[1.4cqw] [font-size:clamp(9px,3.6cqw,13px)] font-medium tracking-wide backdrop-blur-sm">
           <svg
             viewBox="0 0 24 24"
