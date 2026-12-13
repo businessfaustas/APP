@@ -77,9 +77,11 @@ test("the dashboard shows the lot as a picture card", async ({ page }) => {
 test("admin setup lists every API and the database check passes", async ({ page }) => {
   await open(page, "/admin/setup");
   await expect(page.getByRole("heading", { name: "Connect your APIs" })).toBeVisible();
-  await expect(page.getByTestId("integration-ai")).toBeVisible();
-  await page.getByTestId("test-database").click();
-  await expect(page.getByTestId("integration-database").getByRole("status")).toHaveText("Connected.");
+  // inside <main>: while the page streams in, the same card can briefly exist twice (the hidden copy waiting to be swapped in)
+  const main = page.getByRole("main");
+  await expect(main.getByTestId("integration-ai")).toBeVisible();
+  await main.getByTestId("test-database").click();
+  await expect(main.getByTestId("integration-database").getByRole("status")).toHaveText("Connected.");
 });
 
 test("raising the labor rate to $100/h recalculates to BE CAUTIOUS at $2,375", async ({ page }) => {

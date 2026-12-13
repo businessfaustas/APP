@@ -73,7 +73,7 @@ export default async function MonitoringPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Page speed (last 7 days, p75)</CardTitle>

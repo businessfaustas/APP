@@ -131,7 +131,7 @@ export function CalculatorClient({
     });
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-5">
         <DealSummary calc={calc} currentBid={currentBid} />
         <Card>

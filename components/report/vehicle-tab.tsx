@@ -19,7 +19,7 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-1.5 text-sm">
       <dt className="text-muted-foreground">{k}</dt>
-      <dd className="text-right">{v ?? "—"}</dd>
+      <dd className="min-w-0 text-right break-words">{v ?? "—"}</dd>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function VehicleTab() {
   const h = view.history;
   if (!l) return null;
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t("report.vehicle")}</CardTitle>
@@ -184,7 +184,7 @@ export function LogisticsTab() {
   const exportMode = assumptions.exitStrategy === "EXPORT" && base.exportProfile;
   const ec = exportMode && base.exportProfile ? exportCostsFrom(base.exportProfile, base.milesToPort ?? base.distanceMiles, assumptions) : null;
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t("report.transport")}</CardTitle>

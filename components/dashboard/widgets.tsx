@@ -18,19 +18,7 @@ const FORMAT: Record<Fmt, (n: number) => string> = {
 };
 
 /** A dashboard figure for the ruled strip: a label, the number (counts up from zero when the page opens) and a short line. */
-export function KpiTile({
-  label,
-  value,
-  format = "int",
-  sub,
-  href,
-}: {
-  label: string;
-  value: number | null;
-  format?: Fmt;
-  sub?: string;
-  href?: string;
-}) {
+export function KpiTile({ label, value, format = "int", sub, href }: { label: string; value: number | null; format?: Fmt; sub?: string; href?: string }) {
   const body = (
     <>
       <div className="label">{label}</div>

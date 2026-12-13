@@ -33,7 +33,7 @@ export function DamageTab() {
   );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_1fr]">
       <div className="space-y-4">
         <Card>
           <CardHeader>

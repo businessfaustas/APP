@@ -45,6 +45,13 @@ for (const name of DEVICES) {
       await page.waitForURL(/\/app\/analyses\/[^/]+$/);
       await expect(page.getByTestId("deal-card")).toBeVisible({ timeout: 45_000 });
       await noHorizontalScroll(page, `${name} report`);
+      // every tab of the report, not only the first (the Vehicle tab once ran 70px past the edge of a phone)
+      const tabs = page.getByRole("tab");
+      for (let i = 0; i < (await tabs.count()); i++) {
+        await tabs.nth(i).click();
+        await page.waitForTimeout(250);
+        await noHorizontalScroll(page, `${name} report tab ${i + 1}`);
+      }
       await open(page, "/app/billing");
       await noHorizontalScroll(page, `${name} billing`);
     });

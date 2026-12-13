@@ -45,10 +45,20 @@ export function ScoreMeter({ score, className }: { score: number; className?: st
         <div className="grow-x absolute top-2 h-2 rounded-[1px]" style={{ width: `${s}%`, background: TONE_VAR[tone] }} />
         <span aria-hidden="true" className="absolute top-0 h-[1.1rem] w-0.5 -translate-x-1/2" style={{ left: `${s}%`, background: TONE_VAR[tone] }} />
         {Array.from({ length: 11 }, (_, i) => i * 10).map((v) => (
-          <span key={v} aria-hidden="true" className={cn("bg-foreground/40 absolute top-[1.05rem] w-px", v === 40 || v === 70 ? "h-2.5" : "h-1.5")} style={{ left: `${v}%` }} />
+          <span
+            key={v}
+            aria-hidden="true"
+            className={cn("bg-foreground/40 absolute top-[1.05rem] w-px", v === 40 || v === 70 ? "h-2.5" : "h-1.5")}
+            style={{ left: `${v}%` }}
+          />
         ))}
         {[40, 70].map((v) => (
-          <span key={v} aria-hidden="true" className="num text-muted-foreground absolute top-[1.55rem] -translate-x-1/2 text-[0.68rem]" style={{ left: `${v}%` }}>
+          <span
+            key={v}
+            aria-hidden="true"
+            className="num text-muted-foreground absolute top-[1.55rem] -translate-x-1/2 text-[0.68rem]"
+            style={{ left: `${v}%` }}
+          >
             {v}
           </span>
         ))}
@@ -161,7 +171,19 @@ export function DealCard() {
 const VERDICT_TONE = { GO: "go", BE_CAUTIOUS: "caution", WALK_AWAY: "stop" } as const;
 
 /** One figure of the strip under the bid scale: a label, the number (glides when it changes) and a short line. */
-function Figure({ label, value, format, sub, negative }: { label: string; value: number | null; format: (n: number) => string; sub?: string; negative?: boolean }) {
+function Figure({
+  label,
+  value,
+  format,
+  sub,
+  negative,
+}: {
+  label: string;
+  value: number | null;
+  format: (n: number) => string;
+  sub?: string;
+  negative?: boolean;
+}) {
   return (
     <div className="bg-card space-y-1.5 p-4 sm:p-5">
       <div className="label">{label}</div>
@@ -199,7 +221,9 @@ export function DealSummary({ calc, currentBid }: { calc: CalculationResult; cur
                     {t("report.currentBid")} <span className="text-foreground num font-semibold">{formatUsd(currentBid)}</span>
                   </span>
                   {calc.headroomBps !== null && (
-                    <span className={cn("num font-semibold", calc.headroomBps < 1500 ? "text-caution" : "text-go")}>{t("report.headroom", { pct: formatBps(calc.headroomBps, 0) })}</span>
+                    <span className={cn("num font-semibold", calc.headroomBps < 1500 ? "text-caution" : "text-go")}>
+                      {t("report.headroom", { pct: formatBps(calc.headroomBps, 0) })}
+                    </span>
                   )}
                 </>
               ) : (

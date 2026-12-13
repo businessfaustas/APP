@@ -78,7 +78,7 @@ function CompletedReport() {
   return (
     <div className="space-y-6 pb-16 lg:pb-0">
       <ReportHeader />
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
           <DealCard />
           <Tabs value={tab} onValueChange={setTab}>

@@ -138,7 +138,7 @@ function ScheduleCard({ initial }: { initial: FeeScheduleRow }) {
             <Label htmlFor={`ac-${s.id}`}>Active</Label>
           </div>
         </div>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <TierTable title="Buyer fee" tiers={s.buyerFeeTiers} onChange={(t) => setS({ ...s, buyerFeeTiers: t })} />
           <TierTable title="Online / virtual bid fee" tiers={s.onlineBidFeeTiers} onChange={(t) => setS({ ...s, onlineBidFeeTiers: t })} />
         </div>

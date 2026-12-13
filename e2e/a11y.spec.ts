@@ -8,7 +8,25 @@ import { resetDemoRateLimit } from "./db";
  * Accessibility: axe-core (WCAG 2.1 A and AA rules) on the public pages and the signed-in app,
  * in both themes. Serious and critical problems fail the build; the rest are listed in the report.
  */
+/**
+ * Waits for the page's own fade-ins and bar growths to finish. Axe measures contrast with the element's current opacity, so a card
+ * that is half faded in reads as low contrast, and the result depended on how fast the machine was. Animations that never end
+ * (a pulsing dot, a floating car) are left alone.
+ */
+async function settle(page: Page) {
+  await page
+    .waitForFunction(
+      () => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+      undefined,
+      {
+        timeout: 8000,
+      },
+    )
+    .catch(() => undefined);
+}
+
 async function audit(page: Page, label: string) {
+  await settle(page);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   const blocking = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   const summary = blocking.map(

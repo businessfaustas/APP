@@ -56,7 +56,7 @@ export default async function AdminOverview() {
           </Card>
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">AI usage by purpose (30 days)</CardTitle>

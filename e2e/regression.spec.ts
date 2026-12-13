@@ -20,7 +20,8 @@ test.describe("@regression", () => {
     const anon = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const shared = await anon.newPage();
     await shared.goto(new URL(link, "http://x").pathname); // the share URL uses the configured app address, so take just its path
-    await expect(shared.getByTestId("deal-card")).toBeVisible();
+    // .first(): the page streams, and for a moment the card can exist twice (the hidden copy about to be swapped in)
+    await expect(shared.getByTestId("deal-card").first()).toBeVisible();
     const html = await shared.content();
     expect(html).not.toContain("77002"); // the demo user's home ZIP
     await expect(shared.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
