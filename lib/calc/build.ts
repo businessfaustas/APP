@@ -147,6 +147,14 @@ export const DEFAULT_SETTINGS: SettingsLike = {
  */
 export const EXPORT_REBUILT_FACTOR_BPS = 10_000;
 
+/**
+ * For an export the share is fixed at 100%, whatever was saved, typed in What if? or stored in an older report: a repaired car sells
+ * for the same as any other there, and a lower share only produced prices nobody would pay.
+ */
+export function lockRebuiltFactor(a: Assumptions): Assumptions {
+  return a.exitStrategy === "EXPORT" && a.rebuiltFactorBps !== EXPORT_REBUILT_FACTOR_BPS ? { ...a, rebuiltFactorBps: EXPORT_REBUILT_FACTOR_BPS } : a;
+}
+
 export function assumptionsFromSettings(s: SettingsLike): Assumptions {
   return {
     laborRate: s.laborRate,
@@ -254,7 +262,8 @@ export function settingsFromAssumptions(a: Assumptions, exportMode = false): Cal
   };
 }
 
-export function buildCalc(base: AnalysisBase, a: Assumptions): { input: CalcInput; settings: CalcSettings } {
+export function buildCalc(base: AnalysisBase, assumptions: Assumptions): { input: CalcInput; settings: CalcSettings } {
+  const a = lockRebuiltFactor(assumptions);
   const mv = scaleScenario(base.mvClean, a.mvCleanOverride);
   const exportMode = a.exitStrategy === "EXPORT" && base.exportProfile !== null;
   const researched = base.destinationResale ?? (base.destinationClean ? destinationResaleFrom(base.destinationClean, a) : null);

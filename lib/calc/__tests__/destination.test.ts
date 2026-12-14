@@ -64,18 +64,19 @@ describe("the export resale from the researched destination price", () => {
     expect(destinationResaleFrom(clean, { vatRecoverable: false, rebuiltFactorBps: 8000 }).expected).toBe(40_000);
   });
 
-  it("follows the VAT switch and the rebuilt value live, in the same calculation as the import VAT", () => {
+  it("follows the VAT switch live, in the same calculation as the import VAT, at a rebuilt value that is always 100%", () => {
     const without = runAnalysisCalc(base({ destinationClean: clean }), { ...exportA, vatRecoverable: false });
     const withVat = runAnalysisCalc(base({ destinationClean: clean }), { ...exportA, vatRecoverable: true });
-    expect(without.scenarios.expected.resale).toBe(40_000);
-    expect(withVat.scenarios.expected.resale).toBe(Math.round(41_322 * 0.8));
+    // exportA holds 80%, but an export is locked at 100% (see rebuiltFactor.test.ts)
+    expect(without.scenarios.expected.resale).toBe(50_000);
+    expect(withVat.scenarios.expected.resale).toBe(41_322);
     // a VAT number lowers what the car sells for (no VAT kept) but also removes the VAT paid on import
     expect(withVat.scenarios.expected.resale).toBeLessThan(without.scenarios.expected.resale);
     expect(withVat.acquisitionAtMaxBid!.vat).toBe(0);
     expect(without.acquisitionAtMaxBid!.vat).toBeGreaterThan(0);
 
     const lowerFactor = runAnalysisCalc(base({ destinationClean: clean }), { ...exportA, vatRecoverable: false, rebuiltFactorBps: 6000 });
-    expect(lowerFactor.scenarios.expected.resale).toBe(30_000);
+    expect(lowerFactor.scenarios.expected.resale).toBe(50_000);
   });
 
   it("lets the buyer's own destination price override the researched one, scaling best and worst with it", () => {

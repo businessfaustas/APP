@@ -161,6 +161,7 @@ export const report: Pick<Messages, "report"> = {
     targetProfit: "Pelno tikslas (% perpardavimo vertės)",
     minProfit: "Minimalus pelnas",
     rebuiltValue: "Rebuilt dokumento vertė (× švaraus)",
+    rebuiltLocked: "Eksportui nekeičiama: sutvarkytas automobilis parduodamas už tiek pat, kiek ir bet kuris kitas.",
     mvOverride: "Rinkos vertė su švariu dokumentu (tikėtina)",
     transport: "Transportas",
     perMile: "${v}/mi",

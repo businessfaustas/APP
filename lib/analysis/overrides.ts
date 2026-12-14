@@ -1,7 +1,7 @@
 /** User What-if overrides persisted on an analysis (isomorphic). */
 import { z } from "zod";
 
-import type { Assumptions } from "@/lib/calc/build";
+import { lockRebuiltFactor, type Assumptions } from "@/lib/calc/build";
 import { BuyerTypeSchema, ExitStrategySchema, PartSourceSchema, RepairLineItemSchema } from "@/lib/domain/schemas";
 
 const money = z.number().int().min(0).max(10_000_000);
@@ -47,10 +47,10 @@ export const UserOverridesSchema = z.object({
 export type UserOverrides = z.infer<typeof UserOverridesSchema>;
 
 export function applyAssumptionPatch(base: Assumptions, patch: z.infer<typeof AssumptionsPatchSchema> | undefined): Assumptions {
-  if (!patch) return base;
+  if (!patch) return lockRebuiltFactor(base);
   const out: Assumptions = { ...base };
   for (const [k, v] of Object.entries(patch)) {
     if (v !== undefined) (out as unknown as Record<string, unknown>)[k] = v;
   }
-  return out;
+  return lockRebuiltFactor(out);
 }

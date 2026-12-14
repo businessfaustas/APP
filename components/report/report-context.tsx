@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { applyAssumptionPatch, type UserOverrides } from "@/lib/analysis/overrides";
 import type { AnalysisView } from "@/lib/analysis/view";
-import { assumptionsFromSettings, buildCalc, isFrameRuleLine, type Assumptions } from "@/lib/calc/build";
+import { assumptionsFromSettings, buildCalc, isFrameRuleLine, lockRebuiltFactor, type Assumptions } from "@/lib/calc/build";
 import { calculate } from "@/lib/calc/calculator";
 import type { CalcInput, CalcSettings, CalculationResult } from "@/lib/calc/types";
 import type { RepairLineItem } from "@/lib/domain/schemas";
@@ -80,7 +80,9 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
   const [defaults, setDefaults] = useState(() => assumptionsFromSettings(view.settings));
   const [saved, setSaved] = useState<UserOverrides>(view.overrides);
   const originalLines = useMemo(() => view.repair?.lineItems ?? [], [view.repair]);
-  const [assumptions, setAssumptions] = useState(() => applyAssumptionPatch(defaults, view.overrides.assumptions));
+  const [typedAssumptions, setAssumptions] = useState(() => applyAssumptionPatch(defaults, view.overrides.assumptions));
+  // what is shown and calculated: for an export the rebuilt-title share is 100% whatever was typed (or switched away from) before
+  const assumptions = useMemo(() => lockRebuiltFactor(typedAssumptions), [typedAssumptions]);
   const [lineItems, setLineItems] = useState<RepairLineItem[]>(() => view.overrides.lineItems ?? originalLines);
   const [saving, setSaving] = useState(false);
 

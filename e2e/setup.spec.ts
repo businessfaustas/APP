@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNavigation, open, signInAsDemo } from "./helpers";
+import { analyze, expectNavigation, LOTS, open, signInAsDemo } from "./helpers";
 
 /** The demo account is shared with every other test, so each run puts its settings back, even when an assertion fails. */
 async function restoreUsDefaults(page: import("@playwright/test").Page) {
@@ -28,6 +28,14 @@ test("the one-time setup turns three answers into export settings", async ({ pag
     const { settings } = (await (await page.request.get("/api/settings")).json()) as { settings: Record<string, unknown> };
     expect(settings).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, buyerType: "PUBLIC_VIA_BROKER", brokerFee: 450, rebuiltFactorBps: 10000 });
     expect(settings.exportProfileId).toBeTruthy();
+
+    // an export prices a repaired car like any other: the share is shown fixed at 100%, in the settings and in What if?
+    await open(page, "/app/settings");
+    await expect(page.locator("#s-rb").first()).toBeDisabled();
+    await expect(page.locator("#s-rb").first()).toHaveValue("100");
+    await analyze(page, LOTS.audi);
+    await expect(page.getByTestId("rebuilt-locked")).toContainText("100%", { timeout: 15_000 });
+    await expect(page.getByRole("slider", { name: /Rebuilt-title value/ })).toHaveCount(0);
   } finally {
     await restoreUsDefaults(page);
   }

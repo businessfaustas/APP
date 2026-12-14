@@ -181,7 +181,7 @@ export const overview = {
     },
     rebuilt: {
       title: "Rebuilt dokumentas (atstatytas)",
-      body: "Salvage automobilis, kuris buvo suremontuotas ir išlaikė patikrą, todėl vėl gali būti registruojamas. JAV pirkėjai už jį moka mažiau; eksportui programa laiko, kad kaina tokia pati kaip švaraus automobilio (100 %). Dalį galite pakeisti skiltyje „O jeigu?“.",
+      body: "Salvage automobilis, kuris buvo suremontuotas ir išlaikė patikrą, todėl vėl gali būti registruojamas. JAV pirkėjai už jį moka mažiau; eksportui programa visada naudoja tokią pačią kainą kaip nepažeisto automobilio (100 %). Pardavimui JAV dalį galite pakeisti skiltyje „O jeigu?“.",
       alias: "Angliškai: rebuilt title",
       here: "daroma prielaida, kad {pct} švaraus dokumento vertės",
     },
