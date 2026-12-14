@@ -26,7 +26,7 @@ export default function OpenGraphImage() {
         <path d={LOGO_WORDMARK} fill="#7a84f2" fillRule="evenodd" />
       </svg>
       <div style={{ fontSize: 64, fontWeight: 700, marginTop: 44, lineHeight: 1.1, letterSpacing: -1.5 }}>Know your max bid before you bid.</div>
-      <div style={{ fontSize: 30, marginTop: 26, color: "#b4baf5" }}>Salvage auction analysis: repairs, resale value and profit in a minute.</div>
+      <div style={{ fontSize: 30, marginTop: 26, color: "#b4baf5" }}>Salvage auction analysis: repairs, resale value and profit in about 5–7 minutes.</div>
     </div>,
     { ...size },
   );

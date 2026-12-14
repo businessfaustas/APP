@@ -9,7 +9,7 @@
 
 FlagBid is a web and mobile-web app for people who buy damaged cars at salvage auctions (Copart, IAAI, Bid.cars and broker sites) to repair and resell.
 
-The user pastes a listing link, a VIN, or the listing text. In about a minute the app:
+The user pastes a listing link, a VIN, or the listing text. In about 5–7 minutes the app:
 
 1. pulls the listing data and every photo,
 2. decodes the VIN and checks the title, history and open recalls,
