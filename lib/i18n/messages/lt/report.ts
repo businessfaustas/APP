@@ -437,7 +437,7 @@ export const report: Pick<Messages, "report"> = {
     analyzing: "Analizuojama{car}…",
     progressAria: "Analizės eiga",
     analyzingPhotos: "Analizuojamos nuotraukos ({n})",
-    progressNote: "Paprastai užtrunka mažiau nei minutę. Galite išeiti iš šio puslapio — ataskaita bus jūsų istorijoje.",
+    progressNote: "Paprastai užtrunka 5–7 minutes. Galite išeiti iš šio puslapio — ataskaita bus jūsų istorijoje.",
     progressStep: {
       "fetch-listing": "Gaunamas skelbimas",
       "decode-and-check": "VIN ir istorija",

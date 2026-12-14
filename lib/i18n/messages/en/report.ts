@@ -429,7 +429,7 @@ export const report = {
     analyzing: "Analyzing{car}…",
     progressAria: "Analysis progress",
     analyzingPhotos: "Analyzing {n} photos",
-    progressNote: "Usually under a minute. You can leave this page — the report will be in your history.",
+    progressNote: "Usually takes 5–7 minutes. You can leave this page — the report will be in your history.",
     progressStep: {
       "fetch-listing": "Fetching listing",
       "decode-and-check": "Decoding VIN & history",

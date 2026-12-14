@@ -2,7 +2,7 @@ export const app = {
   dash: {
     title: "Dashboard",
     heading: "What are you bidding on?",
-    body: "Paste a listing and get your verdict, max bid, repair estimate and profit in about a minute.",
+    body: "Paste a listing and get your verdict, max bid, repair estimate and profit in about 5–7 minutes.",
     recent: "Recent analyses",
     viewAll: "View all",
     noAnalyses: "No analyses yet",

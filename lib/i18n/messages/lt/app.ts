@@ -21,7 +21,7 @@ export const app: Pick<
   dash: {
     title: "Pradžia",
     heading: "Ką ketinate pirkti?",
-    body: "Įklijuokite skelbimą ir maždaug per minutę gausite verdiktą, maksimalų statymą, remonto sąmatą ir pelną.",
+    body: "Įklijuokite skelbimą ir maždaug per 5–7 minutes gausite verdiktą, maksimalų statymą, remonto sąmatą ir pelną.",
     recent: "Naujausios analizės",
     viewAll: "Visos",
     noAnalyses: "Analizių dar nėra",
