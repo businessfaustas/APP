@@ -24,6 +24,8 @@ test("the Overview explains the verdict: checks, score, bid chart and the car's 
 
   // The market tile shows the ads the price is based on, each with a way to open it.
   await expect(page.getByTestId("market-tile")).toContainText("Same car, clean title");
+  // An ad whose page gave no picture says so; a drawn car would pass for that ad's car.
+  await expect(page.getByTestId("market-tile").getByTestId("no-preview").first()).toBeVisible();
 });
 
 test("moving over the bid chart changes the bid the readout is for", async ({ page }) => {

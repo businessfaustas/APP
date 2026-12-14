@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { json, limited, notFound, unauthorized } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
-import { listingPhotoUrl } from "@/lib/providers/market/listingPhoto";
+import { findListingPhoto } from "@/lib/providers/market/listingPhoto";
+import { log } from "@/lib/observability/log";
 import { cacheGet, cacheSet, TTL } from "@/lib/pipeline/cache";
 
 export const runtime = "nodejs";
@@ -37,8 +38,17 @@ export async function GET(req: Request, { params }: Ctx) {
 
   const key = `adphoto:v1:${createHash("sha256").update(url).digest("hex")}`;
   const hit = await cacheGet<{ photo: string | null }>(key);
-  const photo = hit ? hit.photo : await listingPhotoUrl(url, { anyHost: true, timeoutMs: 7000 });
-  // a page that gave no picture is asked again after a few hours (a block, a slow answer), not for ever
-  if (!hit) await cacheSet(key, { photo }, photo ? TTL.days(7) : TTL.hours(3));
+  let photo: string | null;
+  if (hit) photo = hit.photo;
+  else {
+    // The page is read directly first; one the site turned away is read once more through the paid page reader (when set up and
+    // within today's cap). Together this stays inside the route's 20 seconds.
+    const found = await findListingPhoto(url, { anyHost: true, timeoutMs: 5000, totalMs: 7000, reader: true, readerTimeoutMs: 11_000 });
+    photo = found.photo;
+    // a page that gave no picture is asked again after a few hours (a block, a slow answer), not for ever; a miss only because today's
+    // reader cap was used up is asked again soon
+    await cacheSet(key, { photo }, photo ? TTL.days(7) : found.why === "reader-capped" ? TTL.hours(0.5) : TTL.hours(3));
+    log.info(photo ? "ad-photo.found" : "ad-photo.miss", { host: new URL(url).hostname, via: found.via, why: found.why });
+  }
   return json({ photo }, { headers: { "cache-control": "private, max-age=600" } });
 }

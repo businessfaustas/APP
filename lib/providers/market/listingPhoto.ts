@@ -1,8 +1,11 @@
 import "server-only";
 
+import { env } from "@/lib/config/env";
 import { DESTINATION_MARKETS } from "@/lib/geo/markets";
+import { ScrapeCapError, assertScrapeBudget } from "@/lib/security/spend";
 
 import { assertPublicUrl, fetchWithTimeout } from "../http";
+import { BOT_WALL } from "../listing/scrapingApi";
 
 /** Every site the destination search names: the only places a listing page is ever fetched from. */
 const SITES = [...new Set(Object.values(DESTINATION_MARKETS).flatMap((m) => m.sites))];
@@ -12,7 +15,7 @@ export function isAllowedListingHost(host: string): boolean {
   return SITES.some((s) => h === s || h === `www.${s}` || h.endsWith(`.${s}`));
 }
 
-const MAX_BYTES = 262_144;
+const MAX_BYTES = 524_288;
 const MAX_HOPS = 2;
 const CLIENT = "Mozilla/5.0 (compatible; FlagBid/1.0; +link-preview)";
 /** Dealer and marketplace pages often turn a bot away and answer a browser; this is the same read a person's link preview makes. */
@@ -111,41 +114,111 @@ async function readHead(res: Response): Promise<string> {
   return html;
 }
 
-/**
- * The picture of one listing: the page's own og:image, read from the ad's page on one of the market sites we search.
- * Only those sites are contacted (https, public addresses, at most two redirects that stay on them); anything else, a slow
- * page or a page without a picture gives null and the report draws the car instead.
- */
-export async function listingPhotoUrl(raw: string | null | undefined, opts: { anyHost?: boolean; timeoutMs?: number } = {}): Promise<string | null> {
-  if (!raw) return null;
+export interface PhotoLookup {
+  photo: string | null;
+  /** Where it came from: the page read directly, or the paid page reader after the direct read was turned away. */
+  via: "page" | "reader" | null;
+  /** When there is no photo: why, for the logs and for how long to remember the miss. */
+  why: "not-allowed" | "page-unreadable" | "no-picture" | "reader-off" | "reader-capped" | "reader-failed" | null;
+}
+
+interface ReadOptions {
+  anyHost?: boolean;
+  /** Per request. */
+  timeoutMs?: number;
+  /** For all the requests of the direct read together. */
+  totalMs?: number;
+}
+
+/** The direct read: the page as a browser's link preview reads it. Null picture with `unreadable` when the site turned the read away. */
+async function readDirect(raw: string, opts: ReadOptions): Promise<{ photo: string | null; unreadable: boolean }> {
+  const deadline = Date.now() + (opts.totalMs ?? Number.POSITIVE_INFINITY);
   try {
     let url = new URL(raw);
     // anyHost: the caller has already checked that this link belongs to the report being viewed (its own ads, from any dealer's site);
     // the address is still checked to be public at every step, and the page is read as a browser's link preview would
     for (let hop = 0; hop <= (opts.anyHost ? 3 : MAX_HOPS); hop++) {
-      if (url.protocol !== "https:") return null;
-      if (!opts.anyHost && !isAllowedListingHost(url.hostname)) return null;
+      if (url.protocol !== "https:") return { photo: null, unreadable: false };
+      if (!opts.anyHost && !isAllowedListingHost(url.hostname)) return { photo: null, unreadable: false };
       await assertPublicUrl(url.href);
+      const left = deadline - Date.now();
+      if (left < 500) return { photo: null, unreadable: true };
       const res = await fetchWithTimeout(url.href, {
         redirect: "manual",
-        timeoutMs: opts.timeoutMs ?? 4000,
+        timeoutMs: Math.min(opts.timeoutMs ?? 4000, left),
         headers: opts.anyHost
           ? { "user-agent": BROWSER, accept: "text/html,application/xhtml+xml", "accept-language": "en-US,en;q=0.9" }
           : { "user-agent": CLIENT, accept: "text/html" },
       });
       if (res.status >= 300 && res.status < 400) {
         const next = res.headers.get("location");
-        if (!next) return null;
+        if (!next) return { photo: null, unreadable: true };
         url = new URL(next, url);
         continue;
       }
-      if (!res.ok) return null;
-      return extractPageImage(await readHead(res), url.href);
+      if (!res.ok) return { photo: null, unreadable: true };
+      const html = await readHead(res);
+      const photo = extractPageImage(html, url.href);
+      // a bot-protection page, or a bare stub that names nothing about itself, is a page that was not really read
+      return { photo, unreadable: !photo && (BOT_WALL.test(html.slice(0, 30_000)) || !/og:|twitter:image|ld\+json/i.test(html)) };
     }
   } catch {
-    return null;
+    return { photo: null, unreadable: true };
   }
-  return null;
+  return { photo: null, unreadable: true };
+}
+
+/**
+ * The same read through the paid page reader (ScrapingBee, from a residential address, without running the page's scripts: the tags
+ * are in the first bytes, so this is the cheap kind of call). Dealer and marketplace sites often turn a plain server read away.
+ */
+async function readThroughReader(raw: string, timeoutMs: number): Promise<{ photo: string | null; why: PhotoLookup["why"] }> {
+  const key = env().SCRAPINGBEE_API_KEY;
+  if (!key) return { photo: null, why: "reader-off" };
+  try {
+    const target = await assertPublicUrl(raw);
+    await assertScrapeBudget();
+    const api = new URL("https://app.scrapingbee.com/api/v1/");
+    api.searchParams.set("api_key", key);
+    api.searchParams.set("url", target.toString());
+    api.searchParams.set("render_js", "false");
+    api.searchParams.set("premium_proxy", "true");
+    api.searchParams.set("country_code", "us");
+    const res = await fetchWithTimeout(api.toString(), { timeoutMs });
+    if (!res.ok) return { photo: null, why: "reader-failed" };
+    const html = (await res.text()).slice(0, 800_000);
+    if (BOT_WALL.test(html.slice(0, 30_000))) return { photo: null, why: "reader-failed" };
+    const photo = extractPageImage(html, target.href);
+    return { photo, why: photo ? null : "no-picture" };
+  } catch (err) {
+    return { photo: null, why: err instanceof ScrapeCapError ? "reader-capped" : "reader-failed" };
+  }
+}
+
+/**
+ * The picture of one listing: the page's own og:image, read from the ad's page on one of the market sites we search.
+ * Only those sites are contacted (https, public addresses, at most two redirects that stay on them); anything else, a slow
+ * page or a page without a picture gives null and the report draws the car instead.
+ *
+ * With `reader`, a page the direct read could not get (turned away, blocked, empty) is tried once more through the paid page reader,
+ * when one is set up and today's cap allows. Without a key the report simply draws the car, as before.
+ */
+export async function findListingPhoto(
+  raw: string | null | undefined,
+  opts: ReadOptions & { reader?: boolean; readerTimeoutMs?: number } = {},
+): Promise<PhotoLookup> {
+  if (!raw) return { photo: null, via: null, why: "not-allowed" };
+  const direct = await readDirect(raw, opts);
+  if (direct.photo) return { photo: direct.photo, via: "page", why: null };
+  if (opts.reader && direct.unreadable) {
+    const r = await readThroughReader(raw, opts.readerTimeoutMs ?? 11_000);
+    return { photo: r.photo, via: r.photo ? "reader" : null, why: r.why };
+  }
+  return { photo: null, via: null, why: direct.unreadable ? "page-unreadable" : "no-picture" };
+}
+
+export async function listingPhotoUrl(raw: string | null | undefined, opts: ReadOptions = {}): Promise<string | null> {
+  return (await findListingPhoto(raw, opts)).photo;
 }
 
 /** Pictures for a set of listings in parallel, within one overall time budget (the report must not wait on slow sites). */

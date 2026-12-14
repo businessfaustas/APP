@@ -141,12 +141,19 @@ export const DEFAULT_SETTINGS: SettingsLike = {
   vatRecoverable: false,
 };
 
+/**
+ * An export is priced at what the same car sells for in the destination. Buyers there (Lithuania, first of all) pay the same for a
+ * repaired car as for any other of its age and mileage, so the share is 100%; a lower one can still be tried under What if?.
+ */
+export const EXPORT_REBUILT_FACTOR_BPS = 10_000;
+
 export function assumptionsFromSettings(s: SettingsLike): Assumptions {
   return {
     laborRate: s.laborRate,
     paintMaterialsPerHour: s.paintMaterialsPerHour,
     partsDiscountBps: s.partsDiscountBps,
-    rebuiltFactorBps: s.rebuiltFactorBps,
+    // the saved share is the US-resale discount; for an export every report starts at 100% (the What-if slider can still lower it)
+    rebuiltFactorBps: s.exitStrategy === "EXPORT" ? EXPORT_REBUILT_FACTOR_BPS : s.rebuiltFactorBps,
     targetProfitBps: s.targetProfitBps,
     targetProfitMin: s.targetProfitMin,
     transportCentsPerMile: s.transportCentsPerMile,

@@ -8,6 +8,7 @@ import { log } from "@/lib/observability/log";
 
 import { generateStructured, generateWebResearch } from "../client";
 import { webSearchProblem } from "../errors";
+import { attachAdLinks, pageList } from "./adLinks";
 import { oneLine } from "../guard";
 import { languageNote } from "../language";
 
@@ -96,13 +97,15 @@ CLEAN-TITLE and running before deciding how much to bid on a damaged one. Search
 exact vehicle: same year, make, model and trim, with mileage close to the given one (Cars.com, Autotrader, CarGurus, CarMax,
 Edmunds, dealer sites). Prefer listings near the given location but accept national ones. For a very new or rare model, also
 find the new-car price and how far used examples sit below it.
-Report: up to 10 comparable listings, one per line, as "price | mileage | trim | city, ST | url"; then the typical asking range,
-and anything you could not find. Report only what you actually read; never invent a listing or a url.`;
+Report: up to 10 comparable listings, one per line, as "price | mileage | trim | city, ST | url", where url is the address of the
+page you read that listing on, copied from the search result; then the typical asking range, and anything you could not find.
+Report only what you actually read; never invent a listing or a url.`;
 
 const ESTIMATE_INSTRUCTIONS = `Turn the research notes into a CLEAN-TITLE retail price distribution in whole USD for the vehicle
 described, as dealers are asking today. Return the 25th, 50th and 75th percentile (p25 <= p50 <= p75) and the comparable
-listings that appear in the notes (price, mileage, trim, location, url exactly as written there; null when absent; no listing
-that is not in the notes). Adjust for the subject's mileage when the comparables differ a lot. Be conservative: this caps a bid.
+listings that appear in the notes (price, mileage, trim, location, url exactly as written there; no listing that is not in the notes).
+When a listing has no address in the notes but one of the pages the search returned is plainly that same listing (its title shows
+the same price, trim or place), use that page's address; otherwise null. Never write an address that is in neither. Adjust for the subject's mileage when the comparables differ a lot. Be conservative: this caps a bid.
 In "reasoning", say in two sentences what the numbers rest on and how sure you are.`;
 
 const KNOWLEDGE_INSTRUCTIONS = `Estimate the CLEAN-TITLE retail price distribution (asking prices at dealers) in USD for the
@@ -113,6 +116,12 @@ and 75th percentile. Leave "listings" empty: you have no listings to cite. Be co
 function withLanguage(instructions: string, locale?: Locale): string {
   const note = languageNote(locale);
   return note ? `${instructions}\n\n${note}` : instructions;
+}
+
+/** The pages the search returned, appended to the notes so an ad's address can be taken from them (see adLinks.ts). */
+function pagesNote(sources: { url: string; title: string | null }[] | undefined): string {
+  const list = pageList(sources ?? []);
+  return list ? `\n\nPages the search returned (title | address):\n${list}` : "";
 }
 
 function sane(e: { p25: number; p50: number; p75: number }): boolean {
@@ -153,11 +162,14 @@ export async function llmEstimateMarket(args: {
         schema: MarketEstimateSchema,
         schemaName: "market_estimate",
         instructions: withLanguage(ESTIMATE_INSTRUCTIONS, args.locale),
-        messages: [{ role: "user", content: `${subject}\n\nResearch notes:\n${research.text}` }],
+        messages: [{ role: "user", content: `${subject}\n\nResearch notes:\n${research.text}${pagesNote(research.sources)}` }],
         analysisId: args.analysisId,
         maxOutputTokens: 1800,
       });
-      const listings = out.listings.filter((l) => l.price >= 500);
+      const listings = attachAdLinks(
+        out.listings.filter((l) => l.price >= 500),
+        research,
+      );
       if (sane(out) && listings.length >= 3) return { ...out, listings, grounded: true, searches: research.searches };
       // too thin to call it grounded: keep the numbers only if they are sane, as an estimate
       if (sane(out)) return { ...out, listings, grounded: false, searches: research.searches };
@@ -219,14 +231,16 @@ asking prices in ${country} for this exact vehicle: same year, make, model and t
 one${sites.length ? `, on ${sites.join(", ")} or other local sites (dealers first)` : ""}. Prices there are advertised with VAT included;
 report them exactly as advertised, in ${currency}. Skip listings that mention accident damage, repaired damage or a salvage
 history. If the model is not sold there, use the closest equivalent and say so.
-Report: up to 10 comparable listings, one per line, as "price | mileage km | trim | city | url"; then the typical asking range,
-and anything you could not find. Report only what you actually read; never invent a listing or a url.`;
+Report: up to 10 comparable listings, one per line, as "price | mileage km | trim | city | url", where url is the address of the
+page you read that listing on, copied from the search result; then the typical asking range, and anything you could not find.
+Report only what you actually read; never invent a listing or a url.`;
 
 const destinationEstimate = (country: string, currency: string) =>
   `Turn the research notes into an UNDAMAGED retail price distribution in ${currency}, as advertised in ${country} with VAT included,
 for the vehicle described. Return the 25th, 50th and 75th percentile (p25 <= p50 <= p75) and the comparable listings that appear
-in the notes (price, mileage in km, trim, location, url exactly as written there; null when absent; no listing that is not in the
-notes). Adjust for the subject's mileage when the comparables differ a lot. Be conservative: this caps a bid.
+in the notes (price, mileage in km, trim, location, url exactly as written there; no listing that is not in the notes). When a
+listing has no address in the notes but one of the pages the search returned is plainly that same listing (its title shows the same
+price, trim or place), use that page's address; otherwise null. Never write an address that is in neither. Adjust for the subject's mileage when the comparables differ a lot. Be conservative: this caps a bid.
 In "reasoning", say in two sentences what the numbers rest on and how sure you are.`;
 
 const destinationKnowledge = (country: string, currency: string) =>
@@ -270,8 +284,15 @@ export async function llmEstimateDestinationMarket(args: {
       maxSearches: 4,
     });
     if (research.text.trim()) {
-      const out = await estimateOnce(destinationEstimate(args.country, args.currency), `${subject}\n\nResearch notes:\n${research.text}`, 1800);
-      const listings = out.listings.filter((l) => l.price >= 500);
+      const out = await estimateOnce(
+        destinationEstimate(args.country, args.currency),
+        `${subject}\n\nResearch notes:\n${research.text}${pagesNote(research.sources)}`,
+        1800,
+      );
+      const listings = attachAdLinks(
+        out.listings.filter((l) => l.price >= 500),
+        research,
+      );
       if (sane(out)) return { ...out, listings, grounded: listings.length >= 3, searches: research.searches };
     }
   } catch (err) {

@@ -81,7 +81,7 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
       vatRecoverable: true,
       buyerType: "PUBLIC_VIA_BROKER",
       brokerFee: 450,
-      rebuiltFactorBps: 8000,
+      rebuiltFactorBps: 10000,
     });
     expect(mine.onboardedAt).not.toBeNull();
     const other = await prisma.userSettings.findUniqueOrThrow({ where: { userId: B } });
@@ -130,7 +130,7 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
         oceanFreight: 1500,
         isPlaceholder: true,
       });
-      expect(mine).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, rebuiltFactorBps: 8000 });
+      expect(mine).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, rebuiltFactorBps: 10000 });
       expect(mine.onboardedAt).not.toBeNull();
     });
 

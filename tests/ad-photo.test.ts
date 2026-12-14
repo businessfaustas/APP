@@ -16,7 +16,8 @@ vi.mock("@/lib/auth/session", async (importOriginal) => ({
   getSessionUser: vi.fn(async () => session.user),
 }));
 const read = vi.hoisted(() => ({ fn: vi.fn() }));
-vi.mock("@/lib/providers/market/listingPhoto", () => ({ listingPhotoUrl: read.fn }));
+vi.mock("@/lib/providers/market/listingPhoto", () => ({ findListingPhoto: read.fn }));
+const found = (photo: string | null, why: string | null = null) => ({ photo, via: photo ? "page" : null, why });
 
 const asUser = (id: string) => ({
   id,
@@ -55,6 +56,8 @@ describe.skipIf(!dbUp)("GET /api/analyses/[id]/ad-photo", () => {
           comps: [
             { price: 70000, url: AD },
             { price: 65000, url: AD_NO_PICTURE },
+            { price: 64000, url: "https://dealer.example/vdp/m4-capped" },
+            { price: 63000, url: "https://dealer.example/vdp/m4-blocked" },
           ],
         },
         destinationMarket: { listings: [{ price: 60000, url: "https://autoplius.lt/ad/1" }] },
@@ -72,29 +75,44 @@ describe.skipIf(!dbUp)("GET /api/analyses/[id]/ad-photo", () => {
   });
 
   it("returns the picture of an ad in the report, and asks the page once", async () => {
-    read.fn.mockResolvedValue("https://img.example/m4.jpg");
+    read.fn.mockResolvedValue(found("https://img.example/m4.jpg"));
     const first = await get(analysisId, AD);
     expect(first.status).toBe(200);
     expect(await first.json()).toEqual({ photo: "https://img.example/m4.jpg" });
-    expect(read.fn).toHaveBeenCalledWith(AD, expect.objectContaining({ anyHost: true }));
+    // a page the site turned away may be read through the paid page reader, so the route asks for that
+    expect(read.fn).toHaveBeenCalledWith(AD, expect.objectContaining({ anyHost: true, reader: true }));
     const again = await get(analysisId, AD);
     expect(await again.json()).toEqual({ photo: "https://img.example/m4.jpg" });
     expect(read.fn).toHaveBeenCalledTimes(1); // the second look comes from the cache
   });
 
   it("also serves the researched ads of the export country", async () => {
-    read.fn.mockResolvedValue("https://img.example/lt.jpg");
+    read.fn.mockResolvedValue(found("https://img.example/lt.jpg"));
     const res = await get(analysisId, "https://autoplius.lt/ad/1");
     expect(await res.json()).toEqual({ photo: "https://img.example/lt.jpg" });
   });
 
   it("answers null (not an error) when the page has no picture, and does not ask the page again at once", async () => {
-    read.fn.mockResolvedValue(null);
+    read.fn.mockResolvedValue(found(null, "no-picture"));
     const res = await get(analysisId, AD_NO_PICTURE);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ photo: null });
     await get(analysisId, AD_NO_PICTURE);
     expect(read.fn).toHaveBeenCalledTimes(1);
+  });
+
+  it("remembers a miss for hours, but one caused only by today's reader cap for a short while", async () => {
+    const hoursLeft = async (url: string) => {
+      const { createHash } = await import("node:crypto");
+      const row = await prisma.apiCache.findUniqueOrThrow({ where: { key: `adphoto:v1:${createHash("sha256").update(url).digest("hex")}` } });
+      return (row.expiresAt.getTime() - Date.now()) / 3_600_000;
+    };
+    read.fn.mockResolvedValue(found(null, "reader-capped"));
+    await get(analysisId, "https://dealer.example/vdp/m4-capped");
+    expect(await hoursLeft("https://dealer.example/vdp/m4-capped")).toBeLessThan(1);
+    read.fn.mockResolvedValue(found(null, "page-unreadable"));
+    await get(analysisId, "https://dealer.example/vdp/m4-blocked");
+    expect(await hoursLeft("https://dealer.example/vdp/m4-blocked")).toBeGreaterThan(2);
   });
 
   it("never fetches a link that is not one of the report's ads", async () => {

@@ -61,6 +61,28 @@ describe("AI market valuation", () => {
     expect(m.notes.join(" ")).toContain("AI read 4 current listings");
   });
 
+  it("links each ad to the page the search returned for it, when the notes left the address out", async () => {
+    ai.research.mockResolvedValue({
+      text: "76,000 | 3,000 | Competition | Naperville, IL | -",
+      searches: 3,
+      sources: [
+        { url: "https://www.cars.com/vehicledetail/aaa/", title: "2025 BMW M4 Competition - $76,000 - Naperville, IL" },
+        { url: "https://www.cargurus.com/Cars/link/bbb", title: "Used 2025 BMW M4 Competition - $79,000" },
+      ],
+    });
+    ai.structured.mockResolvedValue({
+      p25: 76000,
+      p50: 80000,
+      p75: 84000,
+      listings: [76000, 79000, 80500].map((p, i) => ({ ...listing(p, i), url: i === 2 ? "https://www.cars.com/vehicledetail/invented/" : null })),
+      reasoning: "x",
+    });
+    const m = await valueMarket(req);
+    expect(m.comps.map((c) => c.url)).toEqual(["https://www.cars.com/vehicledetail/aaa/", "https://www.cargurus.com/Cars/link/bbb", null]);
+    // the model was shown the pages the search returned
+    expect(JSON.stringify(ai.structured.mock.calls[0]![0].messages)).toContain("https://www.cargurus.com/Cars/link/bbb");
+  });
+
   it("is only an estimate when the search finds fewer than three listings", async () => {
     ai.research.mockResolvedValue({ text: "notes", searches: 2, sources: [] });
     ai.structured.mockResolvedValue({ p25: 76000, p50: 80000, p75: 84000, listings: [listing(80000, 1)], reasoning: "One listing." });

@@ -26,7 +26,7 @@ test("the one-time setup turns three answers into export settings", async ({ pag
     await expectNavigation(page, /\/app$/);
 
     const { settings } = (await (await page.request.get("/api/settings")).json()) as { settings: Record<string, unknown> };
-    expect(settings).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, buyerType: "PUBLIC_VIA_BROKER", brokerFee: 450, rebuiltFactorBps: 8000 });
+    expect(settings).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, buyerType: "PUBLIC_VIA_BROKER", brokerFee: 450, rebuiltFactorBps: 10000 });
     expect(settings.exportProfileId).toBeTruthy();
   } finally {
     await restoreUsDefaults(page);

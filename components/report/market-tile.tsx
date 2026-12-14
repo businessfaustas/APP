@@ -90,7 +90,7 @@ function siteOf(url: string | null): string | null {
 
 /**
  * The ad's own picture: the one the data came with, else the one on the ad's page, read when the card is shown (see the ad-photo route).
- * Until it arrives, or when the site gives none, the card draws the car.
+ * Until it arrives, or when the site gives none, the card says "No preview available" (a drawn car would pass for that ad's car).
  */
 function useAdPhoto(ad: Ad): string | null {
   const { view } = useReport();
@@ -116,11 +116,23 @@ function AdCard({ ad, visual, label }: { ad: Ad; visual: ReturnType<typeof lotVi
   return (
     <li className="bg-muted overflow-hidden rounded-[1.25rem]">
       <div className="relative">
-        <CarVisual photo={photo} body={visual.body} paint={visual.paint} seed={`${visual.seed} ${ad.key}`} label={label} className="aspect-[4/3] w-full" />
-        <span className="absolute top-2.5 left-2.5 rounded-full bg-[#f3f2ee] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#111]">
+        <CarVisual
+          photo={photo}
+          fallback="placeholder"
+          body={visual.body}
+          paint={visual.paint}
+          seed={`${visual.seed} ${ad.key}`}
+          label={label}
+          className="aspect-[4/3] w-full"
+        />
+        <span className="absolute top-2.5 left-2.5 max-w-[56%] truncate rounded-full bg-[#f3f2ee] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#111]">
           {t(`ov.mk.${ad.tag}`)}
         </span>
-        {site && <span className="absolute top-2.5 right-2.5 rounded-full bg-[#111]/80 px-2.5 py-0.5 text-[0.7rem] font-medium text-white">{site}</span>}
+        {site && (
+          <span className="absolute top-2.5 right-2.5 max-w-[40%] truncate rounded-full bg-[#111]/80 px-2.5 py-0.5 text-[0.7rem] font-medium text-white">
+            {site}
+          </span>
+        )}
       </div>
       <div className="space-y-1 px-4 py-3.5">
         <div className="num flex items-baseline gap-2 text-xl font-medium tracking-tight">
