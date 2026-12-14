@@ -142,8 +142,9 @@ export const overview = {
       km: "{n} km",
       mi: "{n} mi",
       noAds: "No individual ads were kept for this market.",
-      calloutUs: "Used for the numbers on this page. Photos and links come from each ad.",
-      calloutDest: "When you export, these prices are used for the whole page, then freight, duty and VAT are added. Photos and links come from each ad.",
+      calloutUs: "Asking prices, not sold prices. Used for the numbers on this page. Photos and links come from each ad.",
+      calloutDest:
+        "Asking prices, not sold prices. When you export, these are used for the whole page, then freight, duty and VAT are added. Photos and links come from each ad.",
       adsAria: "Ads used as a reference",
       stripAria: "Asking prices of the ads, with the median marked",
     },

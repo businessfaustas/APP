@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { AnalysisBase } from "@/lib/calc/build";
+import { pickCountryOptions, type CountryOption } from "@/lib/calc/countries";
 import type { CalculationResult } from "@/lib/calc/types";
 import { prisma } from "@/lib/db/prisma";
 import type {
@@ -16,6 +17,7 @@ import type {
   VehicleInfo,
 } from "@/lib/domain/schemas";
 import { InputPayloadSchema, STEP_LABELS, type ManualListing } from "@/lib/pipeline/types";
+import { estimateDistance } from "@/lib/providers/geo/distance";
 import type { SettingsSnapshot } from "@/lib/settings";
 
 import { UserOverridesSchema, type UserOverrides } from "./overrides";
@@ -61,6 +63,8 @@ export interface AnalysisView {
   destinationMarket: DestinationMarket | null;
   logistics: LogisticsInfo | null;
   base: AnalysisBase | null;
+  /** One import profile per export country, with the road miles from this lot to its port (for the country comparison). */
+  exportOptions: CountryOption[];
   calc: CalculationResult | null;
   flags: RiskFlag[];
   checklist: string[];
@@ -74,6 +78,52 @@ export interface AnalysisView {
   isDemo: boolean;
   aiCostUsd: number | null;
   readOnly: boolean;
+}
+
+/**
+ * The import profiles the report can compare: the shared ones (and, for the owner, the estimated profile they made for a country with
+ * none), one per country, each with the distance from this lot to its port. A report that isn't finished has nothing to compare.
+ */
+export async function loadExportOptions(userId: string | null, listing: NormalizedListing | null, base: AnalysisBase | null): Promise<CountryOption[]> {
+  if (!base || !listing) return [];
+  const rows = await prisma.exportProfile.findMany({
+    where: { OR: [{ ownerUserId: null }, ...(userId ? [{ ownerUserId: userId }] : []), ...(base.exportProfile ? [{ id: base.exportProfile.id }] : [])] },
+    orderBy: { name: "asc" },
+  });
+  const miles = new Map<string, number>();
+  const milesTo = (zip: string) => {
+    let m = miles.get(zip);
+    if (m === undefined) {
+      m = estimateDistance({ zip: listing.location.zip, city: listing.location.city, state: listing.location.state }, zip).miles;
+      miles.set(zip, m);
+    }
+    return m;
+  };
+  const all = rows.map((r) => ({
+    shared: r.ownerUserId === null,
+    milesToPort: milesTo(r.departurePortZip),
+    profile: {
+      id: r.id,
+      name: r.name,
+      countryCode: r.countryCode,
+      currency: r.currency,
+      departurePortZip: r.departurePortZip,
+      inlandToPortCentsPerMile: r.inlandToPortCentsPerMile,
+      portAndLoading: r.portAndLoading,
+      oceanFreight: r.oceanFreight,
+      marineInsuranceBps: r.marineInsuranceBps,
+      destinationPortFees: r.destinationPortFees,
+      customsBrokerFee: r.customsBrokerFee,
+      dutyBps: r.dutyBps,
+      vatBps: r.vatBps,
+      vatRecoverableDefault: r.vatRecoverableDefault,
+      registrationTax: r.registrationTax,
+      complianceConversion: r.complianceConversion,
+      deliveryFromPort: r.deliveryFromPort,
+      isPlaceholder: r.isPlaceholder,
+    },
+  }));
+  return pickCountryOptions(all, base.exportProfile?.id ?? null);
 }
 
 /** The owner's home ZIP is a location; it never goes out on a shared link. */
@@ -111,6 +161,9 @@ export async function getAnalysisView(id: string, access: { userId: string } | {
     .filter((p) => p.url && (!shared || p.url.startsWith("/demo-photos/")));
   const overrides = UserOverridesSchema.safeParse(a.userOverrides ?? {});
   const step = a.currentStep ?? a.status;
+  const base = (a.calcInput as AnalysisBase | null) ?? null;
+  const exportOptions =
+    a.status === "COMPLETED" ? await loadExportOptions(shared ? null : access.userId, (a.listingSnapshot as NormalizedListing | null) ?? null, base) : [];
   return {
     id: a.id,
     status: a.status,
@@ -134,7 +187,8 @@ export async function getAnalysisView(id: string, access: { userId: string } | {
     market: (a.market as MarketValuation | null) ?? null,
     destinationMarket: (a.destinationMarket as DestinationMarket | null) ?? null,
     logistics: redactLogistics((a.logistics as LogisticsInfo | null) ?? null, shared),
-    base: (a.calcInput as AnalysisBase | null) ?? null,
+    base,
+    exportOptions,
     calc: (a.calc as CalculationResult | null) ?? null,
     flags: (a.flags as RiskFlag[] | null) ?? [],
     checklist: (a.checklist as string[] | null) ?? [],

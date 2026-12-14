@@ -63,3 +63,35 @@ test("on a phone the Terms button opens a drawer with the list", async ({ page }
   await expect(page.getByTestId("terms-list")).toBeVisible();
   await expect(page.getByTestId("terms-list").getByText("Clean title")).toBeVisible();
 });
+
+test("the report says how far to trust the repair estimate, what the photos can't show and that prices are asking prices", async ({ page }) => {
+  await analyze(page, LOTS.audi);
+
+  // Repair: every line has a confidence level, and the estimate is split by how sure we are of it.
+  await page.getByRole("tab", { name: "Repair" }).click();
+  await expect(page.getByTestId("repair-reliability")).toContainText("How much of this estimate can you rely on?");
+  await expect(page.getByTestId("repair-table").locator("[data-confidence]").first()).toBeVisible();
+  await expect(page.getByTestId("ai-limits")).toContainText("What photos can't show");
+  await expect(page.getByTestId("ai-limits")).toContainText("Frame and body structure");
+
+  // Market: prices are asking prices, and the steps to the resale value are listed.
+  await page.getByRole("tab", { name: "Market" }).click();
+  await expect(page.getByTestId("asking-notice")).toContainText("Asking prices, not sold prices");
+  await expect(page.getByTestId("valuation-build")).toContainText("How the resale value was built");
+
+  // Logistics: the same car in each export country.
+  await page.getByRole("tab", { name: "Logistics" }).click();
+  const compare = page.getByTestId("country-compare");
+  await expect(compare).toContainText("The same car, landed in each country");
+  await expect(compare.locator("[data-country=LT]")).toBeVisible();
+  await expect(compare.locator("[data-country=DE]")).toBeVisible();
+});
+
+test("the methodology page is public and says what the numbers rest on", async ({ page }) => {
+  await page.goto("/methodology");
+  const article = page.getByTestId("methodology");
+  await expect(article.getByRole("heading", { level: 1 })).toHaveText("How FlagBid calculates a bid");
+  await expect(article).toContainText("never completed sales");
+  await expect(article).toContainText("What photos cannot show");
+  await expect(article).toContainText("We do not publish accuracy figures yet");
+});

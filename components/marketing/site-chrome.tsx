@@ -66,6 +66,7 @@ export async function SiteFooter() {
     { href: "/#how-it-works", label: t("site.howItWorks") },
     { href: "/#sample", label: t("site.sampleReport") },
     { href: "/pricing", label: t("site.pricing") },
+    { href: "/methodology", label: t("site.methodology") },
     { href: "/app/calculator", label: t("site.bidCalculator") },
   ];
   const legal = [

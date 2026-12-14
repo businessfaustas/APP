@@ -17,6 +17,7 @@ import { trPart, trText } from "@/lib/i18n/generated";
 import type { Translator } from "@/lib/i18n/translate";
 import { cn, formatBps, formatUsd } from "@/lib/utils";
 
+import { AiLimitsCard, ConfidenceChip, RepairReliabilityCard } from "./confidence";
 import { LineCost } from "./line-cost";
 import { PartPrices } from "./part-prices";
 import { useReport } from "./report-context";
@@ -149,6 +150,7 @@ export function RepairTab() {
   const pref = assumptions.partsSourcePreference;
   return (
     <div className="space-y-4">
+      <RepairReliabilityCard />
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t("report.lineItems")}</CardTitle>
@@ -191,8 +193,8 @@ export function RepairTab() {
                       <div className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-1 text-[11px]">
                         <span>
                           {t(`report.zone.${l.zone}`)} · {l.kind === "SUBLET" ? t("report.sublet") : t(`report.action.${l.action}`)} ·{" "}
-                          {t("report.confidence", { pct: Math.round(l.confidence * 100) })}
                         </span>
+                        <ConfidenceChip line={l} className="text-foreground/80 font-medium" />
                         {l.origin === "HIDDEN_LIKELY" && <Badge variant="caution">{t("report.likely", { pct: Math.round(l.probability * 100), note })}</Badge>}
                         {l.origin === "RULE" && (
                           <Badge variant="info" title={l.reason ? trText(t, l.reason) : undefined}>
@@ -332,6 +334,7 @@ export function RepairTab() {
           </CardContent>
         </Card>
       )}
+      <AiLimitsCard />
     </div>
   );
 }

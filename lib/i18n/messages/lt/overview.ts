@@ -142,9 +142,9 @@ export const overview = {
       km: "{n} km",
       mi: "{n} mi",
       noAds: "Šiai rinkai atskirų skelbimų nepalikta.",
-      calloutUs: "Naudota šio puslapio skaičiams. Nuotraukos ir nuorodos paimtos iš kiekvieno skelbimo.",
+      calloutUs: "Skelbiamos, o ne parduotos kainos. Naudota šio puslapio skaičiams. Nuotraukos ir nuorodos paimtos iš kiekvieno skelbimo.",
       calloutDest:
-        "Eksportuojant šios kainos naudojamos visame puslapyje, tada pridedamas pervežimas, muitas ir PVM. Nuotraukos ir nuorodos paimtos iš kiekvieno skelbimo.",
+        "Skelbiamos, o ne parduotos kainos. Eksportuojant jos naudojamos visame puslapyje, tada pridedamas pervežimas, muitas ir PVM. Nuotraukos ir nuorodos paimtos iš kiekvieno skelbimo.",
       adsAria: "Nuorodiniai skelbimai",
       stripAria: "Skelbimų prašomos kainos, pažymėta mediana",
     },

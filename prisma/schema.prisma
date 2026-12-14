@@ -350,6 +350,9 @@ model DealJournalEntry {
   title             String
   estimatedRepair   Int?
   estimatedProfit   Int?
+  /// What the report forecast at the time, kept so the journal can show how far the forecasts were from what happened.
+  estimatedResale   Int?
+  estimatedMaxBid   Int?
   purchasePrice     Int?
   auctionFeesActual Int?
   transportActual   Int?

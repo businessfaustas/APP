@@ -283,6 +283,9 @@ export default async function LandingPage() {
               <Eyebrow tone="violet">{t("site.sampleReport")}</Eyebrow>
               <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.sampleTitle")}</h2>
               <p className="text-muted-foreground text-lg">{t("landing.sampleBody")}</p>
+              <Link href="/methodology" className="inline-block text-sm underline underline-offset-4">
+                {t("landing.methodLink")}
+              </Link>
             </div>
             <Button asChild variant="outline" className="rounded-full border-white/40 bg-white/5 text-white hover:bg-white/15 hover:text-white">
               <Link href="/app">

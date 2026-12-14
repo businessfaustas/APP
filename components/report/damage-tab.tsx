@@ -11,6 +11,7 @@ import { trPart, trText } from "@/lib/i18n/generated";
 import { cn } from "@/lib/utils";
 
 import { DamageZoneMap, zoneSeverities } from "./damage-zone-map";
+import { AiLimitsCard, ConfidenceChip } from "./confidence";
 import { LineCost } from "./line-cost";
 import { PhotoGallery } from "./photo-gallery";
 import { useReport } from "./report-context";
@@ -120,6 +121,7 @@ export function DamageTab() {
                       {t(`report.zone.${l.zone}`)} · {t(`report.action.${l.action}`)}
                       {l.reason ? ` · ${trText(t, l.reason)}` : ""}
                     </div>
+                    <ConfidenceChip line={l} className="text-muted-foreground mt-0.5 text-[11px]" />
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
                     <LineCost line={l} className="text-sm" />
@@ -140,6 +142,7 @@ export function DamageTab() {
             </ul>
           </CardContent>
         </Card>
+        <AiLimitsCard />
       </div>
     </div>
   );

@@ -44,7 +44,10 @@ export function Disclaimer() {
   const t = useT();
   return (
     <p className="text-muted-foreground text-xs" data-testid="disclaimer">
-      {t("report.disclaimer")}
+      {t("report.disclaimer")}{" "}
+      <Link href="/methodology" className="underline underline-offset-2">
+        {t("report.methodLink")}
+      </Link>
     </p>
   );
 }

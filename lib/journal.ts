@@ -3,6 +3,9 @@
 export interface JournalNumbers {
   estimatedRepair: number | null;
   estimatedProfit: number | null;
+  /** The report's expected resale and max bid when the deal was logged (absent on older entries). */
+  estimatedResale?: number | null;
+  estimatedMaxBid?: number | null;
   purchasePrice: number | null;
   auctionFeesActual: number | null;
   transportActual: number | null;
@@ -18,6 +21,12 @@ export interface DealPnl {
   profit: number | null;
   roiBps: number | null;
   repairErrorBps: number | null;
+  /** Sale price against the forecast resale, basis points: positive = it sold for more than forecast. */
+  resaleErrorBps: number | null;
+  /** Actual profit minus the forecast profit, dollars. */
+  profitGap: number | null;
+  /** What was paid minus the forecast max bid, dollars: positive = bid above the max. */
+  overMaxBid: number | null;
   sold: boolean;
 }
 
@@ -32,7 +41,11 @@ export function dealPnl(e: JournalNumbers): DealPnl {
     actualRepair !== null && e.estimatedRepair !== null && e.estimatedRepair > 0
       ? Math.round(((actualRepair - e.estimatedRepair) / e.estimatedRepair) * 10000)
       : null;
-  return { actualRepair, totalCost, profit, roiBps, repairErrorBps, sold };
+  const est = e.estimatedResale ?? null;
+  const resaleErrorBps = sold && est !== null && est > 0 ? Math.round(((e.salePrice! - est) / est) * 10000) : null;
+  const profitGap = profit !== null && e.estimatedProfit !== null ? profit - e.estimatedProfit : null;
+  const overMaxBid = e.purchasePrice !== null && (e.estimatedMaxBid ?? null) !== null ? e.purchasePrice - e.estimatedMaxBid! : null;
+  return { actualRepair, totalCost, profit, roiBps, repairErrorBps, resaleErrorBps, profitGap, overMaxBid, sold };
 }
 
 export interface JournalSummary {
@@ -44,6 +57,19 @@ export interface JournalSummary {
   medianRepairErrorBps: number | null;
   /** positive = repairs cost more than estimated on average */
   avgRepairBiasBps: number | null;
+  /** How many deals each forecast could be checked on. */
+  repairChecked: number;
+  resaleChecked: number;
+  /** median absolute difference between forecast and actual sale price */
+  medianResaleErrorBps: number | null;
+  /** positive = cars sold for more than forecast on average */
+  avgResaleBiasBps: number | null;
+  profitChecked: number;
+  /** average of (actual profit − forecast profit), dollars */
+  avgProfitGap: number | null;
+  /** Deals where both the max bid and the price paid are known, and how many of them stayed at or under it. */
+  bidChecked: number;
+  withinMaxBid: number;
 }
 
 function median(xs: number[]): number | null {
@@ -58,6 +84,9 @@ export function journalSummary(entries: JournalNumbers[]): JournalSummary {
   const sold = pnls.filter((p) => p.sold);
   const rois = sold.map((p) => p.roiBps).filter((x): x is number => x !== null);
   const errs = pnls.map((p) => p.repairErrorBps).filter((x): x is number => x !== null);
+  const resaleErrs = pnls.map((p) => p.resaleErrorBps).filter((x): x is number => x !== null);
+  const gaps = pnls.map((p) => p.profitGap).filter((x): x is number => x !== null);
+  const bids = pnls.map((p) => p.overMaxBid).filter((x): x is number => x !== null);
   return {
     deals: entries.length,
     sold: sold.length,
@@ -65,5 +94,13 @@ export function journalSummary(entries: JournalNumbers[]): JournalSummary {
     avgRoiBps: rois.length ? Math.round(rois.reduce((a, b) => a + b, 0) / rois.length) : null,
     medianRepairErrorBps: median(errs.map(Math.abs)),
     avgRepairBiasBps: errs.length ? Math.round(errs.reduce((a, b) => a + b, 0) / errs.length) : null,
+    repairChecked: errs.length,
+    resaleChecked: resaleErrs.length,
+    medianResaleErrorBps: median(resaleErrs.map(Math.abs)),
+    avgResaleBiasBps: resaleErrs.length ? Math.round(resaleErrs.reduce((a, b) => a + b, 0) / resaleErrs.length) : null,
+    profitChecked: gaps.length,
+    avgProfitGap: gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : null,
+    bidChecked: bids.length,
+    withinMaxBid: bids.filter((b) => b <= 0).length,
   };
 }

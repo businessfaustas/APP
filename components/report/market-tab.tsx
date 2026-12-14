@@ -14,6 +14,7 @@ import { formatBps, formatNumber, formatUsd } from "@/lib/utils";
 
 import { CompsScatter } from "./charts";
 import { useReport } from "./report-context";
+import { AskingNotice, ValuationBuildCard } from "./valuation-notes";
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -117,6 +118,7 @@ export function MarketTab() {
   const medianAsking = m.comps.length ? Math.round(median(m.comps.map((c) => c.price))) : null;
   return (
     <div className="space-y-4">
+      <AskingNotice />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label={t("report.cleanExpected")}
@@ -197,6 +199,7 @@ export function MarketTab() {
           </ul>
         </CardContent>
       </Card>
+      <ValuationBuildCard />
       <DestinationCard />
     </div>
   );

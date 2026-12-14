@@ -28,6 +28,7 @@ export function GET() {
 ## Pages
 - [Home](${base}/): what FlagBid does, a sample report, FAQ
 - [Pricing](${base}/pricing): credit packs
+- [How FlagBid calculates a bid](${base}/methodology): fees, repair estimate and its confidence, resale value, import costs, limits
 - [Terms of Service](${base}/terms)
 - [Privacy Policy](${base}/privacy)
 - [Copyright / DMCA](${base}/dmca)

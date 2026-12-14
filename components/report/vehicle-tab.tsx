@@ -13,6 +13,7 @@ import { damageLabel, keysLabel, runLabel, titleLabel } from "@/lib/i18n/labels"
 import { INTL_LOCALE } from "@/lib/i18n/locales";
 import { formatDate, formatNumber, formatUsd } from "@/lib/utils";
 
+import { CountryCompareCard } from "./country-compare";
 import { useReport } from "./report-context";
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
@@ -185,6 +186,9 @@ export function LogisticsTab() {
   const ec = exportMode && base.exportProfile ? exportCostsFrom(base.exportProfile, base.milesToPort ?? base.distanceMiles, assumptions) : null;
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="lg:col-span-2">
+        <CountryCompareCard />
+      </div>
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{t("report.transport")}</CardTitle>

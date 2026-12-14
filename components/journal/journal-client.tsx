@@ -106,6 +106,77 @@ function EntryDialog({ draft, onClose }: { draft: JournalDraft; onClose: () => v
   );
 }
 
+/** Forecast against reality: the check on whether the report's numbers can be trusted, from the buyer's own deals. */
+function ForecastScore({ summary }: { summary: ReturnType<typeof journalSummary> }) {
+  const t = useT();
+  const pct = (bps: number) => formatBps(Math.abs(bps), 0);
+  const rows: { key: string; label: string; main: string; sub: string; n: number }[] = [
+    {
+      key: "repair",
+      label: t("journal.scoreRepair"),
+      n: summary.repairChecked,
+      main: summary.medianRepairErrorBps !== null ? t("journal.scoreMedian", { pct: pct(summary.medianRepairErrorBps) }) : "—",
+      sub:
+        summary.avgRepairBiasBps !== null
+          ? t(summary.avgRepairBiasBps >= 0 ? "journal.scoreOver" : "journal.scoreUnder", { n: summary.repairChecked, pct: pct(summary.avgRepairBiasBps) })
+          : t("journal.scoreNone"),
+    },
+    {
+      key: "resale",
+      label: t("journal.scoreResale"),
+      n: summary.resaleChecked,
+      main: summary.medianResaleErrorBps !== null ? t("journal.scoreMedian", { pct: pct(summary.medianResaleErrorBps) }) : "—",
+      sub:
+        summary.avgResaleBiasBps !== null
+          ? t(summary.avgResaleBiasBps >= 0 ? "journal.scoreOver" : "journal.scoreUnder", { n: summary.resaleChecked, pct: pct(summary.avgResaleBiasBps) })
+          : t("journal.scoreNone"),
+    },
+    {
+      key: "profit",
+      label: t("journal.scoreProfit"),
+      n: summary.profitChecked,
+      main: summary.avgProfitGap !== null ? `${summary.avgProfitGap >= 0 ? "+" : "−"}${formatUsd(Math.abs(summary.avgProfitGap))}` : "—",
+      sub:
+        summary.avgProfitGap !== null
+          ? t("journal.scoreProfitGap", {
+              n: summary.profitChecked,
+              amount: formatUsd(Math.abs(summary.avgProfitGap)),
+              dir: t(summary.avgProfitGap >= 0 ? "journal.scoreHigher" : "journal.scoreLower"),
+            })
+          : t("journal.scoreNone"),
+    },
+    {
+      key: "bid",
+      label: t("journal.scoreBid"),
+      n: summary.bidChecked,
+      main: summary.bidChecked > 0 ? t("journal.scoreBidOf", { ok: summary.withinMaxBid, n: summary.bidChecked }) : "—",
+      sub: summary.bidChecked > 0 ? "" : t("journal.scoreNone"),
+    },
+  ];
+  const most = Math.max(...rows.map((r) => r.n));
+  return (
+    <Card data-testid="forecast-score">
+      <CardHeader>
+        <CardTitle className="text-base">{t("journal.scoreTitle")}</CardTitle>
+        <p className="text-muted-foreground text-xs">{t("journal.scoreIntro")}</p>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {rows.map((r) => (
+            <div key={r.key} className="bg-surface-2 rounded-xl p-3" data-score={r.key}>
+              <div className="text-muted-foreground text-xs">{r.label}</div>
+              <div className="num mt-1 text-xl font-semibold">{r.main}</div>
+              {r.sub && <div className="text-muted-foreground mt-0.5 text-xs">{r.sub}</div>}
+            </div>
+          ))}
+        </div>
+        {most > 0 && most < 20 && <p className="text-muted-foreground text-xs">{t("journal.scoreSmall")}</p>}
+        <p className="text-muted-foreground text-xs">{t("journal.scoreNote")}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
 const EMPTY: JournalDraft = {
   analysisId: null,
   vin: null,
@@ -115,6 +186,8 @@ const EMPTY: JournalDraft = {
   notes: null,
   estimatedRepair: null,
   estimatedProfit: null,
+  estimatedResale: null,
+  estimatedMaxBid: null,
   purchasePrice: null,
   auctionFeesActual: null,
   transportActual: null,
@@ -166,6 +239,8 @@ export function JournalClient({ entries, prefill }: { entries: JournalEntryView[
         ))}
       </div>
 
+      <ForecastScore summary={summary} />
+
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <CardTitle className="text-base">{t("journal.deals")}</CardTitle>
@@ -186,6 +261,7 @@ export function JournalClient({ entries, prefill }: { entries: JournalEntryView[
                   <TableHead className="text-right">{t("journal.profit")}</TableHead>
                   <TableHead className="text-right">{t("journal.roi")}</TableHead>
                   <TableHead className="text-right">{t("journal.repairVsEst")}</TableHead>
+                  <TableHead className="text-right">{t("journal.saleVsEst")}</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -218,6 +294,9 @@ export function JournalClient({ entries, prefill }: { entries: JournalEntryView[
                       <TableCell className="text-right">{formatBps(p.roiBps)}</TableCell>
                       <TableCell className={cn("text-right", p.repairErrorBps !== null && Math.abs(p.repairErrorBps) > 2000 && "text-caution")}>
                         {p.repairErrorBps !== null ? `${p.repairErrorBps > 0 ? "+" : ""}${formatBps(p.repairErrorBps, 0)}` : "—"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {p.resaleErrorBps !== null ? `${p.resaleErrorBps > 0 ? "+" : ""}${formatBps(p.resaleErrorBps, 0)}` : "—"}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button size="icon" variant="ghost" className="size-8" aria-label={t("common.edit")} onClick={() => setEditing(e)}>
