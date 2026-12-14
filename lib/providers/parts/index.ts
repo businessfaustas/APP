@@ -16,6 +16,8 @@ export interface PartsMarketDeps {
   shops?: (ctx: ShopsContext) => Promise<PartListing[]>;
   /** Changes when the set of sources does, so listings cached from fewer sources are not reused after a source is switched on. */
   sourcesKey?: string;
+  /** Overrides the time the whole lookup may take (tests). */
+  budgetMs?: number;
   /** Cache of raw listings (shared across users: it is public market data about a part). */
   cache: <T>(key: string, ttlMs: number, fn: () => Promise<T>) => Promise<T>;
   now: () => Date;
@@ -41,6 +43,8 @@ const POOL = 4;
 const SHOP_PARTS = 8;
 /** All the shop reading of one analysis has to be over by then; whatever isn't read is priced from the other sources. */
 const SHOP_BUDGET_MS = 40_000;
+/** The whole price lookup (eBay and shops, every part) is over by then: a part not priced by then is priced from the reference table. */
+const TOTAL_BUDGET_MS = 75_000;
 /** Pages a language model may read per analysis when a shop's page can't be read otherwise. */
 const SHOP_AI_PAGES = 6;
 
@@ -85,10 +89,19 @@ export async function marketPartPrices(
     }
   }
 
-  await Promise.all(
+  const budgetMs = deps.budgetMs ?? TOTAL_BUDGET_MS;
+  const hardDeadline = Date.now() + budgetMs;
+  const workers = Promise.all(
     Array.from({ length: Math.min(POOL, queue.length) }, async () => {
-      for (let p = queue.shift(); p; p = queue.shift()) await one(p);
+      for (let p = queue.shift(); p && Date.now() < hardDeadline; p = queue.shift()) await one(p);
     }),
   );
-  return results;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const giveUp = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, budgetMs);
+  });
+  await Promise.race([workers, giveUp]);
+  clearTimeout(timer);
+  // A lookup still running goes on in the background and caches what it finds for the next analysis.
+  return [...results];
 }

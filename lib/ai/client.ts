@@ -35,6 +35,14 @@ function languageModel(kind: ModelKind) {
 const TIMEOUT_MS: Record<ModelKind, number> = { vision: 120_000, text: 60_000 };
 
 /**
+ * All the attempts of one structured call together (a correction, a bigger output limit, a shorter prompt each start another
+ * attempt). A server step may run 300 s and the workflow runner retries a step that is cut off, so three slow attempts in a row
+ * used to turn into many minutes; now no attempt is started that could not finish inside this.
+ */
+const OVERALL_BUDGET_MS: Record<ModelKind, number> = { vision: 230_000, text: 100_000 };
+const MIN_ATTEMPT_MS = 15_000;
+
+/**
  * One breaker per server instance. Four transient failures within a minute open it for two
  * minutes; analyses keep running on the no-AI paths (heuristic parsing, reference prices,
  * template narrative) instead of each waiting on a provider that is down.
@@ -42,11 +50,11 @@ const TIMEOUT_MS: Record<ModelKind, number> = { vision: 120_000, text: 60_000 };
 export const aiBreaker = new CircuitBreaker({ failureThreshold: 4, windowMs: 60_000, openMs: 120_000 });
 
 /** Every model call goes through here: spend cap, outage breaker, timeout. */
-async function guarded<T>(kind: ModelKind, run: (signal: AbortSignal) => Promise<T>): Promise<T> {
+async function guarded<T>(kind: ModelKind, run: (signal: AbortSignal) => Promise<T>, timeoutMs: number = TIMEOUT_MS[kind]): Promise<T> {
   await assertAiBudget();
   if (!aiBreaker.allow()) throw new AiUnavailableError("The AI provider is temporarily unavailable; continuing without it.");
   try {
-    const out = await run(AbortSignal.timeout(TIMEOUT_MS[kind]));
+    const out = await run(AbortSignal.timeout(timeoutMs));
     aiBreaker.success();
     return out;
   } catch (err) {
@@ -67,6 +75,8 @@ export interface StructuredCall<S extends z.ZodType> {
   messages: ModelMessage[];
   analysisId?: string | null;
   maxOutputTokens?: number;
+  /** Overrides the time all attempts together may take (tests). */
+  budgetMs?: number;
 }
 
 /**
@@ -83,19 +93,26 @@ export async function generateStructured<S extends z.ZodType>(call: StructuredCa
   let messages = capMessages(call.messages as never) as ModelMessage[];
   let maxOutputTokens = call.maxOutputTokens ?? 8000;
   let lastError: unknown = null;
+  const started = Date.now();
+  const budget = call.budgetMs ?? OVERALL_BUDGET_MS[call.kind];
   for (let attempt = 0; attempt < 3; attempt++) {
+    const left = budget - (Date.now() - started);
+    if (attempt > 0 && left < MIN_ATTEMPT_MS) break; // out of time: the caller falls back, which beats a step the server cuts off
     try {
-      const result = await guarded(call.kind, (abortSignal) =>
-        generateText({
-          model,
-          instructions: `${call.instructions}\n${UNTRUSTED_NOTICE}`,
-          messages,
-          output: Output.object({ schema: call.schema, name: call.schemaName }),
-          maxOutputTokens,
-          temperature: 0.1,
-          maxRetries: 2,
-          abortSignal,
-        }),
+      const result = await guarded(
+        call.kind,
+        (abortSignal) =>
+          generateText({
+            model,
+            instructions: `${call.instructions}\n${UNTRUSTED_NOTICE}`,
+            messages,
+            output: Output.object({ schema: call.schema, name: call.schemaName }),
+            maxOutputTokens,
+            temperature: 0.1,
+            maxRetries: 2,
+            abortSignal,
+          }),
+        Math.min(TIMEOUT_MS[call.kind], Math.max(left, MIN_ATTEMPT_MS)),
       );
       await recordAiUsage({
         analysisId: call.analysisId ?? null,

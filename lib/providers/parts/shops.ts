@@ -28,8 +28,8 @@ import { parseShops, type PartsShop } from "./shopConfig";
  * Everything here is best-effort: a shop that is down, blocks us or changes its pages yields no listings, and the part is priced
  * from the other sources or the reference table. Results are cached by the caller for 3 days.
  */
-/** Pause between two requests to the same shop. An object so a test can set it to 0. */
-export const timing = { gapMs: 1500 };
+/** Pause between two requests to the same shop; after the deadline, how much longer a shop still being read is waited for (then the part is priced from the other sources). An object so a test can set them. */
+export const timing = { gapMs: 1500, graceMs: 4000 };
 const DIRECT_TIMEOUT_MS = 9000;
 const READER_TIMEOUT_MS = 45_000;
 const MAX_TEMPLATE_TRIES = 4;
@@ -80,10 +80,10 @@ function inTurn<T>(host: string, fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-async function readDirect(start: URL, shopHome: string): Promise<string> {
+async function readDirect(start: URL, shopHome: string, timeoutMs: number): Promise<string> {
   let target = start;
   for (let hop = 0; hop < 4; hop++) {
-    const res = await fetchWithTimeout(target.toString(), { headers: BROWSER_HEADERS, redirect: "manual", timeoutMs: DIRECT_TIMEOUT_MS });
+    const res = await fetchWithTimeout(target.toString(), { headers: BROWSER_HEADERS, redirect: "manual", timeoutMs });
     const location = res.headers.get("location");
     if (res.status >= 300 && res.status < 400 && location) {
       const next = await assertPublicUrl(new URL(location, target).toString());
@@ -100,7 +100,7 @@ async function readDirect(start: URL, shopHome: string): Promise<string> {
 }
 
 /** The paid page reader (ScrapingBee), with the page's scripts run. Costs credits, so it is only the second choice. */
-async function readWithReader(url: URL): Promise<string> {
+async function readWithReader(url: URL, timeoutMs: number): Promise<string> {
   const key = env().SCRAPINGBEE_API_KEY;
   if (!key) throw new Error("No page reader set up");
   await assertScrapeBudget();
@@ -109,7 +109,7 @@ async function readWithReader(url: URL): Promise<string> {
   api.searchParams.set("url", url.toString());
   api.searchParams.set("render_js", "true");
   api.searchParams.set("wait", "2000");
-  const res = await fetchWithTimeout(api.toString(), { timeoutMs: READER_TIMEOUT_MS });
+  const res = await fetchWithTimeout(api.toString(), { timeoutMs });
   if (!res.ok) throw new Error(`Page reader returned HTTP ${res.status}`);
   const html = (await res.text()).slice(0, 1_500_000);
   if (html.length < 500) throw new Error("Page reader returned an empty page");
@@ -122,19 +122,26 @@ interface Page {
   rendered: boolean;
 }
 
-async function readPage(shop: PartsShop, url: string, opts: { render?: boolean } = {}): Promise<Page> {
+/** Thrown for work that would start after the analysis's time for shops ran out. */
+const OUT_OF_TIME = "Out of time for reading shops in this analysis";
+
+async function readPage(shop: PartsShop, url: string, opts: { render?: boolean; deadline?: number } = {}): Promise<Page> {
   const target = await assertPublicUrl(url);
   if (!sameSite(target.toString(), shop.home)) throw new Error("Not the shop's own address");
+  // Checked when the turn comes (other pages of the same shop may have queued up in front of this one) and capping each request
+  // at what is left, so nothing started here can run on past the deadline by more than a moment.
+  const left = () => (opts.deadline === undefined ? Infinity : opts.deadline - Date.now());
   return inTurn(target.hostname, async () => {
+    if (left() <= 0) throw new Error(OUT_OF_TIME);
     if (!opts.render) {
       try {
-        return { html: await readDirect(target, shop.home), rendered: false };
+        return { html: await readDirect(target, shop.home, Math.min(DIRECT_TIMEOUT_MS, Math.max(1000, left()))), rendered: false };
       } catch (err) {
-        if (!env().SCRAPINGBEE_API_KEY) throw err;
+        if (!env().SCRAPINGBEE_API_KEY || left() <= 0) throw err;
         log.info("parts.shop_direct_failed", { shop: shop.id, err: err instanceof Error ? err.message : String(err) });
       }
     }
-    return { html: await readWithReader(target), rendered: true };
+    return { html: await readWithReader(target, Math.min(READER_TIMEOUT_MS, Math.max(2000, left()))), rendered: true };
   });
 }
 
@@ -191,14 +198,14 @@ Skip menus, banners, "recommended" or "recently viewed" blocks and products with
 const templateKey = (shop: PartsShop) => `parts:shop-url:v1:${shop.id}`;
 
 /** The search addresses to try, best first: the one that worked before; the owner's; the shop's own form; common ones. */
-async function candidateTemplates(shop: PartsShop): Promise<{ templates: string[]; remembered: boolean }> {
+async function candidateTemplates(shop: PartsShop, deadline?: number): Promise<{ templates: string[]; remembered: boolean }> {
   const known = await cacheGet<string>(templateKey(shop)).catch(() => null);
   if (known && known.includes(QUERY_TOKEN)) return { templates: [known], remembered: true };
   const out: string[] = [];
   if (shop.searchUrl) out.push(shop.searchUrl.replace("{q}", QUERY_TOKEN));
   else {
     try {
-      const home = await readPage(shop, shop.home);
+      const home = await readPage(shop, shop.home, { deadline });
       const form = findSearchTemplate(home.html, shop.home);
       if (form) out.push(form);
     } catch (err) {
@@ -218,18 +225,22 @@ export interface ShopSearch {
 }
 
 /** Searches one shop. Throws when the shop could not be read at all (blocked, down, no usable search address). */
-export async function searchShop(shop: PartsShop, query: string, opts: { analysisId: string | null; aiLeft: { n: number } }): Promise<ShopSearch> {
-  const { templates, remembered } = await candidateTemplates(shop);
+export async function searchShop(
+  shop: PartsShop,
+  query: string,
+  opts: { analysisId: string | null; aiLeft: { n: number }; deadline?: number },
+): Promise<ShopSearch> {
+  const { templates, remembered } = await candidateTemplates(shop, opts.deadline);
   let lastError: unknown = null;
   let readAny = false;
   for (const tpl of templates) {
     const url = fillTemplate(tpl, query);
     let page: Page;
     try {
-      page = await readPage(shop, url);
+      page = await readPage(shop, url, { deadline: opts.deadline });
     } catch (err) {
       lastError = err;
-      if (err instanceof Error && /bot protection/i.test(err.message)) break; // the next address is blocked as well
+      if (err instanceof Error && (/bot protection/i.test(err.message) || err.message === OUT_OF_TIME)) break; // the next address is blocked as well
       continue;
     }
     readAny = true;
@@ -238,14 +249,14 @@ export async function searchShop(shop: PartsShop, query: string, opts: { analysi
     // the results are drawn by script: read the page the way a browser would
     if (listings.length < 3 && !page.rendered && env().SCRAPINGBEE_API_KEY && looksLikeShell(page.html)) {
       try {
-        page = await readPage(shop, url, { render: true });
+        page = await readPage(shop, url, { render: true, deadline: opts.deadline });
         ({ listings, method } = extractListings(page.html, url));
         how = `${method === "json-ld" ? "structured data" : "page links and prices"} (page reader)`;
       } catch (err) {
         lastError = err;
       }
     }
-    if (listings.length < 3 && features.ai() && opts.aiLeft.n > 0) {
+    if (listings.length < 3 && features.ai() && opts.aiLeft.n > 0 && (opts.deadline === undefined || Date.now() < opts.deadline)) {
       opts.aiLeft.n -= 1;
       try {
         const viaAi = await listingsFromText(shop, url, page.html, opts.analysisId);
@@ -326,27 +337,34 @@ export interface ShopsContext {
   aiLeft: { n: number };
 }
 
-/** The listings every shop in the destination country has for a part, found in Lithuanian. Never throws. */
+/** The listings every shop in the destination country has for a part, found in Lithuanian. Never throws, never outlasts the deadline by much. */
 export async function searchPartsShops(ctx: ShopsContext): Promise<PartListing[]> {
   const shops = shopsFor(ctx.countryCode).filter((s) => !isPaused(s.id));
   const query = ltSearchQuery(ctx.vehicle.make, ctx.vehicle.model, ctx.partName);
   if (!query || shops.length === 0 || Date.now() > ctx.deadline) return [];
-  const perShop = await Promise.all(
+  const found: PartListing[][] = [];
+  const work = Promise.all(
     shops.map(async (shop) => {
       try {
-        const found = await searchShop(shop, query, { analysisId: ctx.analysisId, aiLeft: ctx.aiLeft });
-        if (found.listings.length > 0) ok(shop.id);
-        else strike(shop.id, shop.name, found.how);
-        return await toPartListings(shop, found.listings);
+        const res = await searchShop(shop, query, { analysisId: ctx.analysisId, aiLeft: ctx.aiLeft, deadline: ctx.deadline });
+        if (res.listings.length > 0) ok(shop.id);
+        else strike(shop.id, shop.name, res.how);
+        found.push(await toPartListings(shop, res.listings));
       } catch (err) {
         const why = err instanceof Error ? err.message : String(err);
+        if (why === OUT_OF_TIME) return; // the analysis ran out of time, which says nothing about the shop
         strike(shop.id, shop.name, why);
         log.warn("parts.shop_failed", { shop: shop.name, query, err: why });
-        return [];
       }
     }),
   );
-  return perShop.flat();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const giveUp = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, Math.max(0, ctx.deadline - Date.now()) + timing.graceMs);
+  });
+  await Promise.race([work, giveUp]);
+  clearTimeout(timer);
+  return found.flat();
 }
 
 /** For Admin → integrations: reads one search on every shop that is switched on and says what came back. */

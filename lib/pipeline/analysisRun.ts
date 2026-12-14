@@ -34,6 +34,7 @@ import { heuristicDamage } from "@/lib/estimate/heuristicDamage";
 import { buildRepairEstimate, type LaborRange, type PriceLookup } from "@/lib/estimate/repairEstimator";
 import { templateNarrative } from "@/lib/flags/narrative";
 import type { Prisma } from "@/lib/generated/prisma/client";
+import { log } from "@/lib/observability/log";
 import { estimateDistance } from "@/lib/providers/geo/distance";
 import { vinAuditHistory } from "@/lib/providers/history/vinaudit";
 import { fetchListing } from "@/lib/providers/listing";
@@ -83,7 +84,20 @@ async function cachedMarket(key: string, fn: () => Promise<MarketValuation>): Pr
   return fresh;
 }
 
-export async function runAnalysis(analysisId: string, step: StepRunner, now: Date = new Date()): Promise<void> {
+export async function runAnalysis(analysisId: string, runner: StepRunner, now: Date = new Date()): Promise<void> {
+  // Timed inside the step, because the workflow runner replays finished steps instantly: this is how long the work itself took,
+  // so a slow analysis can be traced to the step that caused it.
+  const step: StepRunner = {
+    run: (name, fn) =>
+      runner.run(name, async () => {
+        const started = Date.now();
+        try {
+          return await fn();
+        } finally {
+          log.info("analysis.step", { analysisId, step: name, ms: Date.now() - started });
+        }
+      }),
+  };
   const a = await prisma.analysis.findUnique({ where: { id: analysisId } });
   if (!a || a.status === "COMPLETED" || a.status === "FAILED") return;
 

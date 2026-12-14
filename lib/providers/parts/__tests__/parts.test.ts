@@ -151,6 +151,27 @@ describe("marketPartPrices", () => {
     expect(search).toHaveBeenCalledTimes(2); // served from the cache
   });
 
+  it("returns what it has when the whole lookup runs out of time, instead of waiting for a part that hangs", async () => {
+    const slow: PartsMarketDeps = {
+      ...deps,
+      budgetMs: 40,
+      search: async (q, condition) => (q.includes("Grille") ? new Promise(() => undefined) : search(q, condition)),
+    };
+    const t0 = Date.now();
+    const out = await marketPartPrices(
+      {
+        vehicle: m4,
+        parts: [
+          { index: 0, name: "Hood panel" },
+          { index: 1, name: "Grille" },
+        ],
+      },
+      slow,
+    );
+    expect(Date.now() - t0).toBeLessThan(500);
+    expect(out.map((o) => o.index)).toEqual([0]);
+  });
+
   it("adds the parts shops for a car repaired in the Baltics, and keeps shop and eBay listings apart in the cache", async () => {
     const shops = vi.fn(async (ctx: { partName: string; countryCode: string | null }) =>
       [120, 130, 140].map((p, i) => ({ ...listing(`BMW M4 ${ctx.partName} naudotas ${i}`, p, "USED", `https://rrr.lt/${i}`), source: "rrr.lt" })),

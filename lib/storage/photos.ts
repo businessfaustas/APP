@@ -11,6 +11,7 @@ import sharp from "sharp";
 import { env, features } from "@/lib/config/env";
 import { assertScrapeBudget } from "@/lib/security/spend";
 import { prisma } from "@/lib/db/prisma";
+import { mapPool } from "@/lib/pipeline/pool";
 import { assertPublicUrl, fetchWithTimeout } from "@/lib/providers/http";
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -117,6 +118,12 @@ export async function normalizeImage(input: Uint8Array): Promise<{ bytes: Uint8A
   return { bytes: new Uint8Array(data), width: info.width, height: info.height, sha256: createHash("sha256").update(data).digest("hex") };
 }
 
+/** One slow photo host must not hold an analysis: a few photos are fetched at once, each with a short limit, and the whole set has a budget. */
+const PHOTO_POOL = 6;
+const PHOTO_BUDGET_MS = 90_000;
+const DIRECT_PHOTO_TIMEOUT_MS = 12_000;
+const PAID_PHOTO_TIMEOUT_MS = 30_000;
+
 /** Paid page-reader downloads still allowed for the current lot. */
 interface PaidBudget {
   left: number;
@@ -133,24 +140,25 @@ function newPaidBudget(): PaidBudget {
 async function downloadImage(url: string, budget: PaidBudget): Promise<Uint8Array> {
   const target = await assertPublicUrl(url);
   let res = await fetchWithTimeout(target.toString(), {
-    timeoutMs: 20000,
+    timeoutMs: DIRECT_PHOTO_TIMEOUT_MS,
     headers: { "user-agent": "Mozilla/5.0 (compatible; FlagBidBot/1.0)", accept: "image/*" },
   });
-  if (
-    !res.ok &&
-    env().SCRAPINGBEE_API_KEY &&
-    budget.left > 0 &&
-    (await assertScrapeBudget().then(
+  if (!res.ok && env().SCRAPINGBEE_API_KEY && budget.left > 0) {
+    // Claimed before anything is awaited: photos are downloaded side by side, so a check-then-take would overspend.
+    budget.left--;
+    const allowed = await assertScrapeBudget().then(
       () => true,
       () => false,
-    ))
-  ) {
-    budget.left--;
-    const api = new URL("https://app.scrapingbee.com/api/v1/");
-    api.searchParams.set("api_key", env().SCRAPINGBEE_API_KEY!);
-    api.searchParams.set("url", target.toString());
-    api.searchParams.set("render_js", "false");
-    res = await fetchWithTimeout(api.toString(), { timeoutMs: 30000 });
+    );
+    if (allowed) {
+      const api = new URL("https://app.scrapingbee.com/api/v1/");
+      api.searchParams.set("api_key", env().SCRAPINGBEE_API_KEY!);
+      api.searchParams.set("url", target.toString());
+      api.searchParams.set("render_js", "false");
+      res = await fetchWithTimeout(api.toString(), { timeoutMs: PAID_PHOTO_TIMEOUT_MS });
+    } else {
+      budget.left++;
+    }
   }
   if (!res.ok) throw new Error(`Image HTTP ${res.status}`);
   const type = res.headers.get("content-type") ?? "";
@@ -176,29 +184,27 @@ export async function storeUpload(userId: string, bytes: Uint8Array): Promise<st
  * earlier version). Re-downloads whichever files are missing so the report shows every photo.
  */
 async function healPhotos(rows: { id: string; originalUrl: string | null; storagePath: string | null }[]): Promise<{ stored: number; failed: number }> {
-  let stored = 0;
-  let failed = 0;
   const budget = newPaidBudget();
-  for (const row of rows) {
-    if (!row.storagePath || (await hasObject(row.storagePath))) {
-      stored++;
-      continue;
-    }
-    if (!row.originalUrl || row.originalUrl.startsWith("/demo-photos/")) {
-      failed++;
-      continue;
-    }
-    try {
-      const norm = await normalizeImage(await downloadImage(row.originalUrl, budget));
-      await putObject(row.storagePath, norm.bytes, "image/jpeg");
-      await prisma.listingPhoto.update({ where: { id: row.id }, data: { width: norm.width, height: norm.height, sha256: norm.sha256 } });
-      stored++;
-    } catch (err) {
-      failed++;
-      console.error("Photo re-download failed", err);
-    }
-  }
-  return { stored, failed };
+  const results = await mapPool(
+    rows,
+    PHOTO_POOL,
+    async (row) => {
+      if (!row.storagePath || (await hasObject(row.storagePath))) return true;
+      if (!row.originalUrl || row.originalUrl.startsWith("/demo-photos/")) return false;
+      try {
+        const norm = await normalizeImage(await downloadImage(row.originalUrl, budget));
+        await putObject(row.storagePath, norm.bytes, "image/jpeg");
+        await prisma.listingPhoto.update({ where: { id: row.id }, data: { width: norm.width, height: norm.height, sha256: norm.sha256 } });
+        return true;
+      } catch (err) {
+        console.error("Photo re-download failed", err);
+        return false;
+      }
+    },
+    { deadline: Date.now() + PHOTO_BUDGET_MS },
+  );
+  const stored = results.filter((r) => r === true).length;
+  return { stored, failed: rows.length - stored };
 }
 
 /**
@@ -208,44 +214,53 @@ async function healPhotos(rows: { id: string; originalUrl: string | null; storag
 export async function storeListingPhotos(listingId: string, urls: string[], max: number): Promise<{ stored: number; failed: number }> {
   const existing = await prisma.listingPhoto.findMany({ where: { listingId }, orderBy: { position: "asc" } });
   if (existing.length > 0) return healPhotos(existing);
-  let stored = 0;
-  let failed = 0;
   const budget = newPaidBudget();
   const selected = urls.slice(0, max);
-  for (let i = 0; i < selected.length; i++) {
-    const url = selected[i]!;
-    const position = i + 1;
-    try {
-      if (url.startsWith("/demo-photos/")) {
-        await prisma.listingPhoto.create({ data: { listingId, position, originalUrl: url } });
-      } else if (url.startsWith(UPLOAD_PREFIX)) {
-        await prisma.listingPhoto.create({ data: { listingId, position, originalUrl: null, storagePath: url.slice(UPLOAD_PREFIX.length) } });
-      } else {
-        const raw = await downloadImage(url, budget);
-        const norm = await normalizeImage(raw);
-        const storagePath = `listings/${listingId}/${position}.jpg`;
-        await putObject(storagePath, norm.bytes, "image/jpeg");
-        await prisma.listingPhoto.create({
-          data: { listingId, position, originalUrl: url, storagePath, width: norm.width, height: norm.height, sha256: norm.sha256 },
-        });
+  const results = await mapPool(
+    selected,
+    PHOTO_POOL,
+    async (url, i) => {
+      const position = i + 1;
+      try {
+        if (url.startsWith("/demo-photos/")) {
+          await prisma.listingPhoto.create({ data: { listingId, position, originalUrl: url } });
+        } else if (url.startsWith(UPLOAD_PREFIX)) {
+          await prisma.listingPhoto.create({ data: { listingId, position, originalUrl: null, storagePath: url.slice(UPLOAD_PREFIX.length) } });
+        } else {
+          const raw = await downloadImage(url, budget);
+          const norm = await normalizeImage(raw);
+          const storagePath = `listings/${listingId}/${position}.jpg`;
+          await putObject(storagePath, norm.bytes, "image/jpeg");
+          await prisma.listingPhoto.create({
+            data: { listingId, position, originalUrl: url, storagePath, width: norm.width, height: norm.height, sha256: norm.sha256 },
+          });
+        }
+        return true;
+      } catch (err) {
+        console.error(`Photo ${position} failed`, err);
+        return false;
       }
-      stored++;
-    } catch (err) {
-      failed++;
-      console.error(`Photo ${position} failed`, err);
-    }
-  }
-  return { stored, failed };
+    },
+    { deadline: Date.now() + PHOTO_BUDGET_MS },
+  );
+  // A photo not started before the budget ran out counts as failed (the report shows what was stored).
+  const stored = results.filter((r) => r === true).length;
+  return { stored, failed: selected.length - stored };
 }
 
 /** Loads stored photo bytes for the vision model. Demo SVGs are skipped (not real photos). */
 export async function loadPhotosForVision(listingId: string, max: number): Promise<{ index: number; bytes: Uint8Array; mediaType: string; sha256: string }[]> {
   const photos = await prisma.listingPhoto.findMany({ where: { listingId, storagePath: { not: null } }, orderBy: { position: "asc" }, take: max });
+  const loaded = await mapPool(photos, PHOTO_POOL, async (p) => ({ p, bytes: await getObject(p.storagePath!) }));
   const out: { index: number; bytes: Uint8Array; mediaType: string; sha256: string }[] = [];
-  for (const p of photos) {
-    const bytes = await getObject(p.storagePath!);
-    if (!bytes) continue;
-    out.push({ index: out.length + 1, bytes, mediaType: "image/jpeg", sha256: p.sha256 ?? createHash("sha256").update(bytes).digest("hex") });
+  for (const item of loaded) {
+    if (!item?.bytes) continue;
+    out.push({
+      index: out.length + 1,
+      bytes: item.bytes,
+      mediaType: "image/jpeg",
+      sha256: item.p.sha256 ?? createHash("sha256").update(item.bytes).digest("hex"),
+    });
   }
   return out;
 }

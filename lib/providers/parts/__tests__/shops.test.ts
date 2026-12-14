@@ -64,6 +64,7 @@ const urlsFetched = () => fetchMock.mock.calls.map((c) => String(c[0]));
 async function load() {
   const mod = await import("../shops");
   mod.timing.gapMs = 0;
+  mod.timing.graceMs = 30;
   return mod;
 }
 
@@ -258,6 +259,24 @@ describe("searchPartsShops", () => {
     expect(await searchPartsShops(ctx({ deadline: Date.now() - 1 }))).toEqual([]);
     envState.PARTS_SHOPS = "off";
     expect(await searchPartsShops(ctx())).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not wait for a shop that hangs past the analysis's deadline", async () => {
+    envState.PARTS_SHOPS = "rrr";
+    routes({});
+    fetchMock.mockImplementation(() => new Promise<Response>(() => undefined)); // never answers
+    const { searchPartsShops } = await load();
+    const t0 = Date.now();
+    await expect(searchPartsShops(ctx({ deadline: Date.now() + 40 }))).resolves.toEqual([]);
+    expect(Date.now() - t0).toBeLessThan(500);
+  });
+
+  it("starts no page after the deadline, even one queued behind another page of the same shop", async () => {
+    envState.PARTS_SHOPS = "rrr";
+    routes({ "https://rrr.lt/": () => page(HOME_WITH_FORM) });
+    const { searchShop } = await load();
+    await expect(searchShop(RRR, QUERY, { analysisId: null, aiLeft: { n: 0 }, deadline: Date.now() - 1 })).rejects.toThrow(/out of time/i);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
