@@ -1,22 +1,23 @@
 "use client";
 
-import { ArrowRightIcon, ChevronDownIcon, CircleAlertIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronDownIcon, CircleAlertIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
 
-import { CountTo } from "@/components/motion/count-to";
+import { TileTitle } from "@/components/dashboard/widgets";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/misc";
 import { visibleFlags } from "@/lib/calc/build";
-import type { DamageZone, RiskFlag } from "@/lib/domain/schemas";
+import type { RiskFlag } from "@/lib/domain/schemas";
 import { useT } from "@/lib/i18n/client";
 import { trFlag, trText } from "@/lib/i18n/generated";
-import { cn, formatUsd, shortUsd } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-import { DamageZoneMap, zoneSeverities } from "./damage-zone-map";
+import { BidProfitChart } from "./bid-chart";
+import { MarketTile } from "./market-tile";
+import { AiPhotosTile, MoneyTile, RangeTile, RepairTiles } from "./overview-tiles";
+import { ScoreBuiltTile, ToGoTile, WhyTile } from "./overview-why";
 import { PreBidChecklist } from "./prebid-checklist";
 import { useReport } from "./report-context";
-import { SegmentedBar, SignedBars, type Part, type SignedRow } from "./viz";
 
 const LEVEL_META: Record<RiskFlag["level"], { Icon: typeof InfoIcon; cls: string; pill: string }> = {
   HARD_STOP: { Icon: OctagonXIcon, cls: "text-stop", pill: "bg-stop-soft text-stop" },
@@ -148,137 +149,6 @@ function DataSources() {
   );
 }
 
-const PURCHASE = ["bid", "fees", "broker", "tax", "duty"];
-const REPAIRS = ["parts", "labor", "paint", "sublets", "contingency"];
-
-/** Where the resale value goes at the max bid: purchase, repairs, everything else, profit. */
-function MoneyCard() {
-  const { calc } = useReport();
-  const t = useT();
-  if (!calc || calc.maxBid === null) return null;
-  const sum = (keys: string[] | null) =>
-    -calc.waterfall
-      .filter((r) => r.key !== "resale" && r.key !== "profit" && (keys ? keys.includes(r.key) : !PURCHASE.includes(r.key) && !REPAIRS.includes(r.key)))
-      .reduce((a, r) => a + r.amount, 0);
-  const resale = calc.waterfall.find((r) => r.key === "resale")?.amount ?? 0;
-  const profit = calc.waterfall.find((r) => r.key === "profit")?.amount ?? 0;
-  const parts: Part[] = [
-    { key: "purchase", label: t("report.purchase"), value: sum(PURCHASE), color: "var(--foreground)", ink: "var(--card)" },
-    { key: "repairs", label: t("report.repair"), value: sum(REPAIRS), color: "var(--primary)", ink: "var(--card)" },
-    { key: "other", label: t("report.otherCosts"), value: sum(null), color: "var(--muted-foreground)", ink: "var(--card)" },
-    ...(profit > 0 ? [{ key: "profit", label: t("report.profit"), value: profit, color: "var(--go)", ink: "var(--card)" }] : []),
-  ];
-  return (
-    <Card className="rise" style={{ ["--i" as string]: 1 }} data-testid="money-card">
-      <CardHeader>
-        <CardTitle>{t("report.whereMoneyGoes")}</CardTitle>
-        <CardDescription>
-          {t("report.resale")}{" "}
-          <span className="text-foreground font-semibold">
-            <CountTo value={resale} format={formatUsd} />
-          </span>
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <SegmentedBar parts={parts} format={formatUsd} short={shortUsd} ariaLabel={t("report.whereMoneyGoes")} legend={false} />
-        <ul className="divide-y text-sm">
-          {parts.map((p) => (
-            <li key={p.key} className="flex items-center gap-2.5 py-2 first:pt-0 last:pb-0">
-              <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: p.color }} aria-hidden="true" />
-              <span className={cn("flex-1", p.key === "profit" ? "font-medium" : "text-muted-foreground")}>{p.label}</span>
-              <span className="num text-muted-foreground text-xs">{resale ? Math.round((p.value / resale) * 100) : 0}%</span>
-              <span className="num w-20 text-right font-medium">{formatUsd(p.value)}</span>
-            </li>
-          ))}
-        </ul>
-        {profit <= 0 && <p className="text-stop text-sm">{t("report.lossNote", { amount: formatUsd(-profit) })}</p>}
-      </CardContent>
-    </Card>
-  );
-}
-
-/** Profit in the worst, expected and best case at the max bid. */
-function ScenarioCard() {
-  const { calc } = useReport();
-  const t = useT();
-  if (!calc || calc.maxBid === null) return null;
-  const rows: SignedRow[] = (["worst", "expected", "best"] as const).flatMap((k) => {
-    const v = calc.scenarios[k].profitAtMaxBid;
-    return v === null ? [] : [{ key: k, label: t(`domain.scenario.${k}`), value: v, emphasis: k === "expected" }];
-  });
-  if (rows.length === 0) return null;
-  return (
-    <Card className="rise" style={{ ["--i" as string]: 0 }} data-testid="scenario-card">
-      <CardHeader>
-        <CardTitle>{t("report.scenariosAtMax")}</CardTitle>
-        <CardDescription>{t("report.profit")}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SignedBars rows={rows} format={formatUsd} ariaLabel={t("report.scenariosAtMax")} />
-      </CardContent>
-    </Card>
-  );
-}
-
-function sevTone(sev: number): string {
-  return sev > 6 ? "var(--status-critical)" : "var(--status-warning)";
-}
-
-/** The damaged zones at a glance, the repair estimate, and a way into the damage tab. */
-function DamageCard({ onOpenTab }: { onOpenTab?: (tab: string) => void }) {
-  const { view, calc, lineItems } = useReport();
-  const t = useT();
-  const sev = zoneSeverities(view.damage, lineItems);
-  const zones = (Object.entries(sev) as [DamageZone, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
-  const repair = calc?.scenarios.expected.repair ?? null;
-  return (
-    <Card className="rise" style={{ ["--i" as string]: 2 }} data-testid="damage-card">
-      <CardHeader className="flex-row items-start justify-between gap-3">
-        <div className="space-y-1.5">
-          <CardTitle>{t("report.damageCard")}</CardTitle>
-          {repair !== null && (
-            <CardDescription>
-              {t("report.repairEstimate")}{" "}
-              <span className="text-foreground font-semibold">
-                <CountTo value={repair} format={formatUsd} />
-              </span>
-            </CardDescription>
-          )}
-        </div>
-        {onOpenTab && (
-          <Button size="sm" variant="ghost" className="-mt-1 -mr-2 shrink-0" onClick={() => onOpenTab("damage")}>
-            {t("report.damageDetails")} <ArrowRightIcon />
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent>
-        {zones.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t("report.noZones")}</p>
-        ) : (
-          <div className="flex items-start gap-5">
-            <div className="w-20 shrink-0">
-              <DamageZoneMap severities={sev} selected={null} onSelect={() => onOpenTab?.("damage")} compact />
-            </div>
-            <ul className="min-w-0 flex-1 space-y-2.5" aria-label={t("report.damageCard")}>
-              {zones.slice(0, 5).map(([z, n], i) => (
-                <li key={z} className="space-y-1">
-                  <div className="flex items-center justify-between gap-2 text-sm">
-                    <span className="truncate">{t(`report.zone.${z}`)}</span>
-                    <span className="num text-muted-foreground text-xs">{n}/10</span>
-                  </div>
-                  <div className="bg-muted h-1.5 overflow-hidden">
-                    <div className="grow-x h-full" style={{ width: `${n * 10}%`, background: sevTone(n), ["--i" as string]: i }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
 export function OverviewTab({ onOpenTab }: { onOpenTab?: (tab: string) => void }) {
   const { view, calc, marketMissing, assumptions } = useReport();
   const t = useT();
@@ -299,25 +169,35 @@ export function OverviewTab({ onOpenTab }: { onOpenTab?: (tab: string) => void }
   const serious = flags.filter((f) => f.level !== "INFO").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2.5">
       {!marketMissing && (
-        <div className="grid items-start gap-6 xl:grid-cols-2">
-          <ScenarioCard />
-          <MoneyCard />
-        </div>
+        <>
+          <div className="grid items-stretch gap-2.5 xl:grid-cols-2">
+            <RangeTile />
+            <MoneyTile />
+          </div>
+          <BidProfitChart />
+        </>
       )}
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        <DamageCard onOpenTab={onOpenTab} />
-        <Card className="rise" style={{ ["--i" as string]: 3 }}>
-          <CardHeader className="flex-row items-center justify-between">
-            <CardTitle>{t("report.riskFlags")}</CardTitle>
+      <div className="grid items-stretch gap-2.5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <AiPhotosTile onOpenTab={onOpenTab} />
+        <Card tone="paper" className="rise gap-4 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 1 }}>
+          <div className="flex items-center justify-between gap-3">
+            <TileTitle>{t("ov.risksTitle")}</TileTitle>
             {serious > 0 && <Badge variant="caution">{t("report.toCheckN", { n: serious })}</Badge>}
-          </CardHeader>
-          <CardContent>
-            <RiskFlagsList flags={flags} />
-          </CardContent>
+          </div>
+          <RiskFlagsList flags={flags} />
         </Card>
       </div>
+      {!marketMissing && <WhyTile />}
+      {!marketMissing && (
+        <div className="grid items-stretch gap-2.5 xl:grid-cols-2 xl:[&>*:only-child]:col-span-2">
+          <ToGoTile />
+          <ScoreBuiltTile />
+        </div>
+      )}
+      {!marketMissing && <RepairTiles onOpenTab={onOpenTab} />}
+      <MarketTile />
       <PreBidChecklist items={view.checklist} />
       {bullets.length > 0 && (
         <div className="surface bg-card rounded-2xl border px-6 py-2">

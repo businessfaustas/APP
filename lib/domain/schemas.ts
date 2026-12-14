@@ -328,6 +328,8 @@ export const DestinationListingSchema = z.object({
   trim: z.string().nullable(),
   location: z.string().nullable(),
   url: z.string().nullable(),
+  /** The ad's own picture (its og:image), read from the listing page of a known market site. Older reports have none. */
+  photoUrl: z.string().nullable().optional(),
 });
 export type DestinationListing = z.infer<typeof DestinationListingSchema>;
 

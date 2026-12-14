@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardListIcon, SlidersHorizontalIcon } from "lucide-react";
+import { BookOpenIcon, ClipboardListIcon, SlidersHorizontalIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -25,7 +25,9 @@ import { ReportHeader } from "./report-header";
 import { ReportProvider, useReport } from "./report-context";
 import { VerdictBadge } from "./verdict-badge";
 import { LogisticsTab, VehicleTab } from "./vehicle-tab";
+import { TermsList, TermsProvider, useTerms } from "./terms";
 import { WhatIfActions, WhatIfControls, WhatIfHeading } from "./what-if-panel";
+import { cn } from "@/lib/utils";
 
 export function Disclaimer() {
   const t = useT();
@@ -39,6 +41,7 @@ export function Disclaimer() {
 function MobileBar() {
   const { calc, marketMissing } = useReport();
   const t = useT();
+  const terms = useTerms();
   if (!calc || marketMissing) return null;
   return (
     <div className="bg-background/95 fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-20 border-t px-4 py-2 backdrop-blur md:bottom-0 lg:hidden">
@@ -47,6 +50,9 @@ function MobileBar() {
         <div className="text-sm">
           {t("report.max")} <span className="num font-semibold">{calc.maxBid !== null ? formatUsd(calc.maxBid) : "—"}</span>
         </div>
+        <Button size="icon" variant="outline" className="size-8" aria-label={t("ov.termsButton")} onClick={() => terms?.setDrawerOpen(true)}>
+          <BookOpenIcon />
+        </Button>
         <Drawer>
           <DrawerTrigger asChild>
             <Button size="sm" variant="outline">
@@ -71,16 +77,95 @@ function MobileBar() {
   );
 }
 
+/** The side column: the What-if sliders, or the list of terms. */
+function SideRail() {
+  const { view } = useReport();
+  const t = useT();
+  const terms = useTerms();
+  const tab = terms?.tab ?? "whatif";
+  const tabButton = (id: "whatif" | "terms", children: React.ReactNode) => (
+    <button
+      key={id}
+      type="button"
+      role="tab"
+      id={`rail-tab-${id}`}
+      aria-selected={tab === id}
+      aria-controls={`rail-panel-${id}`}
+      onClick={() => terms?.setTab(id)}
+      className={cn(
+        "flex-1 rounded-full px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
+        tab === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+  return (
+    <Card className="sticky top-6 max-h-[calc(100dvh-3rem)] gap-0 overflow-hidden py-0">
+      <div role="tablist" className="bg-surface-2 m-2.5 flex gap-1 rounded-full p-1">
+        {tabButton("whatif", t("ov.railWhatIf"))}
+        {tabButton("terms", t("ov.railTerms"))}
+      </div>
+      {tab === "whatif" ? (
+        <div role="tabpanel" id="rail-panel-whatif" aria-labelledby="rail-tab-whatif" className="flex min-h-0 flex-1 flex-col">
+          <div className="border-y px-5 py-4">
+            <WhatIfHeading />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+            <WhatIfControls actions={false} />
+          </div>
+          {!view.readOnly && (
+            <div className="bg-card border-t px-5 py-4">
+              <WhatIfActions />
+            </div>
+          )}
+        </div>
+      ) : (
+        <div role="tabpanel" id="rail-panel-terms" aria-labelledby="rail-tab-terms" className="min-h-0 flex-1 overflow-y-auto border-t px-5 py-4">
+          <TermsList />
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** The phone's list of terms. */
+function TermsDrawer() {
+  const t = useT();
+  const terms = useTerms();
+  if (!terms) return null;
+  return (
+    <Drawer open={terms.drawerOpen} onOpenChange={terms.setDrawerOpen}>
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>{t("terms.title")}</DrawerTitle>
+          <DrawerDescription>{t("terms.usedHere")}</DrawerDescription>
+        </DrawerHeader>
+        <div className="overflow-y-auto px-4 pb-6">
+          <TermsList />
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 function CompletedReport() {
   const [tab, setTab] = useState("overview");
   const t = useT();
-  const { view } = useReport();
+  return (
+    <TermsProvider>
+      <CompletedReportBody tab={tab} setTab={setTab} t={t} />
+    </TermsProvider>
+  );
+}
+
+function CompletedReportBody({ tab, setTab, t }: { tab: string; setTab: (tab: string) => void; t: ReturnType<typeof useT> }) {
   return (
     <div className="space-y-6 pb-16 lg:pb-0">
       <ReportHeader />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
-          <DealCard />
+          <DealCard onOpenTab={setTab} />
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="gap-5">
               <TabsTrigger value="overview">{t("report.tabOverview")}</TabsTrigger>
@@ -116,22 +201,11 @@ function CompletedReport() {
           <Disclaimer />
         </div>
         <aside className="hidden lg:block">
-          <Card className="sticky top-6 max-h-[calc(100dvh-3rem)] gap-0 overflow-hidden py-0">
-            <div className="border-b px-5 py-4">
-              <WhatIfHeading />
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-              <WhatIfControls actions={false} />
-            </div>
-            {!view.readOnly && (
-              <div className="bg-card border-t px-5 py-4">
-                <WhatIfActions />
-              </div>
-            )}
-          </Card>
+          <SideRail />
         </aside>
       </div>
       <MobileBar />
+      <TermsDrawer />
     </div>
   );
 }

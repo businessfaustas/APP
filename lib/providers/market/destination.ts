@@ -8,6 +8,7 @@ import { destinationMeta, milesToKm } from "@/lib/geo/markets";
 import type { Locale } from "@/lib/i18n/locales";
 
 import { toUsd, usdPerUnit } from "../fx";
+import { listingPhotos } from "./listingPhoto";
 
 export interface DestinationRequest {
   profile: { countryCode: string; currency: string; vatBps: number };
@@ -46,7 +47,7 @@ export async function valueDestinationMarket(req: DestinationRequest): Promise<D
     console.error("Destination market estimate failed", err);
     return null;
   }
-  const fx = await usdPerUnit(currency);
+  const [fx, photos] = await Promise.all([usdPerUnit(currency), listingPhotos(est.listings.map((l) => safeUrl(l.url)))]);
   const usd = (n: number) => applyBps(toUsd(n, fx.usdPerUnit), req.listToSaleBps);
   const notes: string[] = [];
   // These sentences are translated by lib/i18n (gen.market.dest*): keep them free of the country name.
@@ -67,13 +68,14 @@ export async function valueDestinationMarket(req: DestinationRequest): Promise<D
     grounded: est.grounded,
     confidence: est.grounded ? 0.45 : 0.25,
     grossClean: { worst: usd(est.p25), expected: usd(est.p50), best: usd(est.p75) },
-    listings: est.listings.map((l) => ({
+    listings: est.listings.map((l, i) => ({
       price: l.price,
       priceUsd: toUsd(l.price, fx.usdPerUnit),
       mileageKm: l.mileage_km,
       trim: l.trim,
       location: l.location,
       url: safeUrl(l.url),
+      ...(photos[i] ? { photoUrl: photos[i] } : {}),
     })),
     notes,
   };

@@ -5,6 +5,9 @@ vi.mock("@/lib/ai/client", () => ({ generateWebResearch: ai.research, generateSt
 const fx = vi.hoisted(() => ({ usdPerUnit: vi.fn() }));
 vi.mock("../../fx", async () => ({ usdPerUnit: fx.usdPerUnit, toUsd: (n: number, r: number) => Math.round(n * r) }));
 
+// Pictures are read from the ads' pages; tests never go to the network.
+vi.mock("../listingPhoto", () => ({ listingPhotos: async (urls: unknown[]) => urls.map(() => null) }));
+
 const { valueDestinationMarket } = await import("../destination");
 
 const req = {

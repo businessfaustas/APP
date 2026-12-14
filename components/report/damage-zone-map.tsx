@@ -42,12 +42,15 @@ export function DamageZoneMap({
   selected,
   onSelect,
   compact = false,
+  badges,
 }: {
   severities: Partial<Record<DamageZone, number>>;
   selected: DamageZone | null;
   onSelect: (z: DamageZone | null) => void;
   /** Just the car: no undercarriage chip or legend (for small summary cards). */
   compact?: boolean;
+  /** Number the zones instead of printing their severity (the overview ties the numbers to its list of findings). */
+  badges?: Partial<Record<DamageZone, number>>;
 }) {
   const t = useT();
   const under = severities.undercarriage;
@@ -82,7 +85,14 @@ export function DamageZoneMap({
               >
                 <title>{`${t(`report.zone.${s.zone}`)}${sev ? t("report.zoneSeverityShort", { n: sev }) : ""}`}</title>
               </path>
-              {sev ? (
+              {badges?.[s.zone] ? (
+                <g className="pointer-events-none">
+                  <circle cx={s.lx} cy={s.ly} r={11} className="fill-brand" />
+                  <text x={s.lx} y={s.ly} textAnchor="middle" dominantBaseline="central" className="fill-[#111] text-[12px] font-bold">
+                    {badges[s.zone]}
+                  </text>
+                </g>
+              ) : badges ? null : sev ? (
                 <text
                   x={s.lx}
                   y={s.ly}

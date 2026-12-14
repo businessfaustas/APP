@@ -23,17 +23,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { CarVisual } from "@/components/vehicle/car-art";
-import { auctionPhotoUrl, lotVisual } from "@/lib/analysis/visual";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/client";
 import { countdownLabel, damageLabel, keysLabel, runLabel, titleLabel } from "@/lib/i18n/labels";
 import { cn, formatNumber } from "@/lib/utils";
 
 import { useReport } from "./report-context";
+import { Term, type TermKey } from "./terms";
 
 export function ReportHeader() {
-  const { view, calc } = useReport();
+  const { view } = useReport();
   const router = useRouter();
   const t = useT();
   const l = view.listing;
@@ -86,7 +85,7 @@ export function ReportHeader() {
 
   const odoBad = l.odometerBrand === "NOT_ACTUAL" || l.odometerBrand === "EXCEEDS_MECHANICAL_LIMITS";
   const titleBad = l.titleCategory === "NON_REPAIRABLE" || l.titleCategory === "PARTS_ONLY";
-  const specs: { label: string; tone?: "stop" | "caution" | "go" }[] = [
+  const specs: { label: string; tone?: "stop" | "caution" | "go"; term?: TermKey }[] = [
     ...(l.odometer !== null
       ? [
           {
@@ -95,27 +94,22 @@ export function ReportHeader() {
           },
         ]
       : []),
-    { label: titleLabel(t, l.titleCategory), tone: titleBad ? "stop" : l.titleCategory === "CLEAN" ? "go" : undefined },
+    {
+      label: titleLabel(t, l.titleCategory),
+      tone: titleBad ? "stop" : l.titleCategory === "CLEAN" ? "go" : undefined,
+      term: l.titleCategory === "SALVAGE" ? "salvage" : l.titleCategory === "REBUILT" ? "rebuilt" : l.titleCategory === "CLEAN" ? "clean" : undefined,
+    },
     ...(l.primaryDamage ? [{ label: damageLabel(t, l.primaryDamage) }] : []),
     { label: runLabel(t, l.runCondition), tone: l.runCondition === "WONT_START" ? "caution" : undefined },
     { label: keysLabel(t, l.hasKeys), tone: l.hasKeys === false ? "caution" : undefined },
   ];
-
-  const visual = lotVisual({
-    listing: l,
-    vehicle: view.vehicle,
-    damage: view.damage,
-    verdict: calc?.verdict ?? view.calc?.verdict,
-    photo: view.photos.find((p) => !p.url.startsWith("/demo-photos/"))?.url ?? (view.readOnly ? null : auctionPhotoUrl(view.listing?.photoUrls)),
-  });
 
   return (
     <div className="space-y-4">
       <Link href="/app/history" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
         <ChevronLeftIcon className="size-4" /> {t("nav.history")}
       </Link>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-        <CarVisual {...visual} label={title} className="rise aspect-[16/9] w-full shrink-0 rounded-xl border sm:w-[22rem]" />
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end">
         <div className="min-w-0 flex-1 space-y-2.5">
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
             <Badge variant="secondary" className="font-semibold">
@@ -167,7 +161,7 @@ export function ReportHeader() {
                   sp.tone === "go" && "border-go/50 text-go",
                 )}
               >
-                {sp.label}
+                {sp.term ? <Term k={sp.term}>{sp.label}</Term> : sp.label}
               </li>
             ))}
           </ul>

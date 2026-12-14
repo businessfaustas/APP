@@ -5,8 +5,9 @@ import { toast } from "sonner";
 
 import { applyAssumptionPatch, type UserOverrides } from "@/lib/analysis/overrides";
 import type { AnalysisView } from "@/lib/analysis/view";
-import { assumptionsFromSettings, isFrameRuleLine, runAnalysisCalc, type Assumptions } from "@/lib/calc/build";
-import type { CalculationResult } from "@/lib/calc/types";
+import { assumptionsFromSettings, buildCalc, isFrameRuleLine, type Assumptions } from "@/lib/calc/build";
+import { calculate } from "@/lib/calc/calculator";
+import type { CalcInput, CalcSettings, CalculationResult } from "@/lib/calc/types";
 import type { RepairLineItem } from "@/lib/domain/schemas";
 import { useT } from "@/lib/i18n/client";
 
@@ -16,6 +17,8 @@ interface ReportState {
   defaults: Assumptions;
   lineItems: RepairLineItem[];
   calc: CalculationResult | null;
+  /** The engine inputs behind `calc` (for charts that need the profit at other bids). */
+  built: { input: CalcInput; settings: CalcSettings } | null;
   dirty: boolean;
   saving: boolean;
   marketMissing: boolean;
@@ -83,10 +86,11 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
 
   const marketMissing = view.market?.provider === "NONE" && assumptions.mvCleanOverride === null;
 
-  const calc = useMemo(() => {
+  const built = useMemo(() => {
     if (!view.base) return null;
-    return runAnalysisCalc({ ...view.base, lineItems }, assumptions);
+    return buildCalc({ ...view.base, lineItems }, assumptions);
   }, [view.base, lineItems, assumptions]);
+  const calc = useMemo(() => (built ? calculate(built.input, built.settings) : null), [built]);
 
   const savedAssumptions = useMemo(() => applyAssumptionPatch(defaults, saved.assumptions), [defaults, saved.assumptions]);
   const savedLines = saved.lineItems ?? originalLines;
@@ -158,6 +162,7 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
     defaults,
     lineItems,
     calc,
+    built,
     dirty,
     saving,
     marketMissing,
