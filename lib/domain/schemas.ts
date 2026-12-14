@@ -293,6 +293,8 @@ export const CompSchema = z.object({
   sellerType: z.enum(["dealer", "private", "unknown"]),
   daysOnMarket: z.number().int().nullable(),
   url: z.string().nullable(),
+  /** A picture of the car, when the data source gives one (MarketCheck does); otherwise read from the ad's page when it is looked at. */
+  photoUrl: z.string().nullish(),
   city: z.string().nullable(),
   state: z.string().nullable(),
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ExternalLinkIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -87,14 +88,35 @@ function siteOf(url: string | null): string | null {
   }
 }
 
+/**
+ * The ad's own picture: the one the data came with, else the one on the ad's page, read when the card is shown (see the ad-photo route).
+ * Until it arrives, or when the site gives none, the card draws the car.
+ */
+function useAdPhoto(ad: Ad): string | null {
+  const { view } = useReport();
+  const lookup = !ad.photo && ad.url !== null && !view.readOnly;
+  const { data } = useQuery({
+    queryKey: ["ad-photo", view.id, ad.url],
+    enabled: lookup,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => {
+      const res = await fetch(`/api/analyses/${view.id}/ad-photo?u=${encodeURIComponent(ad.url ?? "")}`);
+      return res.ok ? ((await res.json()) as { photo: string | null }).photo : null;
+    },
+  });
+  return httpsOnly(ad.photo ?? data);
+}
+
 /** One ad as a card: its picture (or the car drawn), what it asks, mileage and place, and a link to the ad itself. */
 function AdCard({ ad, visual, label }: { ad: Ad; visual: ReturnType<typeof lotVisual>; label: string }) {
   const t = useT();
   const site = siteOf(ad.url);
+  const photo = useAdPhoto(ad);
   return (
     <li className="bg-muted overflow-hidden rounded-[1.25rem]">
       <div className="relative">
-        <CarVisual photo={ad.photo} body={visual.body} paint={visual.paint} seed={`${visual.seed} ${ad.key}`} label={label} className="aspect-[4/3] w-full" />
+        <CarVisual photo={photo} body={visual.body} paint={visual.paint} seed={`${visual.seed} ${ad.key}`} label={label} className="aspect-[4/3] w-full" />
         <span className="absolute top-2.5 left-2.5 rounded-full bg-[#f3f2ee] px-2.5 py-0.5 text-[0.7rem] font-semibold text-[#111]">
           {t(`ov.mk.${ad.tag}`)}
         </span>
@@ -224,7 +246,7 @@ export function MarketTile() {
           mileage: item.mileage === null ? null : t("ov.mk.mi", { n: formatNumber(item.mileage) }),
           where: [item.year, item.trim, [item.city, item.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || null,
           url: httpsOnly(item.url),
-          photo: null,
+          photo: httpsOnly(item.photoUrl),
         })),
       });
     }

@@ -28,7 +28,8 @@ export const generated = {
       ODOMETER_INCONSISTENT: { title: "Odometer rollback suspected", detail: "A later odometer record is lower than an earlier one." },
       HISTORY_UNAVAILABLE: {
         title: "No title history checked",
-        detail: "Add a VinAudit key for NMVTIS title/odometer history, or check NICB VINCheck for free.",
+        detail:
+          "Not checked for this report. Run the VIN through Carfax or AutoCheck, or the free NICB VINCheck, to see earlier total losses and odometer readings.",
       },
       AIRBAGS_DEPLOYED: { title: "Airbags deployed", detail: "Airbag deployment visible." },
       DOES_NOT_START: { title: "Doesn't start", detail: "Assume engine, electrical or transmission problems until proven otherwise." },

@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScoreGauge } from "@/components/dashboard/charts";
 import { TileTitle } from "@/components/dashboard/widgets";
+import { FitText } from "@/components/fit-text";
 import { CountTo } from "@/components/motion/count-to";
 import type { CalculationResult } from "@/lib/calc/types";
 import { useT } from "@/lib/i18n/client";
@@ -163,12 +164,12 @@ function MarketMissing() {
   );
 }
 
-export function DealCard({ onOpenTab }: { onOpenTab?: (tab: string) => void }) {
+export function DealCard() {
   const { calc, view, assumptions, marketMissing } = useReport();
   if (marketMissing) return <MarketMissing />;
   if (!calc) return null;
   const currentBid = assumptions.currentBidOverride ?? view.base?.currentBid ?? null;
-  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto onOpenTab={onOpenTab} />} />;
+  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto />} />;
 }
 
 const VERDICT_FILL = { GO: "var(--go-fill)", BE_CAUTIOUS: "var(--caution-fill)", WALK_AWAY: "var(--stop-fill)" } as const;
@@ -251,9 +252,9 @@ function VerdictTile({ calc, reasons }: { calc: CalculationResult; reasons: numb
         <VIcon aria-hidden="true" className="size-6" />
       </div>
       <div className="space-y-4">
-        <div className="display text-[3rem] leading-[0.95] uppercase sm:text-[3.6rem]" data-testid="verdict-badge" data-verdict={calc.verdict}>
+        <FitText className="display text-[3rem] leading-[0.95] uppercase sm:text-[3.6rem]" data-testid="verdict-badge" data-verdict={calc.verdict}>
           {t(`domain.verdict.${calc.verdict}`)}
-        </div>
+        </FitText>
         {reasons > 0 && calc.verdictReasons.length > 0 && (
           <ul className="space-y-1.5 text-sm leading-snug font-medium" aria-label={t("report.whyVerdict")}>
             {calc.verdictReasons.slice(0, reasons).map((r) => (

@@ -69,6 +69,7 @@ async function marketcheckComps(req: MarketRequest): Promise<{ comps: Comp[]; wi
           sellerType: l.seller_type === "private" ? "private" : "dealer",
           daysOnMarket: num(l.dom) !== null ? Math.round(num(l.dom)!) : null,
           url: typeof l.vdp_url === "string" ? l.vdp_url : null,
+          photoUrl: firstHttpsPhoto((l.media as Json | undefined)?.photo_links),
           city: typeof dealer.city === "string" ? dealer.city : null,
           state: typeof dealer.state === "string" ? dealer.state : null,
         };
@@ -104,6 +105,10 @@ async function vinAuditMarket(req: MarketRequest): Promise<{ p25: number; p50: n
     p75: Math.round(num(prices.above) ?? mean + 0.674 * stdev),
     count: Math.round(num(json.count) ?? 0),
   };
+}
+
+function firstHttpsPhoto(links: unknown): string | null {
+  return Array.isArray(links) ? (links.find((u): u is string => typeof u === "string" && /^https:\/\//i.test(u)) ?? null) : null;
 }
 
 /** A listing the AI read on the web, as a comp. Only https links are kept. */

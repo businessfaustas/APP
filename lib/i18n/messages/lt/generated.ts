@@ -35,7 +35,8 @@ export const generated: Pick<Messages, "gen"> = {
       ODOMETER_INCONSISTENT: { title: "Įtariamas ridos atsukimas", detail: "Vėlesnis ridos įrašas mažesnis nei ankstesnis." },
       HISTORY_UNAVAILABLE: {
         title: "Dokumentų istorija netikrinta",
-        detail: "Pridėkite VinAudit raktą NMVTIS dokumentų ir ridos istorijai arba nemokamai pasitikrinkite NICB VINCheck.",
+        detail:
+          "Šioje ataskaitoje netikrinta. Patikrinkite VIN per Carfax ar AutoCheck arba nemokamai per NICB VINCheck – pamatysite ankstesnius pripažinimus visiška žala ir ridos rodmenis.",
       },
       AIRBAGS_DEPLOYED: { title: "Išsiskleidusios oro pagalvės", detail: "Matyti išsiskleidusios oro pagalvės." },
       DOES_NOT_START: { title: "Neužsiveda", detail: "Kol neįrodyta kitaip, laikykite, kad yra variklio, elektros ar pavarų dėžės gedimų." },

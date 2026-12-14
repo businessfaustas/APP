@@ -199,7 +199,8 @@ export function deriveFlags(i: FlagInputs): RiskFlag[] {
       code: "HISTORY_UNAVAILABLE",
       level: "INFO",
       title: "No title history checked",
-      detail: "Add a VinAudit key for NMVTIS title/odometer history, or check NICB VINCheck for free.",
+      detail:
+        "Not checked for this report. Run the VIN through Carfax or AutoCheck, or the free NICB VINCheck, to see earlier total losses and odometer readings.",
       source: "SYSTEM",
     });
   }

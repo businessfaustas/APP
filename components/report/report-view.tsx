@@ -1,7 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { BookOpenIcon, ClipboardListIcon, SlidersHorizontalIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  CalculatorIcon,
+  CarFrontIcon,
+  ClipboardListIcon,
+  LayoutDashboardIcon,
+  RouteIcon,
+  ScanSearchIcon,
+  SlidersHorizontalIcon,
+  TrendingUpIcon,
+  WrenchIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -149,6 +160,22 @@ function TermsDrawer() {
   );
 }
 
+/** The report's sections. A filled bar with an icon on each, the current one in orange: it has to be obvious that these are tabs. */
+const REPORT_TABS = [
+  { value: "overview", label: "report.tabOverview", Icon: LayoutDashboardIcon },
+  { value: "damage", label: "report.tabDamage", Icon: ScanSearchIcon },
+  { value: "repair", label: "report.tabRepair", Icon: WrenchIcon },
+  { value: "market", label: "report.tabMarket", Icon: TrendingUpIcon },
+  { value: "costs", label: "report.tabCosts", Icon: CalculatorIcon },
+  { value: "vehicle", label: "report.tabVehicle", Icon: CarFrontIcon },
+  { value: "logistics", label: "report.tabLogistics", Icon: RouteIcon },
+] as const;
+
+const TAB_LIST =
+  "bg-surface-2 border-foreground/20 h-auto w-full gap-1.5 rounded-[1.4rem] border-2 p-1.5 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.6)] snap-x pr-8 sm:pr-1.5";
+const TAB =
+  "text-foreground/80 hover:bg-foreground/10 hover:text-foreground data-[state=active]:bg-brand data-[state=active]:text-[#111] data-[state=active]:shadow-sm h-11 snap-start gap-1.5 rounded-2xl px-3.5 text-[0.92rem] font-semibold [&_svg]:size-[1.1rem] [&_svg]:opacity-100";
+
 function CompletedReport() {
   const [tab, setTab] = useState("overview");
   const t = useT();
@@ -165,16 +192,15 @@ function CompletedReportBody({ tab, setTab, t }: { tab: string; setTab: (tab: st
       <ReportHeader />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6">
-          <DealCard onOpenTab={setTab} />
+          <DealCard />
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="gap-5">
-              <TabsTrigger value="overview">{t("report.tabOverview")}</TabsTrigger>
-              <TabsTrigger value="damage">{t("report.tabDamage")}</TabsTrigger>
-              <TabsTrigger value="repair">{t("report.tabRepair")}</TabsTrigger>
-              <TabsTrigger value="market">{t("report.tabMarket")}</TabsTrigger>
-              <TabsTrigger value="costs">{t("report.tabCosts")}</TabsTrigger>
-              <TabsTrigger value="vehicle">{t("report.tabVehicle")}</TabsTrigger>
-              <TabsTrigger value="logistics">{t("report.tabLogistics")}</TabsTrigger>
+            <TabsList className={TAB_LIST} aria-label={t("report.tabsAria")}>
+              {REPORT_TABS.map(({ value, label, Icon }) => (
+                <TabsTrigger key={value} value={value} className={TAB}>
+                  <Icon aria-hidden="true" />
+                  {t(label)}
+                </TabsTrigger>
+              ))}
             </TabsList>
             <TabsContent value="overview">
               <OverviewTab onOpenTab={setTab} />

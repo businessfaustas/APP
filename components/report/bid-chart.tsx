@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { TileTitle } from "@/components/dashboard/widgets";
 import { Card } from "@/components/ui/card";
 import { profitAtBid } from "@/lib/calc/insights";
 import type { ScenarioKey } from "@/lib/calc/types";
 import { useT } from "@/lib/i18n/client";
-import { formatUsd, shortUsd } from "@/lib/utils";
+import { cn, formatUsd, shortUsd } from "@/lib/utils";
 
 import { useReport } from "./report-context";
 import { Term } from "./terms";
 
 const SERIES: { key: ScenarioKey; color: string; width: number }[] = [
-  { key: "best", color: "var(--go-fill)", width: 2.5 },
+  { key: "best", color: "var(--go-fill)", width: 2.25 },
   { key: "expected", color: "var(--foreground)", width: 3.5 },
-  { key: "worst", color: "var(--stop-fill)", width: 2.5 },
+  { key: "worst", color: "var(--stop-fill)", width: 2.25 },
 ];
 
-const H = 300;
-const M = { l: 50, r: 14, t: 58, b: 30 };
+const H = 320;
+const M = { l: 46, r: 14, t: 58, b: 32 };
 const STEPS = 60;
 
 /** A round step that gives about `n` ticks over `span`. */
@@ -38,6 +38,7 @@ export function BidProfitChart() {
   const { calc, built } = useReport();
   const t = useT();
   const box = useRef<HTMLDivElement>(null);
+  const uid = useId().replace(/\W/g, "");
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState<number | null>(null);
 
@@ -103,6 +104,16 @@ export function BidProfitChart() {
     return { ...m, labelW, left, row };
   });
 
+  const line = (ys: number[]) => xs.map((x, i) => `${i === 0 ? "M" : "L"}${sx(x).toFixed(1)},${sy(ys[i] ?? 0).toFixed(1)}`).join(" ");
+  const bestYs = lines.find((l) => l.key === "best")?.ys ?? [];
+  const worstYs = lines.find((l) => l.key === "worst")?.ys ?? [];
+  const ribbon = `${line(bestYs)} ${xs
+    .map((x, i) => [x, worstYs[i] ?? 0] as const)
+    .reverse()
+    .map(([x, y]) => `L${sx(x).toFixed(1)},${sy(y).toFixed(1)}`)
+    .join(" ")} Z`;
+  const safeToMax = calc.comfortBid !== null && calc.comfortBid < maxBid ? { from: calc.comfortBid, to: maxBid } : null;
+
   const pick = (clientX: number, rect: DOMRect) => {
     const x = ((clientX - rect.left - M.l) / pw) * xMax;
     const i = Math.round(Math.min(Math.max(x, 0), xMax) / (xMax / STEPS));
@@ -131,6 +142,27 @@ export function BidProfitChart() {
       </ul>
       <div ref={box} className="relative -mx-1 select-none" style={{ height: H }}>
         <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} role="img" aria-label={t("ov.chartAria")} className="block overflow-visible">
+          <defs>
+            {/* the spread between the best and the worst case: green at the top, red at the bottom */}
+            <linearGradient id={`${uid}-band`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={M.t} y2={H - M.b}>
+              <stop offset="0" stopColor="var(--go-fill)" stopOpacity="0.2" />
+              <stop offset="1" stopColor="var(--stop-fill)" stopOpacity="0.2" />
+            </linearGradient>
+            <linearGradient id={`${uid}-zone`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={M.t} y2={H - M.b}>
+              <stop offset="0" stopColor="var(--brand)" stopOpacity="0.11" />
+              <stop offset="1" stopColor="var(--brand)" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+          {safeToMax && (
+            <rect
+              x={sx(safeToMax.from)}
+              y={M.t}
+              width={Math.max(0, sx(safeToMax.to) - sx(safeToMax.from))}
+              height={H - M.b - M.t}
+              rx={6}
+              fill={`url(#${uid}-zone)`}
+            />
+          )}
           {ticks.map((v) => (
             <g key={v}>
               <line
@@ -139,10 +171,15 @@ export function BidProfitChart() {
                 y1={sy(v)}
                 y2={sy(v)}
                 stroke="var(--foreground)"
-                strokeOpacity={v === 0 ? 0.55 : 0.1}
-                strokeDasharray={v === 0 ? undefined : "2 4"}
+                strokeOpacity={v === 0 ? 0.5 : 0.07}
+                strokeWidth={v === 0 ? 1.25 : 1}
               />
-              <text x={M.l - 8} y={sy(v) + 4} textAnchor="end" className="fill-muted-foreground num text-[11px]">
+              <text
+                x={M.l - 10}
+                y={sy(v) + 4}
+                textAnchor="end"
+                className={cn("num text-[11px]", v === 0 ? "fill-foreground font-semibold" : "fill-muted-foreground")}
+              >
                 {shortUsd(v)}
               </text>
             </g>
@@ -163,11 +200,13 @@ export function BidProfitChart() {
               <line
                 x1={sx(m.x)}
                 x2={sx(m.x)}
-                y1={M.t - 6 - (2 - m.row) * 0}
+                y1={M.t - 6}
                 y2={H - M.b}
                 stroke={m.color}
-                strokeWidth={m.key === "max" ? 2 : 1.5}
-                strokeDasharray={m.key === "max" ? undefined : "4 4"}
+                strokeOpacity={m.key === "max" ? 1 : 0.7}
+                strokeWidth={m.key === "max" ? 2 : 1.25}
+                strokeLinecap="round"
+                strokeDasharray={m.key === "max" ? undefined : "1 5"}
               />
               <rect x={m.left} y={4 + m.row * 17} width={m.labelW} height={15} rx={7.5} fill={m.color} />
               <text
@@ -181,20 +220,27 @@ export function BidProfitChart() {
               </text>
             </g>
           ))}
+          <path d={ribbon} fill={`url(#${uid}-band)`} />
           {lines.map((l) => (
-            <polyline
+            <path
               key={l.key}
+              className="draw"
+              pathLength={1}
+              d={line(l.ys)}
               fill="none"
               stroke={l.color}
               strokeWidth={l.width}
               strokeLinecap="round"
               strokeLinejoin="round"
-              points={xs.map((x, i) => `${sx(x).toFixed(1)},${sy(l.ys[i] ?? 0).toFixed(1)}`).join(" ")}
+              style={{ filter: `drop-shadow(0 0 ${l.key === "expected" ? 7 : 4}px color-mix(in oklab, ${l.color} 55%, transparent))` }}
             />
           ))}
-          <line x1={sx(bid)} x2={sx(bid)} y1={M.t} y2={H - M.b} stroke="var(--foreground)" strokeOpacity={0.5} />
+          <line x1={sx(bid)} x2={sx(bid)} y1={M.t} y2={H - M.b} stroke="var(--foreground)" strokeOpacity={0.35} strokeWidth={1.5} strokeLinecap="round" />
           {SERIES.map((s) => (
-            <circle key={s.key} cx={sx(bid)} cy={sy(at(s.key))} r={5} fill={s.color} stroke="var(--card)" strokeWidth={2} />
+            <g key={s.key}>
+              <circle cx={sx(bid)} cy={sy(at(s.key))} r={11} fill={s.color} fillOpacity={0.2} />
+              <circle cx={sx(bid)} cy={sy(at(s.key))} r={5.5} fill={s.color} stroke="var(--card)" strokeWidth={2.5} />
+            </g>
           ))}
           <rect
             x={M.l}

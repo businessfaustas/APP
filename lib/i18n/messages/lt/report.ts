@@ -95,6 +95,7 @@ export const report: Pick<Messages, "report"> = {
     tabCosts: "Išlaidos ir pelnas",
     tabVehicle: "Automobilis",
     tabLogistics: "Logistika",
+    tabsAria: "Ataskaitos skyriai",
     failedTitle: "Analizė nepavyko",
     unknownError: "Nežinoma klaida.",
     refunded: "Kreditas grąžintas.",
@@ -401,7 +402,8 @@ export const report: Pick<Messages, "report"> = {
     odometerEvent: "Rida {n} mi",
     historySource: "Šaltinis: {provider}.",
     nmvtisNote: "NMVTIS duomenys gaunami iš valstijų registracijos įstaigų, draudikų ir laužynų. Juose gali būti ne visi įvykiai, ir jie nepakeičia apžiūros.",
-    noHistory: "Istorijos šaltinis nesukonfigūruotas. Pridėkite VinAudit raktą NMVTIS dokumentų ir ridos istorijai.",
+    noHistory:
+      "Dokumentų ir ridos istorija į šią ataskaitą neįtraukta. Prieš statydami patikrinkite VIN istorijos paslaugoje (Carfax, AutoCheck arba nemokamas NICB VINCheck) – pamatysite ankstesnius pripažinimus visiška žala ir ridos rodmenis.",
     vehicleClass: {
       economy: "Ekonominė",
       mainstream: "Vidutinė",

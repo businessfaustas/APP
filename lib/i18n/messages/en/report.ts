@@ -96,6 +96,7 @@ export const report = {
     tabCosts: "Costs & profit",
     tabVehicle: "Vehicle",
     tabLogistics: "Logistics",
+    tabsAria: "Report sections",
     failedTitle: "The analysis failed",
     unknownError: "Unknown error.",
     refunded: "Your credit was refunded.",
@@ -398,7 +399,8 @@ export const report = {
     historySource: "Source: {provider}.",
     nmvtisNote:
       "NMVTIS data comes from state titling agencies, insurers and salvage/junk yards. It may not include every event, and it isn't a substitute for an inspection.",
-    noHistory: "No history provider is configured. Add a VinAudit key for NMVTIS title and odometer history.",
+    noHistory:
+      "Title and odometer history is not part of this report. Before you bid, run the VIN through a history service (Carfax, AutoCheck or the free NICB VINCheck) to see earlier total losses and odometer readings.",
     vehicleClass: { economy: "Economy", mainstream: "Mainstream", premium: "Premium", luxury: "Luxury", truck_suv: "Truck / large SUV", ev: "Electric" },
     // logistics
     yard: "Yard",
