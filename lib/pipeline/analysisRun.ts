@@ -46,6 +46,7 @@ import { loadPhotosForVision, storeListingPhotos } from "@/lib/storage/photos";
 import { llmClassifyTitle } from "@/lib/ai/prompts/extractListing";
 
 import { assemble } from "./assemble";
+import { runClock } from "./clock";
 import { cached, cacheGet, cacheSet, TTL } from "./cache";
 import { usableOdometer } from "./odometer";
 import { InputPayloadSchema } from "./types";
@@ -58,8 +59,19 @@ export const inlineRunner: StepRunner = { run: (_name, fn) => fn() };
 
 const json = (v: unknown) => v as Prisma.InputJsonValue;
 
+/** The run was failed from outside (it had stopped moving, and its credit was returned): nothing may continue it. */
+class RunStoppedError extends Error {
+  constructor() {
+    super("The analysis was stopped.");
+  }
+}
+
 async function progress(id: string, step: string, pct: number): Promise<void> {
-  await prisma.analysis.update({ where: { id }, data: { status: "RUNNING", currentStep: step, progress: pct } });
+  const res = await prisma.analysis.updateMany({
+    where: { id, status: { in: ["QUEUED", "RUNNING"] } },
+    data: { status: "RUNNING", currentStep: step, progress: pct },
+  });
+  if (res.count === 0) throw new RunStoppedError();
 }
 
 function vehicleLabel(l: NormalizedListing): string {
@@ -98,6 +110,7 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
         }
       }),
   };
+  const clock = runClock();
   const a = await prisma.analysis.findUnique({ where: { id: analysisId } });
   if (!a || a.status === "COMPLETED" || a.status === "FAILED") return;
 
@@ -293,7 +306,9 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
           const key = `vision:v${VISION_PROMPT_VERSION}:${modelId("vision")}:${createHash("sha256")
             .update(photos.map((p) => p.sha256).join(","))
             .digest("hex")}${languageCacheSuffix(locale)}`;
-          const damage = await cached(key, TTL.days(30), () => runVisionAudit({ listing, photos, analysisId, locale }));
+          const damage = await cached(key, TTL.days(30), () =>
+            runVisionAudit({ listing, photos, analysisId, locale, budgetMs: clock.allow(230_000, 110_000, 60_000) }),
+          );
           return { damage, fromPhotos: true, provider: `AI vision (${modelId("vision")})`, isDemo: false, note: `${photos.length} photos` };
         } catch (err) {
           console.error("Vision audit failed", err);
@@ -415,9 +430,12 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
                 // the Baltic parts shops are read when the car is repaired there
                 countryCode: exportProfile?.countryCode ?? null,
                 analysisId,
+                budgetMs: clock.allow(75_000, 60_000),
               })
           : null,
-        aiPrices: features.ai() ? (parts) => llmEstimatePartPrices({ vehicle: vehicleLabel(listing), parts, analysisId }) : null,
+        aiPrices: features.ai()
+          ? (parts) => llmEstimatePartPrices({ vehicle: vehicleLabel(listing), parts, analysisId, budgetMs: clock.allow(100_000, 30_000, 15_000) })
+          : null,
       });
     });
     sources.repair = {
@@ -479,16 +497,17 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
     const narrative = await step.run("narrate", async () => {
       await progress(analysisId, "narrate", 95);
       const args = { calc: calcOut.calc, currentBid: listing.currentBid, flags: calcOut.flags, checklist: calcOut.checklist };
-      if (demoFixture || !features.ai()) return { text: templateNarrative(args), source: "TEMPLATE" as const };
-      return writeNarrative({ ...args, vehicle: vehicleLabel(listing), analysisId, locale });
+      // too little time left for the model to answer: the template text is always there
+      if (demoFixture || !features.ai() || clock.left() < 30_000) return { text: templateNarrative(args), source: "TEMPLATE" as const };
+      return writeNarrative({ ...args, vehicle: vehicleLabel(listing), analysisId, locale, timeoutMs: clock.allow(60_000, 10_000, 10_000) });
     });
     sources.narrative = { provider: narrative.source === "AI" ? "AI summary" : "Template", isDemo: Boolean(demoFixture), ok: true, note: null };
 
     // ── 7. Finalize ─────────────────────────────────────────────────────────
     await step.run("finalize", async () => {
       const cost = await analysisAiCost(analysisId);
-      await prisma.analysis.update({
-        where: { id: analysisId },
+      const done = await prisma.analysis.updateMany({
+        where: { id: analysisId, status: { in: ["QUEUED", "RUNNING"] } }, // not one that was failed (and refunded) meanwhile
         data: {
           narrative: narrative.text,
           dataSources: json(sources),
@@ -500,9 +519,11 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
           aiModel: visionResult.fromPhotos && !demoFixture ? modelId("vision") : null,
         },
       });
+      if (done.count === 0) throw new RunStoppedError();
       return true;
     });
   } catch (err) {
+    if (err instanceof RunStoppedError) return; // it was failed from outside; it is not ours to fail again or to refund twice
     console.error(`Analysis ${analysisId} failed`, err);
     await prisma.analysis.update({
       where: { id: analysisId },

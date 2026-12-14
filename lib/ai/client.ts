@@ -155,20 +155,25 @@ export async function generatePlainText(args: {
   instructions: string;
   prompt: string;
   analysisId?: string | null;
+  /** Shorter than the usual limit for the kind of model. */
+  timeoutMs?: number;
 }): Promise<string> {
   if (!features.ai()) throw new AiUnavailableError();
   const model = languageModel(args.kind);
   const prompt = capMessages([{ role: "user", content: args.prompt }])[0]!.content as string;
-  const result = await guarded(args.kind, (abortSignal) =>
-    generateText({
-      model,
-      instructions: `${args.instructions}\n${UNTRUSTED_NOTICE}`,
-      prompt,
-      maxOutputTokens: 1200,
-      temperature: 0.2,
-      maxRetries: 2,
-      abortSignal,
-    }),
+  const result = await guarded(
+    args.kind,
+    (abortSignal) =>
+      generateText({
+        model,
+        instructions: `${args.instructions}\n${UNTRUSTED_NOTICE}`,
+        prompt,
+        maxOutputTokens: 1200,
+        temperature: 0.2,
+        maxRetries: 2,
+        abortSignal,
+      }),
+    Math.min(TIMEOUT_MS[args.kind], args.timeoutMs ?? TIMEOUT_MS[args.kind]),
   );
   await recordAiUsage({
     analysisId: args.analysisId ?? null,

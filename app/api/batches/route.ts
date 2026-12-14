@@ -8,6 +8,9 @@ import { RATE_LIMITS } from "@/lib/billing/plans";
 import { prisma } from "@/lib/db/prisma";
 import { getLocale } from "@/lib/i18n/server";
 
+/** The analysis runs after the response is sent, inside this route's time limit, so it gets the longest one the plan allows. */
+export const maxDuration = 300;
+
 const BatchSchema = z.object({
   name: z.string().max(80).nullish(),
   inputs: z.array(z.string().min(5).max(2000)).min(1).max(RATE_LIMITS.batchMax),

@@ -5,6 +5,9 @@ import { handleApiError, json, unauthorized } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth/session";
 import { ManualListingSchema } from "@/lib/pipeline/types";
 
+/** The analysis runs after the response is sent, inside this route's time limit, so it gets the longest one the plan allows. */
+export const maxDuration = 300;
+
 const ResumeSchema = z.object({
   text: z.string().max(60_000).nullish(),
   manual: ManualListingSchema.nullish(),

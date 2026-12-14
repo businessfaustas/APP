@@ -1,5 +1,6 @@
 import "server-only";
 
+import { failStaleAnalyses } from "@/lib/analysis/stale";
 import { refundAnalysis } from "@/lib/billing/credits";
 import { env, features } from "@/lib/config/env";
 import { prisma } from "@/lib/db/prisma";
@@ -68,6 +69,8 @@ export async function runMaintenance(now: Date = new Date()): Promise<Record<str
     await refundAnalysis(a.id);
   }
 
+  const interrupted = await failStaleAnalyses({}, now);
+
   const cutoff = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
   const oldListings = await prisma.listing.findMany({
     where: { fetchedAt: { lt: cutoff }, photos: { some: { storagePath: { not: null } } } },
@@ -81,5 +84,5 @@ export async function runMaintenance(now: Date = new Date()): Promise<Record<str
 
   const caches = await prisma.apiCache.deleteMany({ where: { expiresAt: { lt: now } } });
   const hits = await prisma.rateLimitHit.deleteMany({ where: { createdAt: { lt: dayAgo } } });
-  return { expired: stale.length, photoSetsDeleted: oldListings.length, cachesPruned: caches.count, rateLimitPruned: hits.count };
+  return { expired: stale.length, interrupted, photoSetsDeleted: oldListings.length, cachesPruned: caches.count, rateLimitPruned: hits.count };
 }

@@ -5,6 +5,9 @@ import { prisma } from "@/lib/db/prisma";
 import { getLocale } from "@/lib/i18n/server";
 import { InputPayloadSchema } from "@/lib/pipeline/types";
 
+/** The analysis runs after the response is sent, inside this route's time limit, so it gets the longest one the plan allows. */
+export const maxDuration = 300;
+
 /** Starts a fresh analysis with the same input (re-fetches the listing, re-runs every step). */
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();

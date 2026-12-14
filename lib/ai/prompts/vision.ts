@@ -80,6 +80,8 @@ export async function runVisionAudit(args: {
   analysisId: string;
   /** Language of the free-text fields (default English). */
   locale?: Locale;
+  /** The time all attempts together may take. */
+  budgetMs?: number;
 }): Promise<DamageAssessment> {
   const content: Extract<ModelMessage, { role: "user" }>["content"] = [
     { type: "text", text: `Listing metadata:\n${listingContext(args.listing)}\n\nThere are ${args.photos.length} photos.` },
@@ -97,6 +99,7 @@ export async function runVisionAudit(args: {
     instructions: visionInstructions(args.locale),
     messages: [{ role: "user", content }],
     analysisId: args.analysisId,
+    budgetMs: args.budgetMs,
     maxOutputTokens: 12000,
   });
 }

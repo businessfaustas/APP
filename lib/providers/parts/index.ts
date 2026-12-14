@@ -55,14 +55,23 @@ const SHOP_AI_PAGES = 6;
  * back to its reference prices for that one.
  */
 export async function marketPartPrices(
-  args: { vehicle: VehicleRef; parts: { index: number; name: string }[]; countryCode?: string | null; analysisId?: string | null },
+  args: {
+    vehicle: VehicleRef;
+    parts: { index: number; name: string }[];
+    countryCode?: string | null;
+    analysisId?: string | null;
+    /** Overrides how long the whole lookup may take (the analysis passes what its time limit leaves). */
+    budgetMs?: number;
+  },
   deps: PartsMarketDeps = defaultDeps(),
 ): Promise<(MarketPartPrice & { index: number })[]> {
   const retrievedAt = deps.now().toISOString();
   const results: (MarketPartPrice & { index: number })[] = [];
   const queue = [...args.parts];
   const country = args.countryCode?.toUpperCase() ?? null;
-  const deadline = Date.now() + SHOP_BUDGET_MS;
+  const budgetMs = args.budgetMs ?? deps.budgetMs ?? TOTAL_BUDGET_MS;
+  if (budgetMs < 5_000 && args.budgetMs !== undefined) return []; // no time left to read anything: every part is priced from the reference table
+  const deadline = Date.now() + Math.min(SHOP_BUDGET_MS, budgetMs);
   const aiLeft = { n: SHOP_AI_PAGES };
   const shopParts = new Set(args.parts.slice(0, SHOP_PARTS).map((p) => p.index));
 
@@ -89,7 +98,6 @@ export async function marketPartPrices(
     }
   }
 
-  const budgetMs = deps.budgetMs ?? TOTAL_BUDGET_MS;
   const hardDeadline = Date.now() + budgetMs;
   const workers = Promise.all(
     Array.from({ length: Math.min(POOL, queue.length) }, async () => {

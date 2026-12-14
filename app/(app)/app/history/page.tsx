@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CarVisual } from "@/components/vehicle/car-art";
+import { failStaleAnalyses } from "@/lib/analysis/stale";
 import { lotPhoto, lotVisual } from "@/lib/analysis/visual";
 import { requireUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
@@ -25,6 +26,7 @@ const FILTERS = ["all", "GO", "BE_CAUTIOUS", "WALK_AWAY"] as const;
 
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<{ verdict?: string; page?: string }> }) {
   const user = await requireUser();
+  await failStaleAnalyses({ userId: user.id });
   const sp = await searchParams;
   const t = await getT();
   const VERDICTS = ["GO", "BE_CAUTIOUS", "WALK_AWAY"] as const;

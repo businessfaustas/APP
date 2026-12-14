@@ -155,6 +155,7 @@ export const generated = {
       noIdentityText: "We couldn't find the VIN or year/make/model in that text. Add them in the form below.",
       needDamage: "Add the damage details (primary damage) or photos so we can estimate repairs — or paste the full listing text.",
       generic: "Paste the listing text or fill in the vehicle details to continue.",
+      interrupted: "The analysis was interrupted before it finished.",
       timedOut: "Timed out waiting for listing details.",
       thisSite: "This site",
     },

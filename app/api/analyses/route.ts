@@ -7,6 +7,9 @@ import { prisma } from "@/lib/db/prisma";
 import { getLocale } from "@/lib/i18n/server";
 import { ManualListingSchema } from "@/lib/pipeline/types";
 
+/** The analysis runs after the response is sent, inside this route's time limit, so it gets the longest one the plan allows. */
+export const maxDuration = 300;
+
 const CreateSchema = z.object({
   input: z.string().max(60_000).default(""),
   mode: z.enum(["auto", "MANUAL"]).default("auto"),

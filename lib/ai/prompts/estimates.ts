@@ -36,6 +36,7 @@ export async function llmEstimatePartPrices(args: {
   vehicle: string;
   parts: { index: number; name: string; kind: "PART" | "SUBLET" }[];
   analysisId: string;
+  budgetMs?: number;
 }): Promise<PartPriceEstimate[]> {
   if (args.parts.length === 0) return [];
   const r = await generateStructured({
@@ -56,6 +57,7 @@ Ranges should reflect normal market spread, not extremes.`,
     ],
     analysisId: args.analysisId,
     maxOutputTokens: 3000,
+    budgetMs: args.budgetMs,
   });
   return r.parts.map((p) => ({ index: p.index, OEM_NEW: p.oem_new, AFTERMARKET: p.aftermarket, USED: p.used }));
 }

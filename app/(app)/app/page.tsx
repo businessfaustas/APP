@@ -10,6 +10,7 @@ import { EmptyState, PageContainer } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { lotPhoto, lotVisual } from "@/lib/analysis/visual";
+import { failStaleAnalyses } from "@/lib/analysis/stale";
 import { requireUser } from "@/lib/auth/session";
 import { DEMO_LOTS } from "@/lib/config/demo";
 import { features } from "@/lib/config/env";
@@ -33,6 +34,7 @@ const DAY_MS = 86_400_000;
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ input?: string }> }) {
   const user = await requireUser();
+  await failStaleAnalyses({ userId: user.id }); // a run that was cut off must not stay on "Running"
   const sp = await searchParams;
   const t = await getT();
   const intl = INTL_LOCALE[t.locale];

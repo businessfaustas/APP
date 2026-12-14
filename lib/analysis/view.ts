@@ -19,6 +19,7 @@ import { InputPayloadSchema, STEP_LABELS, type ManualListing } from "@/lib/pipel
 import type { SettingsSnapshot } from "@/lib/settings";
 
 import { UserOverridesSchema, type UserOverrides } from "./overrides";
+import { failStaleAnalyses, isStale } from "./stale";
 
 export interface PhotoView {
   id: string;
@@ -86,11 +87,17 @@ export function redactLogistics(logistics: LogisticsInfo | null, shared: boolean
 
 export async function getAnalysisView(id: string, access: { userId: string } | { shareToken: string }): Promise<AnalysisView | null> {
   const where = "userId" in access ? { id, userId: access.userId } : { shareToken: access.shareToken };
-  const a = await prisma.analysis.findFirst({
-    where,
-    include: { listing: { include: { photos: { orderBy: { position: "asc" } } } } },
-  });
+  const load = () =>
+    prisma.analysis.findFirst({
+      where,
+      include: { listing: { include: { photos: { orderBy: { position: "asc" } } } } },
+    });
+  let a = await load();
   if (!a) return null;
+  // A run that stopped moving (the server cut it off) would say "Running" for ever: fail it and give the credit back.
+  if ("userId" in access && isStale(a) && (await failStaleAnalyses({ id: a.id, userId: access.userId })) > 0) {
+    a = (await load()) ?? a;
+  }
   const shared = "shareToken" in access;
   const watch =
     !shared && a.listingId ? await prisma.watchlistItem.findUnique({ where: { userId_listingId: { userId: access.userId, listingId: a.listingId } } }) : null;

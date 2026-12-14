@@ -5,6 +5,9 @@ import { env } from "@/lib/config/env";
 import { getLocale } from "@/lib/i18n/server";
 import { ExtensionCaptureSchema } from "@/lib/pipeline/types";
 
+/** The analysis runs after the response is sent, inside this route's time limit, so it gets the longest one the plan allows. */
+export const maxDuration = 300;
+
 export const runtime = "nodejs";
 
 const CORS = {

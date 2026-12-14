@@ -172,6 +172,7 @@ export const generated: Pick<Messages, "gen"> = {
       needDamage:
         "Nurodykite pažeidimus (pagrindinį pažeidimą) arba įkelkite nuotraukas, kad galėtume įvertinti remontą — arba įklijuokite visą skelbimo tekstą.",
       generic: "Norėdami tęsti, įklijuokite skelbimo tekstą arba užpildykite automobilio duomenis.",
+      interrupted: "Analizė buvo nutraukta, nespėjusi baigtis.",
       timedOut: "Baigėsi skelbimo duomenų laukimo laikas.",
       thisSite: "Ši svetainė",
     },

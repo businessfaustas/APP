@@ -30,6 +30,8 @@ export async function writeNarrative(args: {
   analysisId: string;
   /** Language the summary is written in (default English). */
   locale?: Locale;
+  /** The most one answer may take (the template text is used when it does not come in time). */
+  timeoutMs?: number;
 }): Promise<{ text: string; source: "AI" | "TEMPLATE" }> {
   const facts = {
     vehicle: args.vehicle,
@@ -51,7 +53,10 @@ export async function writeNarrative(args: {
     beforeYouBid: args.checklist.slice(0, 5),
   };
   const fallback = () => ({ text: templateNarrative(args), source: "TEMPLATE" as const });
+  const started = Date.now();
   for (let attempt = 0; attempt < 2; attempt++) {
+    const left = args.timeoutMs === undefined ? undefined : args.timeoutMs - (Date.now() - started);
+    if (left !== undefined && left < 5_000) return fallback(); // out of time: the template text is always there
     try {
       const text = await generatePlainText({
         purpose: "NARRATIVE",
@@ -59,6 +64,7 @@ export async function writeNarrative(args: {
         instructions: narrativeInstructions(args.locale),
         prompt: JSON.stringify(facts),
         analysisId: args.analysisId,
+        timeoutMs: left,
       });
       const guard = checkNarrative(text, facts);
       if (guard.ok && text.trim().length > 40) return { text: text.trim(), source: "AI" };
