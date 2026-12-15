@@ -25,7 +25,7 @@ import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/misc";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { EXPORT_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
+import { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
 import { useT } from "@/lib/i18n/client";
 import { rich } from "@/lib/i18n/rich";
 
@@ -90,7 +90,6 @@ function NumField({
   onChange,
   kind = "money",
   id,
-  disabled,
 }: {
   label: string;
   hint?: string;
@@ -98,7 +97,6 @@ function NumField({
   onChange: (v: number) => void;
   kind?: "money" | "bps" | "cents" | "int";
   id: string;
-  disabled?: boolean;
 }) {
   const display = kind === "bps" ? String(value / 100) : kind === "cents" ? (value / 100).toFixed(2) : String(value);
   const [text, setText] = useState<string | null>(null);
@@ -111,7 +109,6 @@ function NumField({
         <Input
           id={id}
           inputMode="decimal"
-          disabled={disabled}
           className={suffix === "$" ? "pl-6" : suffix === "%" ? "pr-7" : ""}
           value={text ?? display}
           onFocus={() => setText(display)}
@@ -279,8 +276,7 @@ export function SettingsForm({
             label={t("settings.rebuilt")}
             kind="bps"
             hint={v.exitStrategy === "EXPORT" ? t("settings.rebuiltExport") : t("settings.ofClean")}
-            value={v.exitStrategy === "EXPORT" ? EXPORT_REBUILT_FACTOR_BPS : v.rebuiltFactorBps}
-            disabled={v.exitStrategy === "EXPORT"}
+            value={v.rebuiltFactorBps}
             onChange={num("rebuiltFactorBps")}
           />
           <NumField
@@ -335,7 +331,19 @@ export function SettingsForm({
             <SegmentedControl
               ariaLabel={t("settings.defaultExitAria")}
               value={v.exitStrategy}
-              onValueChange={(x) => set("exitStrategy", x)}
+              // a share that is still the other strategy's starting point (70% US, 100% export) moves with the switch
+              onValueChange={(x) =>
+                setV((cur) => ({
+                  ...cur,
+                  exitStrategy: x,
+                  rebuiltFactorBps:
+                    x === "EXPORT" && cur.rebuiltFactorBps === US_REBUILT_FACTOR_BPS
+                      ? EXPORT_REBUILT_FACTOR_BPS
+                      : x === "RETAIL_REBUILT" && cur.rebuiltFactorBps === EXPORT_REBUILT_FACTOR_BPS
+                        ? US_REBUILT_FACTOR_BPS
+                        : cur.rebuiltFactorBps,
+                }))
+              }
               options={[
                 { value: "RETAIL_REBUILT", label: t("settings.retail") },
                 { value: "EXPORT", label: t("settings.export") },

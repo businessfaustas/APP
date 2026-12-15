@@ -158,7 +158,7 @@ export const report = {
     targetProfit: "Target profit (% of resale)",
     minProfit: "Minimum profit",
     rebuiltValue: "Rebuilt-title value (× clean)",
-    rebuiltLocked: "Fixed for an export: a repaired car sells for the same as any other there.",
+    rebuiltExportHint: "For an export this starts at 100%: a repaired car sells for the same as any other there. Lower it only if you expect less.",
     mvOverride: "Clean market value override (expected)",
     transport: "Transport",
     perMile: "${v}/mi",

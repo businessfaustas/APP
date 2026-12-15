@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { applyAssumptionPatch, type UserOverrides } from "@/lib/analysis/overrides";
 import type { AnalysisView } from "@/lib/analysis/view";
-import { assumptionsFromSettings, buildCalc, isFrameRuleLine, lockRebuiltFactor, type Assumptions } from "@/lib/calc/build";
+import { assumptionsFromSettings, buildCalc, isFrameRuleLine, withExitStrategy, type Assumptions } from "@/lib/calc/build";
 import { calculate } from "@/lib/calc/calculator";
 import type { CalcInput, CalcSettings, CalculationResult } from "@/lib/calc/types";
 import type { RepairLineItem } from "@/lib/domain/schemas";
@@ -80,9 +80,7 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
   const [defaults, setDefaults] = useState(() => assumptionsFromSettings(view.settings));
   const [saved, setSaved] = useState<UserOverrides>(view.overrides);
   const originalLines = useMemo(() => view.repair?.lineItems ?? [], [view.repair]);
-  const [typedAssumptions, setAssumptions] = useState(() => applyAssumptionPatch(defaults, view.overrides.assumptions));
-  // what is shown and calculated: for an export the rebuilt-title share is 100% whatever was typed (or switched away from) before
-  const assumptions = useMemo(() => lockRebuiltFactor(typedAssumptions), [typedAssumptions]);
+  const [assumptions, setAssumptions] = useState(() => applyAssumptionPatch(defaults, view.overrides.assumptions));
   const [lineItems, setLineItems] = useState<RepairLineItem[]>(() => view.overrides.lineItems ?? originalLines);
   const [saving, setSaving] = useState(false);
 
@@ -99,7 +97,8 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
   const dirty = JSON.stringify(assumptions) !== JSON.stringify(savedAssumptions) || JSON.stringify(lineItems) !== JSON.stringify(savedLines);
 
   const setAssumption = useCallback(<K extends keyof Assumptions>(key: K, value: Assumptions[K]) => {
-    setAssumptions((a) => ({ ...a, [key]: value }));
+    // switching the resale strategy also moves a rebuilt-title share that is still the other strategy's starting point
+    setAssumptions((a) => (key === "exitStrategy" ? withExitStrategy(a, value as Assumptions["exitStrategy"]) : { ...a, [key]: value }));
   }, []);
 
   const updateLine = useCallback((id: string, patch: Partial<RepairLineItem>) => {

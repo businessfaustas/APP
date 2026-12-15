@@ -4,13 +4,11 @@
  * every one of these afterwards; this only picks the starting point so a report is not built on US defaults for someone abroad.
  */
 import type { BuyerType, ExitStrategy } from "@/lib/domain/schemas";
-import { EXPORT_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
+import { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
 import { normalizeCountry } from "@/lib/geo/countries";
 
-/** What a rebuilt car sells for next to an undamaged one, for the US market (a branded-title discount). */
-export const US_REBUILT_FACTOR_BPS = 7000;
-/** The same for a repaired US import resold in Europe: 100%, see build.ts. */
-export { EXPORT_REBUILT_FACTOR_BPS };
+/** What a rebuilt car sells for next to an undamaged one: 70% for a resale in the US (a branded-title discount), 100% for an export. See build.ts. */
+export { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS };
 export const BROKER_FEE_MAX = 5000;
 
 /** An export to any country: one with a profile in the database (the seeded five or a buyer's estimated one) is found by its ISO code. */

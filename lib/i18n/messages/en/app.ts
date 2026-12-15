@@ -302,7 +302,7 @@ export const app = {
     minProfit: "Minimum profit",
     rebuilt: "Rebuilt-title value",
     ofClean: "% of clean value",
-    rebuiltExport: "Fixed at 100% for an export: a repaired car sells like any other there.",
+    rebuiltExport: "100% is the usual for an export: a repaired car sells like any other there. Lower it only if you expect less.",
     listToSale: "List-to-sale ratio",
     listToSaleHint: "sale price ÷ asking",
     otherCosts: "Other costs",

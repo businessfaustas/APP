@@ -142,17 +142,23 @@ export const DEFAULT_SETTINGS: SettingsLike = {
 };
 
 /**
- * An export is priced at what the same car sells for in the destination. Buyers there (Lithuania, first of all) pay the same for a
- * repaired car as for any other of its age and mileage, so the share is 100%; a lower one can still be tried under What if?.
+ * What a repaired car sells for next to an undamaged one is a starting point, not a rule: 100% for an export, because buyers in
+ * Lithuania (first of all) pay the same for a repaired car as for any other of its age and mileage, and 70% for a resale in the
+ * US, where a rebuilt title is discounted. Either can be changed in the settings and under What if?.
  */
 export const EXPORT_REBUILT_FACTOR_BPS = 10_000;
+export const US_REBUILT_FACTOR_BPS = 7000;
 
 /**
- * For an export the share is fixed at 100%, whatever was saved, typed in What if? or stored in an older report: a repaired car sells
- * for the same as any other there, and a lower share only produced prices nobody would pay.
+ * The same assumptions with another resale strategy. A share that is still the other strategy's starting point follows the switch
+ * (70% to 100% on the way to an export, back on the way out); one the buyer chose themselves is kept.
  */
-export function lockRebuiltFactor(a: Assumptions): Assumptions {
-  return a.exitStrategy === "EXPORT" && a.rebuiltFactorBps !== EXPORT_REBUILT_FACTOR_BPS ? { ...a, rebuiltFactorBps: EXPORT_REBUILT_FACTOR_BPS } : a;
+export function withExitStrategy(a: Assumptions, exitStrategy: ExitStrategy): Assumptions {
+  if (a.exitStrategy === exitStrategy) return a;
+  let rebuiltFactorBps = a.rebuiltFactorBps;
+  if (exitStrategy === "EXPORT" && rebuiltFactorBps === US_REBUILT_FACTOR_BPS) rebuiltFactorBps = EXPORT_REBUILT_FACTOR_BPS;
+  if (exitStrategy === "RETAIL_REBUILT" && rebuiltFactorBps === EXPORT_REBUILT_FACTOR_BPS) rebuiltFactorBps = US_REBUILT_FACTOR_BPS;
+  return { ...a, exitStrategy, rebuiltFactorBps };
 }
 
 export function assumptionsFromSettings(s: SettingsLike): Assumptions {
@@ -160,8 +166,7 @@ export function assumptionsFromSettings(s: SettingsLike): Assumptions {
     laborRate: s.laborRate,
     paintMaterialsPerHour: s.paintMaterialsPerHour,
     partsDiscountBps: s.partsDiscountBps,
-    // the saved share is the US-resale discount; for an export every report starts at 100% (the What-if slider can still lower it)
-    rebuiltFactorBps: s.exitStrategy === "EXPORT" ? EXPORT_REBUILT_FACTOR_BPS : s.rebuiltFactorBps,
+    rebuiltFactorBps: s.rebuiltFactorBps,
     targetProfitBps: s.targetProfitBps,
     targetProfitMin: s.targetProfitMin,
     transportCentsPerMile: s.transportCentsPerMile,
@@ -263,7 +268,7 @@ export function settingsFromAssumptions(a: Assumptions, exportMode = false): Cal
 }
 
 export function buildCalc(base: AnalysisBase, assumptions: Assumptions): { input: CalcInput; settings: CalcSettings } {
-  const a = lockRebuiltFactor(assumptions);
+  const a = assumptions;
   const mv = scaleScenario(base.mvClean, a.mvCleanOverride);
   const exportMode = a.exitStrategy === "EXPORT" && base.exportProfile !== null;
   const researched = base.destinationResale ?? (base.destinationClean ? destinationResaleFrom(base.destinationClean, a) : null);

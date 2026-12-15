@@ -29,13 +29,17 @@ test("the one-time setup turns three answers into export settings", async ({ pag
     expect(settings).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, buyerType: "PUBLIC_VIA_BROKER", brokerFee: 450, rebuiltFactorBps: 10000 });
     expect(settings.exportProfileId).toBeTruthy();
 
-    // an export prices a repaired car like any other: the share is shown fixed at 100%, in the settings and in What if?
+    // an export prices a repaired car like any other, so the share starts at 100%, in the settings and in What if?, and can be lowered
     await open(page, "/app/settings");
-    await expect(page.locator("#s-rb").first()).toBeDisabled();
+    await expect(page.locator("#s-rb").first()).toBeEnabled();
     await expect(page.locator("#s-rb").first()).toHaveValue("100");
     await analyze(page, LOTS.audi);
-    await expect(page.getByTestId("rebuilt-locked")).toContainText("100%", { timeout: 15_000 });
-    await expect(page.getByRole("slider", { name: /Rebuilt-title value/ })).toHaveCount(0);
+    const share = page.getByTestId("rebuilt-share");
+    await expect(page.getByTestId("rebuilt-share-value")).toHaveText("100%", { timeout: 15_000 });
+    await expect(page.getByTestId("rebuilt-export-hint")).toBeVisible();
+    await share.getByRole("slider").focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowLeft");
+    await expect(page.getByTestId("rebuilt-share-value")).toHaveText("90%");
   } finally {
     await restoreUsDefaults(page);
   }
@@ -116,8 +120,8 @@ test("the analyze box prices one report for the country the car is sold in, and 
   await page.getByRole("button", { name: "Analyze", exact: true }).click();
   await expectNavigation(page, /\/app\/analyses\/[^/]+$/);
   await expect(page.getByTestId("deal-card")).toBeVisible({ timeout: 45_000 });
-  // an export: the rebuilt-title share is the fixed 100% row, while the saved settings are still the US ones
-  await expect(page.getByTestId("rebuilt-locked")).toContainText("100%", { timeout: 15_000 });
+  // an export: the rebuilt-title share starts at 100%, while the saved settings are still the US ones
+  await expect(page.getByTestId("rebuilt-share-value")).toHaveText("100%", { timeout: 15_000 });
   const { settings } = (await (await page.request.get("/api/settings")).json()) as { settings: Record<string, unknown> };
   expect(settings).toMatchObject({ exitStrategy: "RETAIL_REBUILT" });
 

@@ -324,7 +324,7 @@ export const app: Pick<
     minProfit: "Minimalus pelnas",
     rebuilt: "Rebuilt dokumento vertė",
     ofClean: "% švaraus dokumento vertės",
-    rebuiltExport: "Eksportui nustatyta 100 %: sutvarkytas automobilis parduodamas kaip ir bet kuris kitas.",
+    rebuiltExport: "Eksportui įprasta 100 %: sutvarkytas automobilis parduodamas kaip ir bet kuris kitas. Mažinkite tik tada, jei tikitės mažiau.",
     listToSale: "Pardavimo ir skelbimo kainos santykis",
     listToSaleHint: "pardavimo kaina ÷ skelbimo kaina",
     otherCosts: "Kitos išlaidos",

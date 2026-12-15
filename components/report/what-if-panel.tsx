@@ -1,6 +1,6 @@
 "use client";
 
-import { LockIcon, RotateCcwIcon, SaveIcon, SlidersHorizontalIcon } from "lucide-react";
+import { RotateCcwIcon, SaveIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -55,22 +55,6 @@ export function SliderRow({
         step={step}
         onValueChange={(v) => onChange(v[0] ?? value)}
       />
-    </div>
-  );
-}
-
-/** A value that cannot be changed, shown where its slider would be, with the reason. */
-export function LockedRow({ label, value, note, testId }: { label: string; value: string; note: string; testId?: string }) {
-  return (
-    <div className="space-y-1" data-testid={testId}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-muted-foreground text-xs font-normal">{label}</span>
-        <span className="num inline-flex items-center gap-1.5 text-sm font-medium">
-          <LockIcon className="text-muted-foreground size-3" aria-hidden="true" />
-          {value}
-        </span>
-      </div>
-      <p className="text-muted-foreground text-xs leading-snug">{note}</p>
     </div>
   );
 }
@@ -286,18 +270,20 @@ export function WhatIfControls({ compact = false, actions = true }: { compact?: 
             onChange={set("targetProfitMin")}
             testId="profit-min"
           />
-          {a.exitStrategy === "EXPORT" ? (
-            <LockedRow label={t("report.rebuiltValue")} value={pct(a.rebuiltFactorBps)} note={t("report.rebuiltLocked")} testId="rebuilt-locked" />
-          ) : (
-            <SliderRow
-              label={t("report.rebuiltValue")}
-              value={a.rebuiltFactorBps}
-              min={5000}
-              max={10000}
-              step={100}
-              format={pct}
-              onChange={set("rebuiltFactorBps")}
-            />
+          <SliderRow
+            label={t("report.rebuiltValue")}
+            value={a.rebuiltFactorBps}
+            min={5000}
+            max={10000}
+            step={100}
+            format={pct}
+            onChange={set("rebuiltFactorBps")}
+            testId="rebuilt-share"
+          />
+          {a.exitStrategy === "EXPORT" && (
+            <p className="text-muted-foreground -mt-2 text-xs leading-snug" data-testid="rebuilt-export-hint">
+              {t("report.rebuiltExportHint")}
+            </p>
           )}
           <MoneyInput
             label={t("report.mvOverride")}

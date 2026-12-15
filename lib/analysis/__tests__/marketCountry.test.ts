@@ -20,6 +20,12 @@ describe("applyMarketCountry", () => {
     expect(out?.homeZip).toBe("77002");
   });
 
+  it("starts an export at 100%, but keeps the share a buyer who already exports has chosen", () => {
+    const exporter = { ...base, exitStrategy: "EXPORT" as const, exportProfileId: "p-lt", rebuiltFactorBps: 9000 };
+    expect(applyMarketCountry(exporter, "FR", [fr])?.rebuiltFactorBps).toBe(9000);
+    expect(applyMarketCountry({ ...base, exitStrategy: "RETAIL_REBUILT", rebuiltFactorBps: 6500 }, "FR", [fr])?.rebuiltFactorBps).toBe(10_000);
+  });
+
   it("uses the country's usual VAT answer for a buyer who did not export, and keeps the buyer's own answer for one who did", () => {
     expect(applyMarketCountry(base, "FR", [fr])?.vatRecoverable).toBe(true);
     const exporter = { ...base, exitStrategy: "EXPORT" as const, exportProfileId: "p-lt", vatRecoverable: false };

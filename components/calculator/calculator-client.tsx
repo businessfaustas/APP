@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 
 import { CostWaterfall } from "@/components/report/charts";
 import { DealSummary } from "@/components/report/deal-card";
-import { LockedRow, MoneyInput, SliderRow } from "@/components/report/what-if-panel";
+import { MoneyInput, SliderRow } from "@/components/report/what-if-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -267,19 +267,16 @@ export function CalculatorClient({
               format={(v) => formatUsd(v)}
               onChange={set("targetProfitMin")}
             />
-            {a.exitStrategy === "EXPORT" ? (
-              <LockedRow label={t("report.rebuiltValue")} value={formatBps(a.rebuiltFactorBps, 0)} note={t("report.rebuiltLocked")} testId="rebuilt-locked" />
-            ) : (
-              <SliderRow
-                label={t("report.rebuiltValue")}
-                value={a.rebuiltFactorBps}
-                min={5000}
-                max={10000}
-                step={100}
-                format={(v) => formatBps(v, 0)}
-                onChange={set("rebuiltFactorBps")}
-              />
-            )}
+            <SliderRow
+              label={t("report.rebuiltValue")}
+              value={a.rebuiltFactorBps}
+              min={5000}
+              max={10000}
+              step={100}
+              format={(v) => formatBps(v, 0)}
+              onChange={set("rebuiltFactorBps")}
+            />
+            {a.exitStrategy === "EXPORT" && <p className="text-muted-foreground -mt-2 text-xs leading-snug">{t("report.rebuiltExportHint")}</p>}
             <Separator />
             <SliderRow
               label={t("report.transport")}

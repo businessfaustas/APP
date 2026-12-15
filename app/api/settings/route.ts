@@ -19,7 +19,7 @@ const SettingsPatch = z
     paintMaterialsPerHour: money,
     partsSourcePreference: PartSourceSchema,
     partsDiscountBps: bps,
-    rebuiltFactorBps: bps,
+    rebuiltFactorBps: z.number().int().min(0).max(10_000), // a repaired car sells for at most what an undamaged one does
     listToSaleBps: bps,
     targetProfitBps: bps,
     targetProfitMin: money,

@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import { applyAssumptionPatch } from "@/lib/analysis/overrides";
 import { findDemoFixtureById } from "@/lib/demo/fixtures";
 
-import { assumptionsFromSettings, DEFAULT_SETTINGS, EXPORT_REBUILT_FACTOR_BPS, lockRebuiltFactor, runAnalysisCalc, type AnalysisBase } from "../build";
+import {
+  assumptionsFromSettings,
+  DEFAULT_SETTINGS,
+  EXPORT_REBUILT_FACTOR_BPS,
+  US_REBUILT_FACTOR_BPS,
+  withExitStrategy,
+  runAnalysisCalc,
+  type AnalysisBase,
+} from "../build";
 import { placeholderFeeSchedule } from "../placeholderFees";
 
 const audi = findDemoFixtureById("audi-a3")!;
@@ -48,36 +56,33 @@ const exportBase: AnalysisBase = {
 };
 
 describe("what a repaired car sells for next to an undamaged one", () => {
-  it("is 100% for every export, whatever share was saved before", () => {
-    expect(EXPORT_REBUILT_FACTOR_BPS).toBe(10_000);
-    for (const saved of [5000, 7000, 8000, 9700]) {
-      expect(assumptionsFromSettings({ ...DEFAULT_SETTINGS, exitStrategy: "EXPORT", rebuiltFactorBps: saved }).rebuiltFactorBps).toBe(10_000);
-    }
-  });
-
-  it("stays the saved share for a resale in the US, where a rebuilt title is discounted", () => {
-    expect(assumptionsFromSettings({ ...DEFAULT_SETTINGS, exitStrategy: "RETAIL_REBUILT", rebuiltFactorBps: 7000 }).rebuiltFactorBps).toBe(7000);
-  });
-});
-
-describe("the rebuilt-title share is locked for an export", () => {
   const a = assumptionsFromSettings(DEFAULT_SETTINGS);
 
-  it("forces 100% whatever a What-if override or an older report holds", () => {
-    expect(lockRebuiltFactor({ ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 5000 }).rebuiltFactorBps).toBe(10_000);
-    expect(applyAssumptionPatch({ ...a, exitStrategy: "EXPORT" }, { rebuiltFactorBps: 9700 }).rebuiltFactorBps).toBe(10_000);
-    // a report switched to an export in What if? is locked too; a US resale keeps the typed share
-    expect(applyAssumptionPatch(a, { exitStrategy: "EXPORT", rebuiltFactorBps: 6000 }).rebuiltFactorBps).toBe(10_000);
+  it("starts at 100% for an export and 70% for a resale in the US", () => {
+    expect(EXPORT_REBUILT_FACTOR_BPS).toBe(10_000);
+    expect(US_REBUILT_FACTOR_BPS).toBe(7000);
+    expect(a.rebuiltFactorBps).toBe(US_REBUILT_FACTOR_BPS);
+  });
+
+  it("is whatever was saved, for an export too: it can be lowered in the settings, under What if? and in an older report", () => {
+    expect(assumptionsFromSettings({ ...DEFAULT_SETTINGS, exitStrategy: "EXPORT", rebuiltFactorBps: 9000 }).rebuiltFactorBps).toBe(9000);
+    expect(applyAssumptionPatch({ ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 10_000 }, { rebuiltFactorBps: 9700 }).rebuiltFactorBps).toBe(9700);
     expect(applyAssumptionPatch(a, { rebuiltFactorBps: 6000 }).rebuiltFactorBps).toBe(6000);
   });
 
-  it("is not part of an export's calculation: a lower share changes nothing", () => {
-    const at100 = runAnalysisCalc(exportBase, { ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 10_000 });
-    const typed = runAnalysisCalc(exportBase, { ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 5000 });
-    expect(typed.maxBid).toBe(at100.maxBid);
-    expect(typed.scenarios.expected.resale).toBe(at100.scenarios.expected.resale);
-    // and the US resale still moves with it
-    const us = (bps: number) => runAnalysisCalc({ ...exportBase, exportProfile: null }, { ...a, exitStrategy: "RETAIL_REBUILT", rebuiltFactorBps: bps });
-    expect(us(5000).scenarios.expected.resale).toBeLessThan(us(10_000).scenarios.expected.resale);
+  it("moves with the resale strategy while it is still the other one's starting point, and stays when the buyer chose it", () => {
+    expect(withExitStrategy(a, "EXPORT").rebuiltFactorBps).toBe(10_000);
+    expect(withExitStrategy({ ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 10_000 }, "RETAIL_REBUILT").rebuiltFactorBps).toBe(7000);
+    expect(withExitStrategy({ ...a, rebuiltFactorBps: 6500 }, "EXPORT").rebuiltFactorBps).toBe(6500);
+    expect(withExitStrategy({ ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 9000 }, "RETAIL_REBUILT").rebuiltFactorBps).toBe(9000);
+    expect(withExitStrategy(a, "RETAIL_REBUILT")).toBe(a);
+  });
+
+  it("changes an export's resale and max bid: a lower share is a lower price", () => {
+    const at = (bps: number) => runAnalysisCalc(exportBase, { ...a, exitStrategy: "EXPORT", rebuiltFactorBps: bps });
+    expect(at(9000).scenarios.expected.resale).toBeLessThan(at(10_000).scenarios.expected.resale);
+    expect(at(9000).maxBid ?? 0).toBeLessThan(at(10_000).maxBid ?? 0);
+    // and at 100% an export is priced at the destination price itself
+    expect(at(10_000).scenarios.expected.resale).toBe(28_000);
   });
 });
