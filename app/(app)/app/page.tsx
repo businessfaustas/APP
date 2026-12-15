@@ -10,12 +10,14 @@ import { EmptyState, PageContainer } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { lotPhoto, lotVisual } from "@/lib/analysis/visual";
+import { defaultMarket, marketChoices } from "@/lib/analysis/marketCountry";
 import { failStaleAnalyses } from "@/lib/analysis/stale";
 import { requireUser } from "@/lib/auth/session";
 import { DEMO_LOTS } from "@/lib/config/demo";
 import { features } from "@/lib/config/env";
 import { prisma } from "@/lib/db/prisma";
 import type { DamageAssessment, NormalizedListing, VehicleInfo } from "@/lib/domain/schemas";
+import { countryName } from "@/lib/geo/countries";
 import { countdownLabel, damageLabel } from "@/lib/i18n/labels";
 import { INTL_LOCALE } from "@/lib/i18n/locales";
 import { getT } from "@/lib/i18n/server";
@@ -77,6 +79,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // Until they answer the three setup questions, reports are built on US defaults: say so, once, with a way to fix it.
   const settingsRow = await prisma.userSettings.findUnique({ where: { userId: user.id }, select: { onboardedAt: true } });
   const needsSetup = !user.isDemo && settingsRow?.onboardedAt == null;
+  // Where this car is sold decides which prices it is compared with: the buyer picks it next to the analyze box.
+  const marketCodes = await marketChoices(user.id);
+  const savedMarket = await defaultMarket(user.id, marketCodes);
+  const markets = marketCodes.map((code) => ({ code, name: countryName(code, t.locale) }));
   const total = counts.reduce((a, c) => a + c._count, 0);
   const byVerdict = Object.fromEntries(counts.filter((c) => c.verdict).map((c) => [c.verdict, c._count])) as Partial<
     Record<"GO" | "BE_CAUTIOUS" | "WALK_AWAY", number>
@@ -128,7 +134,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <h1 className="display text-[2.5rem] sm:text-[3.3rem]">{t("dash.heading")}</h1>
                 <p className="mt-3 max-w-md text-[0.95rem] text-[#111]/90">{t("dash.body")}</p>
               </div>
-              <AnalyzeBar demoLots={features.demoMode() ? DEMO_LOTS : []} initialInput={sp.input ?? ""} onAccent />
+              <AnalyzeBar
+                demoLots={features.demoMode() ? DEMO_LOTS : []}
+                initialInput={sp.input ?? ""}
+                onAccent
+                markets={markets}
+                defaultMarket={savedMarket}
+              />
             </div>
             <HeroScan photo={heroLot?.visual.photo ?? null} label={heroLot?.title} />
           </div>

@@ -1,11 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLinkIcon } from "lucide-react";
+import { ExternalLinkIcon, Loader2Icon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { TileTitle } from "@/components/dashboard/widgets";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NativeSelect } from "@/components/ui/native-select";
 import { CarVisual } from "@/components/vehicle/car-art";
 import { lotVisual } from "@/lib/analysis/visual";
 import { countryName } from "@/lib/geo/countries";
@@ -187,6 +191,71 @@ function PriceStrip({ dots, median: med }: { dots: number[]; median: number }) {
 }
 
 /**
+ * Which country this report is priced for, and a way to price the same car for another one. The prices, import costs and
+ * VAT all follow the country, so changing it starts a new analysis of the same lot (it costs a credit, like any analysis).
+ */
+function MarketPicker() {
+  const { view } = useReport();
+  const t = useT();
+  const router = useRouter();
+  const current = view.settings.exitStrategy === "EXPORT" && view.base?.exportProfile ? view.base.exportProfile.countryCode : "US";
+  const choices = useMemo(() => {
+    const codes = ["US", ...view.exportOptions.map((o) => o.profile.countryCode)];
+    return [...new Set(codes)].filter((c) => c !== current).map((code) => ({ code, name: countryName(code, t.locale) }));
+  }, [view.exportOptions, current, t.locale]);
+  const [pick, setPick] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const target = choices.find((c) => c.code === pick) ?? choices[0];
+  if (view.readOnly || !target) return null;
+
+  async function reprice() {
+    if (!target) return;
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/analyses/${view.id}/rerun`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ marketCountry: target.code }),
+      });
+      const body = (await res.json()) as { id?: string; error?: string };
+      if (!res.ok || !body.id) {
+        toast.error(body.error ? trText(t, body.error) : t("ov.mk.priceForFailed"));
+        setBusy(false);
+        return;
+      }
+      router.push(`/app/analyses/${body.id}`);
+    } catch {
+      toast.error(t("ov.mk.priceForFailed"));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="market-picker">
+      <span className="text-sm font-medium">{t("ov.mk.pricedFor", { country: countryName(current, t.locale) })}</span>
+      <span className="text-muted-foreground text-xs">{t("ov.mk.priceForLabel")}</span>
+      <NativeSelect
+        aria-label={t("ov.mk.priceForAria")}
+        value={target.code}
+        onChange={(e) => setPick(e.target.value)}
+        className="h-9 w-auto rounded-full py-0 pr-3 pl-3.5 text-sm"
+      >
+        {choices.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.name}
+          </option>
+        ))}
+      </NativeSelect>
+      <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void reprice()}>
+        {busy && <Loader2Icon className="animate-spin" />}
+        {t("ov.mk.priceForButton", { country: target.name })}
+      </Button>
+      <p className="text-muted-foreground basis-full text-xs">{t("ov.mk.priceForHint")}</p>
+    </div>
+  );
+}
+
+/**
  * What the same car sells for undamaged where the buyer sells it: the researched ads of the export country when the report has them,
  * and the US dealer ads it is priced from. Each ad is shown with its own picture and a link, so the figure can be checked by eye.
  */
@@ -202,7 +271,8 @@ export function MarketTile() {
 
   const regions = useMemo<Region[]>(() => {
     const out: Region[] = [];
-    if (dm && dm.listings.length > 0) {
+    // an AI estimate with no ads behind it is still what this report is priced with, so it is shown (and says so)
+    if (dm) {
       const local = new Intl.NumberFormat(INTL_LOCALE[t.locale], { style: "currency", currency: dm.currency, maximumFractionDigits: 0 });
       const picked = pickAds(
         dm.listings.map((x) => ({ item: x, price: x.priceUsd, km: x.mileageKm })),
@@ -214,7 +284,7 @@ export function MarketTile() {
         big: dm.grossClean.expected,
         low: dm.grossClean.worst,
         high: dm.grossClean.best,
-        medianAsking: local.format(median(dm.listings.map((x) => x.price))),
+        medianAsking: dm.listings.length > 0 ? local.format(median(dm.listings.map((x) => x.price))) : null,
         source: trText(t, dm.provider),
         confidence: dm.confidence,
         dots: dm.listings.map((x) => x.priceUsd),
@@ -303,7 +373,7 @@ export function MarketTile() {
             {region.medianAsking && ` · ${t("ov.mk.medianAsking", { amount: region.medianAsking })}`}
           </div>
         </div>
-        <PriceStrip dots={region.dots} median={median(region.dots)} />
+        {region.dots.length > 0 && <PriceStrip dots={region.dots} median={median(region.dots)} />}
       </div>
       {region.ads.length > 0 ? (
         <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label={t("ov.mk.adsAria")}>
@@ -312,8 +382,9 @@ export function MarketTile() {
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground text-sm">{t("ov.mk.noAds")}</p>
+        <p className="text-muted-foreground text-sm">{region.dest && region.count === 0 ? t("ov.mk.noAdsEstimate") : t("ov.mk.noAds")}</p>
       )}
+      <MarketPicker />
       <p className="bg-muted rounded-2xl px-4 py-3 text-xs leading-relaxed">{region.dest ? t("ov.mk.calloutDest") : t("ov.mk.calloutUs")}</p>
     </Card>
   );

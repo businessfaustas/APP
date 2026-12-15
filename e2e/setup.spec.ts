@@ -100,3 +100,31 @@ test("the settings page links to the setup", async ({ page }) => {
   await page.getByRole("link", { name: "Run the setup again" }).click();
   await expect(page).toHaveURL(/\/app\/setup$/);
 });
+
+test("the analyze box prices one report for the country the car is sold in, and the report can price it for another", async ({ page }) => {
+  await signInAsDemo(page);
+  await open(page, "/app");
+  const market = page.getByTestId("market-select");
+  await expect(market).toHaveValue("US"); // the demo account resells in the USA
+  const options = await market.locator("option").allTextContents();
+  expect(options[0]).toBe("United States");
+  expect(options).toContain("Lithuania");
+  expect(options.at(-1)).toBe("Another country…");
+
+  await market.selectOption("LT");
+  await page.getByRole("textbox", { name: "Auction link, VIN or listing text" }).fill(LOTS.audi);
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
+  await expectNavigation(page, /\/app\/analyses\/[^/]+$/);
+  await expect(page.getByTestId("deal-card")).toBeVisible({ timeout: 45_000 });
+  // an export: the rebuilt-title share is the fixed 100% row, while the saved settings are still the US ones
+  await expect(page.getByTestId("rebuilt-locked")).toContainText("100%", { timeout: 15_000 });
+  const { settings } = (await (await page.request.get("/api/settings")).json()) as { settings: Record<string, unknown> };
+  expect(settings).toMatchObject({ exitStrategy: "RETAIL_REBUILT" });
+
+  // the report says which country it is priced for, and offers the others (the USA among them)
+  const picker = page.getByTestId("market-picker");
+  await expect(picker).toContainText("Priced for Lithuania");
+  const others = await picker.locator("option").allTextContents();
+  expect(others).toContain("United States");
+  expect(others).not.toContain("Lithuania");
+});

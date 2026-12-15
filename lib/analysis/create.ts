@@ -15,6 +15,9 @@ import { normalizeVin } from "@/lib/input/vin";
 import { triggerAnalysis } from "@/lib/pipeline/trigger";
 import { InputPayloadSchema, type InputPayload, type ManualListing } from "@/lib/pipeline/types";
 import { loadSettings } from "@/lib/settings";
+import { normalizeCountry } from "@/lib/geo/countries";
+
+import { settingsForMarket } from "./marketCountry";
 
 export class InputError extends Error {
   constructor(message: string) {
@@ -34,6 +37,8 @@ export interface CreateAnalysisInput {
   url?: string | null;
   /** The language the AI writes its text in: the UI language at the time (default English). */
   locale?: Locale;
+  /** Where the buyer sells the car, as an ISO country code ("US" for the American market): this report is priced for it, whatever the saved settings say. */
+  marketCountry?: string | null;
 }
 
 function shortHash(s: string): string {
@@ -109,7 +114,15 @@ export async function createAnalysis(user: SessionUser, req: CreateAnalysisInput
   });
 
   if (!opts.skipRateLimit) await checkRateLimit(user.id);
-  const { snapshot } = await loadSettings(user.id);
+  const { snapshot: saved } = await loadSettings(user.id);
+  let snapshot = saved;
+  if (req.marketCountry) {
+    const country = normalizeCountry(req.marketCountry);
+    if (!country) throw new InputError("Choose the country from the list.");
+    const priced = await settingsForMarket(user.id, saved, country);
+    if (!priced) throw new InputError("We have no import costs for that country yet. Add it in the setup first.");
+    snapshot = priced;
+  }
 
   const analysis = await prisma.analysis.create({
     data: {

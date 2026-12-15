@@ -329,6 +329,8 @@ export const generated = {
       rateLimit: "Limit reached: {n} analyses per hour. Try again later.",
       noCredits: "You're out of credits. Upgrade your plan or buy a credit pack.",
       fillDetails: "Fill in the vehicle details.",
+      badCountry: "Choose the country from the list.",
+      noMarketProfile: "We have no import costs for that country yet. Add it in the setup first.",
       notFound: "Analysis not found.",
       notWaiting: "This analysis isn't waiting for input.",
       pasteOrFill: "Paste the listing text or fill in the details.",

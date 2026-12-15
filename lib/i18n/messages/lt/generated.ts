@@ -355,6 +355,8 @@ export const generated: Pick<Messages, "gen"> = {
       rateLimit: "Pasiekta riba: {n} analizių per valandą. Bandykite vėliau.",
       noCredits: "Baigėsi kreditai. Pasirinkite didesnį planą arba įsigykite kreditų paketą.",
       fillDetails: "Užpildykite automobilio duomenis.",
+      badCountry: "Pasirinkite šalį iš sąrašo.",
+      noMarketProfile: "Šiai šaliai dar neturime įvežimo išlaidų. Pirmiausia pridėkite ją nustatymuose.",
       notFound: "Analizė nerasta.",
       notWaiting: "Ši analizė nelaukia papildomų duomenų.",
       pasteOrFill: "Įklijuokite skelbimo tekstą arba užpildykite laukus.",

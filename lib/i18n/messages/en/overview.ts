@@ -142,6 +142,13 @@ export const overview = {
       km: "{n} km",
       mi: "{n} mi",
       noAds: "No individual ads were kept for this market.",
+      noAdsEstimate: "No comparable ads were found in this country, so this figure is an AI estimate. Check real ads there before you bid.",
+      pricedFor: "Priced for {country}",
+      priceForLabel: "Sell in another country?",
+      priceForAria: "Country to price this car for",
+      priceForButton: "Price for {country}",
+      priceForHint: "A new analysis of the same car. It uses a credit unless this car was analyzed in the last 24 hours.",
+      priceForFailed: "Couldn't start the new analysis",
       calloutUs: "Asking prices, not sold prices. Used for the numbers on this page. Photos and links come from each ad.",
       calloutDest:
         "Asking prices, not sold prices. When you export, these are used for the whole page, then freight, duty and VAT are added. Photos and links come from each ad.",

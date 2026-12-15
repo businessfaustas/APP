@@ -16,6 +16,8 @@ const CreateSchema = z.object({
   manual: ManualListingSchema.nullish(),
   photos: z.array(z.string().max(300)).max(40).default([]),
   url: z.string().url().max(2000).nullish(),
+  /** Where the buyer sells the car (ISO code, "US" for the American market); left out, the saved settings decide. */
+  marketCountry: z.string().length(2).nullish(),
 });
 
 export async function POST(req: Request) {
@@ -30,6 +32,7 @@ export async function POST(req: Request) {
       manual: body.manual ?? null,
       photos: body.photos,
       url: body.url ?? null,
+      marketCountry: body.marketCountry ?? null,
       locale: await getLocale(),
     });
     return json({ id }, { status: 201 });

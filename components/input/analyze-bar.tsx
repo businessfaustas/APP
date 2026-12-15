@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import type { DemoLot } from "@/lib/config/demo";
 import { useT } from "@/lib/i18n/client";
 import { trText } from "@/lib/i18n/generated";
@@ -22,13 +23,28 @@ import { ManualFields } from "./manual-fields";
 import { PhotoUpload } from "./photo-upload";
 import { VinCard } from "./vin-card";
 
+/** A country the report can be priced for ("US" is the American market). */
+export interface MarketChoice {
+  code: string;
+  name: string;
+}
+
+/** Not a country: the last entry of the list, which opens the setup to add one. */
+const ANOTHER = "__another";
+
 export function AnalyzeBar({
   demoLots,
   initialInput = "",
   onAccent = false,
+  markets = [],
+  defaultMarket = "US",
 }: {
   demoLots: DemoLot[];
   initialInput?: string;
+  /** The countries the car can be sold in; with only one the choice is not shown. */
+  markets?: MarketChoice[];
+  /** Where the buyer sells by default (their saved settings). */
+  defaultMarket?: string;
   /** On the orange tile: a black input and black chips, dark text around them. */ onAccent?: boolean;
 }) {
   const router = useRouter();
@@ -39,6 +55,7 @@ export function AnalyzeBar({
   const [manual, setManual] = useState<ManualListing>({});
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [market, setMarket] = useState(defaultMarket);
   const parsed = useMemo(() => parseInput(input), [input]);
   const manualFilled = Object.values(manual).some((v) => v !== null && v !== undefined && v !== "");
   const canSubmit = parsed.type !== "INVALID" || manualFilled || photos.length > 0;
@@ -58,6 +75,8 @@ export function AnalyzeBar({
           manual: manualFilled ? manual : null,
           photos,
           url: p.type === "TEXT" && url ? url : null,
+          // the country shown in the list is the one this report is priced for, whatever the saved settings say
+          ...(markets.length > 1 ? { marketCountry: market } : {}),
         }),
       });
       const body = (await res.json()) as { id?: string; error?: string };
@@ -117,7 +136,29 @@ export function AnalyzeBar({
               <span className="text-muted-foreground">{t("analyze.hint")}</span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {markets.length > 1 && (
+              <label className="flex items-center gap-1.5 text-xs">
+                <span className="text-muted-foreground">{t("analyze.sellingIn")}</span>
+                <NativeSelect
+                  data-testid="market-select"
+                  aria-label={t("analyze.sellingInAria")}
+                  value={market}
+                  onChange={(e) => {
+                    if (e.target.value === ANOTHER) router.push("/app/setup");
+                    else setMarket(e.target.value);
+                  }}
+                  className="h-8 w-auto rounded-full py-0 pr-2 pl-3 text-xs md:text-xs"
+                >
+                  {markets.map((m) => (
+                    <option key={m.code} value={m.code}>
+                      {m.name}
+                    </option>
+                  ))}
+                  <option value={ANOTHER}>{t("analyze.anotherCountry")}</option>
+                </NativeSelect>
+              </label>
+            )}
             <Button type="button" variant="ghost" size="sm" onClick={() => setMore((m) => !m)} aria-expanded={more}>
               {t("analyze.moreOptions")} <ChevronDownIcon className={cn("transition-transform", more && "rotate-180")} />
             </Button>

@@ -328,7 +328,7 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
         const market: MarketValuation = demoFixture
           ? demoFixture.market
           : await cachedMarket(
-              `market:${[listing.make, listing.model, listing.year, listing.trim, snapshot.homeZip, Math.round((mileage ?? 0) / 5000), snapshot.listToSaleBps].join(":")}${languageCacheSuffix(locale)}`,
+              `market:v2:${[listing.make, listing.model, listing.year, listing.trim, snapshot.homeZip, Math.round((mileage ?? 0) / 5000), snapshot.listToSaleBps].join(":")}${languageCacheSuffix(locale)}`,
               () =>
                 valueMarket({
                   vin: listing.vin,
@@ -391,7 +391,7 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
     const destinationStarted = step.run("destination-market", async (): Promise<DestinationMarket | null> => {
       if (demoFixture || !exportProfile || !features.ai()) return null;
       const mileage = listing.odometer || usableOdometer(damage.odometer_reading_visible) || null;
-      const key = `destination:v1:${exportProfile.countryCode}:${[listing.make, listing.model, listing.year, listing.trim, Math.round((mileage ?? 0) / 5000), snapshot.listToSaleBps ?? 9600].join(":")}${languageCacheSuffix(locale)}`;
+      const key = `destination:v2:${exportProfile.countryCode}:${[listing.make, listing.model, listing.year, listing.trim, Math.round((mileage ?? 0) / 5000), snapshot.listToSaleBps ?? 9600].join(":")}${languageCacheSuffix(locale)}`;
       // Only a result backed by real listings is kept: an estimate from memory must not outlive switching web search on.
       const hit = await cacheGet<DestinationMarket>(key);
       // The prices are shared by country; the VAT rate is this buyer's profile (buyers can have their own estimate for a country).

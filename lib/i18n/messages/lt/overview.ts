@@ -142,6 +142,13 @@ export const overview = {
       km: "{n} km",
       mi: "{n} mi",
       noAds: "Šiai rinkai atskirų skelbimų nepalikta.",
+      noAdsEstimate: "Šioje šalyje palyginamų skelbimų nerasta, todėl ši suma yra DI įvertis. Prieš lažindamiesi patikrinkite tikrus skelbimus.",
+      pricedFor: "Kaina apskaičiuota šaliai: {country}",
+      priceForLabel: "Parduosite kitoje šalyje?",
+      priceForAria: "Šalis, kuriai skaičiuoti kainą",
+      priceForButton: "Skaičiuoti šaliai: {country}",
+      priceForHint: "Nauja to paties automobilio analizė. Sunaudojamas kreditas, nebent šis automobilis analizuotas per pastarąsias 24 val.",
+      priceForFailed: "Nepavyko pradėti naujos analizės",
       calloutUs: "Skelbiamos, o ne parduotos kainos. Naudota šio puslapio skaičiams. Nuotraukos ir nuorodos paimtos iš kiekvieno skelbimo.",
       calloutDest:
         "Skelbiamos, o ne parduotos kainos. Eksportuojant jos naudojamos visame puslapyje, tada pridedamas pervežimas, muitas ir PVM. Nuotraukos ir nuorodos paimtos iš kiekvieno skelbimo.",
