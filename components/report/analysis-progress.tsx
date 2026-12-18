@@ -166,6 +166,11 @@ export function NeedsInputForm({ view, onResumed }: { view: AnalysisView; onResu
         <p className="text-muted-foreground text-sm" data-testid="ended-hint">
           {t("report.endedHint")}
         </p>
+        {view.readDiagnostic && (
+          <p className="bg-muted text-muted-foreground rounded-md px-3 py-2 font-mono text-xs break-words" data-testid="read-diagnostic">
+            <span className="font-sans font-medium">{t("report.adminWhy")}</span> {view.readDiagnostic}
+          </p>
+        )}
         {known && prefill && (
           <p className="bg-muted mt-2 rounded-md px-3 py-2 text-sm font-medium" data-testid="prefill-summary">
             {describePrefill(prefill)}

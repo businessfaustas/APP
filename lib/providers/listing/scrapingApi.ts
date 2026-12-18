@@ -55,6 +55,16 @@ export async function fetchListingPageDirect(url: string): Promise<{ html: strin
   throw new Error("Too many redirects");
 }
 
+/** The start of an error answer (ScrapingBee says why in the body), with the key taken out, for the log and the owner's view. */
+async function errorDetail(res: Response, secret: string): Promise<string> {
+  try {
+    const body = (await res.text()).replace(/\s+/g, " ").trim();
+    return body ? `: ${body.split(secret).join("***").slice(0, 200)}` : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Fetches a rendered listing page via ScrapingBee (or an Apify actor). Server fetches of
  * auction sites go through these providers or the direct read above, with per-host rate limiting.
@@ -80,9 +90,10 @@ export async function fetchListingPage(url: string, opts: { stealth?: boolean } 
     // The two proxy kinds are alternatives: stealth replaces the premium one.
     api.searchParams.set(opts.stealth ? "stealth_proxy" : "premium_proxy", "true");
     api.searchParams.set("country_code", "us");
-    api.searchParams.set("wait", "2500");
+    // The stealth read gets longer for the page's own scripts to put the lot on the screen.
+    api.searchParams.set("wait", opts.stealth ? "6000" : "2500");
     const res = await fetchWithTimeout(api.toString(), { timeoutMs: opts.stealth ? 90000 : 60000 });
-    if (!res.ok) throw new Error(`ScrapingBee returned HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`ScrapingBee returned HTTP ${res.status}${await errorDetail(res, e.SCRAPINGBEE_API_KEY)}`);
     const html = await res.text();
     if (html.length < 500) throw new Error("ScrapingBee returned an empty page");
     // A 200 can still be the site's challenge page instead of the lot. Those are small; a real lot page is far bigger and may mention such words.

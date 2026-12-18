@@ -43,6 +43,29 @@ describe("the stealth retry for a lot page the normal reader was turned away fro
     expect(pages.read.mock.calls[1]?.[1]).toEqual({ stealth: true });
   });
 
+  it("is also tried when the normal read gave a page with no lot in it, and the owner is told what each read answered", async () => {
+    const SHELL = "<html><head><title>Copart - Auto Auction</title></head><body><div id='root'></div></body></html>";
+    pages.read.mockImplementation(async (_url: string, opts?: { stealth?: boolean }) => ({
+      html: SHELL,
+      provider: opts?.stealth ? "ScrapingBee stealth (COPART)" : "ScrapingBee (COPART)",
+    }));
+    pages.direct.mockRejectedValue(new Error("HTTP 403"));
+    const err = (await fetchListing(COPART).catch((e: unknown) => e)) as InstanceType<typeof NeedsInputError>;
+    expect(err).toBeInstanceOf(NeedsInputError);
+    expect(pages.read).toHaveBeenCalledTimes(2);
+    expect(err.diagnostic).toContain('page: a page of 0 kB (ScrapingBee (COPART)) with no lot details in it; title "Copart - Auto Auction"');
+    expect(err.diagnostic).toContain("stealth read: a page of 0 kB (ScrapingBee stealth (COPART))");
+  });
+
+  it("puts the failed reads, in order, in what the owner sees", async () => {
+    pages.read.mockRejectedValue(new Error("ScrapingBee returned HTTP 500: Failed to get the page"));
+    pages.direct.mockRejectedValue(new Error("Blocked by the site's bot protection"));
+    const err = (await fetchListing(COPART).catch((e: unknown) => e)) as InstanceType<typeof NeedsInputError>;
+    expect(err.diagnostic).toBe(
+      "reader: Error: ScrapingBee returned HTTP 500: Failed to get the page | direct read: Error: Blocked by the site's bot protection | stealth read: Error: ScrapingBee returned HTTP 500: Failed to get the page",
+    );
+  });
+
   it("is not tried when the normal read worked", async () => {
     pages.read.mockResolvedValue({ html: LOT_HTML, provider: "ScrapingBee (COPART)" });
     await fetchListing(COPART);

@@ -48,6 +48,8 @@ export const InputPayloadSchema = z.object({
   extension: ExtensionCaptureSchema.nullable(),
   /** Details read from the link when the page itself couldn't be read (form prefill). */
   hints: ManualListingSchema.nullish(),
+  /** What each read of the lot page answered, kept for the owner's view of a link that could not be read. */
+  readDiagnostic: z.string().max(1500).nullish(),
 });
 export type InputPayload = z.infer<typeof InputPayloadSchema>;
 

@@ -458,6 +458,7 @@ export const report: Pick<Messages, "report"> = {
     needDamage: "Pasirinkite pagrindinį pažeidimą, kad galėtume įvertinti remontą.",
     couldNotContinue: "Nepavyko tęsti",
     addFewDetails: "Papildykite kelis duomenis",
+    adminWhy: "Tai matote tik jūs (administratorius): kodėl puslapio nepavyko perskaityti.",
     endedHint:
       "Greičiausia: atidarykite loto puslapį, paspauskite Ctrl+A, tada Ctrl+C ir įklijuokite skiltyje „Įklijuoti puslapio tekstą“. Tinka ir pasibaigęs aukcionas: tai atpažinsime ir parodysime, koks būtų buvęs jūsų didžiausias statymas.",
     // looking back at an auction that already ended

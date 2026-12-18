@@ -225,7 +225,7 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
             : await prisma.listing.create({ data });
         return { ok: true as const, listingId: row.id, listing, provider: res.provider, isDemo: res.isDemo };
       } catch (err) {
-        if (err instanceof NeedsInputError) return { ok: false as const, message: err.message, prefill: err.prefill };
+        if (err instanceof NeedsInputError) return { ok: false as const, message: err.message, prefill: err.prefill, diagnostic: err.diagnostic };
         throw err;
       }
     });
@@ -239,7 +239,16 @@ export async function runAnalysis(analysisId: string, runner: StepRunner, now: D
           progress: 10,
           error: fetched.message,
           // Keep what the link told us so the form can prefill it.
-          ...(fetched.prefill ? { inputPayload: json({ ...payload, hints: { ...fetched.prefill, ...(payload.hints ?? {}) } }) } : {}),
+          // And, for the owner only, what each read of the page answered.
+          ...(fetched.prefill || fetched.diagnostic
+            ? {
+                inputPayload: json({
+                  ...payload,
+                  hints: fetched.prefill ? { ...fetched.prefill, ...(payload.hints ?? {}) } : payload.hints,
+                  readDiagnostic: fetched.diagnostic ?? payload.readDiagnostic ?? null,
+                }),
+              }
+            : {}),
         },
       });
       return;

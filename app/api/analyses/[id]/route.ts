@@ -13,7 +13,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   const user = await getSessionUser();
   if (!user) return unauthorized();
   const { id } = await params;
-  const view = await getAnalysisView(id, { userId: user.id });
+  const view = await getAnalysisView(id, { userId: user.id, admin: user.role === "ADMIN" });
   if (!view) return notFound();
   return json(view, { headers: { "cache-control": "no-store" } });
 }

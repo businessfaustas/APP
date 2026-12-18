@@ -23,7 +23,7 @@ describe("the paid page reader", () => {
     spend.normal.mockReset();
     spend.stealth.mockReset();
     net.fetch.mockReset();
-    net.fetch.mockResolvedValue(new Response(BIG_PAGE));
+    net.fetch.mockImplementation(async () => new Response(BIG_PAGE));
   });
 
   it("reads through the premium proxy and the normal budget", async () => {
@@ -55,6 +55,25 @@ describe("the paid page reader", () => {
     cfg.key = undefined;
     await expect(fetchListingPage(URL_, { stealth: true })).rejects.toThrow(/need ScrapingBee/);
     expect(spend.stealth).toHaveBeenCalledTimes(1);
+  });
+
+  it("says why ScrapingBee refused, from its answer, without the key", async () => {
+    net.fetch.mockResolvedValue(new Response('{"error":"Could not get bee-key past the protection"}', { status: 500 }));
+    const err = (await fetchListingPage(URL_).then(
+      () => null,
+      (e: unknown) => e,
+    )) as Error;
+    expect(err.message).toContain("ScrapingBee returned HTTP 500");
+    expect(err.message).toContain("past the protection");
+    expect(err.message).not.toContain("bee-key");
+  });
+
+  it("gives the stealth read more time for the page's scripts", async () => {
+    await fetchListingPage(URL_, { stealth: true });
+    expect(queryOf(net.fetch.mock.calls[0]!).get("wait")).toBe("6000");
+    net.fetch.mockClear();
+    await fetchListingPage(URL_);
+    expect(queryOf(net.fetch.mock.calls[0]!).get("wait")).toBe("2500");
   });
 
   it("treats the site's challenge page as a failed read, not as a lot with nothing on it", async () => {

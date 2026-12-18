@@ -140,7 +140,7 @@ function stealthWorthTrying(url: string, readerError: string | null, readerCappe
 }
 
 /** Why the page couldn't be read, what we already know, and what the user should add. */
-function needsDetails(source: AuctionSource | null | undefined, hints: UrlHints, fetchConfigured: boolean): NeedsInputError {
+function needsDetails(source: AuctionSource | null | undefined, hints: UrlHints, fetchConfigured: boolean, diagnostic: string | null): NeedsInputError {
   const site = source && source !== "OTHER" && source !== "MANUAL" ? sourceLabel(source) : "This site";
   const why = fetchConfigured ? `${site} didn't return the listing to our page reader.` : `${site} blocks automatic reading of lot pages.`;
   const prefill = prefillFromHints(hints);
@@ -148,9 +148,10 @@ function needsDetails(source: AuctionSource | null | undefined, hints: UrlHints,
     return new NeedsInputError(
       `${why} From the link we have: ${describeHints(hints)}. Add the damage, odometer, current bid and the auction's estimated retail value from the lot page, or paste the whole page text.`,
       prefill,
+      diagnostic,
     );
   }
-  return new NeedsInputError(`${why} Paste the page text (on the lot page press Ctrl+A, then Ctrl+C), or fill in the details below.`, prefill);
+  return new NeedsInputError(`${why} Paste the page text (on the lot page press Ctrl+A, then Ctrl+C), or fill in the details below.`, prefill, diagnostic);
 }
 
 /**
@@ -218,7 +219,9 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
     }
 
     let page: Awaited<ReturnType<typeof fetchListingPage>> | null = null;
-    // Why the paid reader came back empty, kept for the log line below: the person only ever sees one message for all of these.
+    // What each read answered, for the log and for the owner's eyes on the details screen: the person only ever sees one message for all of these.
+    const trail: string[] = [];
+    const say = (who: string, err: unknown) => trail.push(`${who}: ${err instanceof Error ? `${err.name}: ${err.message}` : "unknown"}`.slice(0, 260));
     let readerError: string | null = null;
     let readerCapped = false;
     if (features.scraping()) {
@@ -227,6 +230,7 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
       } catch (err) {
         readerError = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 160) : "unknown";
         readerCapped = err instanceof ScrapeCapError;
+        say("reader", err);
         console.error("Listing fetch via page reader failed", err);
       }
     }
@@ -234,6 +238,7 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
       try {
         page = await fetchListingPageDirect(req.url);
       } catch (err) {
+        say("direct read", err);
         console.warn("Direct listing read failed:", err instanceof Error ? err.message : err);
       }
     }
@@ -257,14 +262,25 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
       const listing = finalizeListing(withLinkDetails(raw), method);
       return hasVehicleIdentity(listing) && (listing.primaryDamage || listing.photoUrls.length > 0) ? { data: listing, provider, isDemo: false } : null;
     };
+    /** What a page that did not give the lot looked like: how big, its title, and whether it names the car or its damage. */
+    const describePage = (who: string, p: { html: string; provider: string }) => {
+      const title =
+        p.html
+          .match(/<title[^>]*>([^<]{0,80})/i)?.[1]
+          ?.replace(/\s+/g, " ")
+          .trim() ?? "no title";
+      trail.push(`${who}: a page of ${Math.round(p.html.length / 1000)} kB (${p.provider}) with no lot details in it; title "${title}"`);
+    };
 
     if (page) {
       const found = await listingFromPage(page);
       if (found) return found;
+      describePage("page", page);
     }
 
-    // Last resort for a known auction site that turned the normal reads away: one read through the stealth proxy (dearer, capped per day).
-    if (!page && stealthWorthTrying(url, readerError, readerCapped)) {
+    // Last resort for a known auction site that turned the normal reads away, or gave a page with no lot in it: one read through the
+    // stealth proxy (dearer, capped per day).
+    if (stealthWorthTrying(url, readerError ?? (page ? "no lot details on the page" : null), readerCapped)) {
       try {
         const stealth = await fetchListingPage(url, { stealth: true });
         const found = await listingFromPage(stealth);
@@ -272,19 +288,15 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
           log.info("listing.stealth-read-ok", { host: new URL(url).hostname });
           return found;
         }
-        readerError = "stealth read returned a page without the lot's details";
+        describePage("stealth read", stealth);
       } catch (err) {
-        readerError = `stealth: ${err instanceof Error ? `${err.name}: ${err.message}` : "unknown"}`.slice(0, 160);
+        say("stealth read", err);
         console.error("Listing fetch via stealth reader failed", err);
       }
     }
-    log.warn("listing.not-readable", {
-      host: new URL(url).hostname,
-      reader: features.scraping(),
-      readerError,
-      gotPage: Boolean(page),
-    });
-    throw needsDetails(req.source, hints, features.scraping());
+    const diagnostic = trail.length > 0 ? trail.join(" | ") : features.scraping() ? "no read was made" : "no page reader is set up";
+    log.warn("listing.not-readable", { host: new URL(url).hostname, reader: features.scraping(), diagnostic });
+    throw needsDetails(req.source, hints, features.scraping(), diagnostic);
   }
 
   // 5. VIN and/or manual form

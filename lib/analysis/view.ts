@@ -37,6 +37,11 @@ function prefillFrom(raw: unknown): ManualListing | null {
   return merged;
 }
 
+function readDiagnosticFrom(raw: unknown): string | null {
+  const p = InputPayloadSchema.safeParse(raw);
+  return p.success ? (p.data.readDiagnostic ?? null) : null;
+}
+
 /** Everything the report UI needs, JSON-serializable. */
 export interface AnalysisView {
   id: string;
@@ -47,6 +52,8 @@ export interface AnalysisView {
   needsInput: boolean;
   /** Details already known when the analysis is waiting for input (from the link and earlier entries). */
   inputPrefill: ManualListing | null;
+  /** Admins only: what each read of the lot page answered when the link could not be read. */
+  readDiagnostic?: string | null;
   error: string | null;
   createdAt: string;
   completedAt: string | null;
@@ -135,7 +142,7 @@ export function redactLogistics(logistics: LogisticsInfo | null, shared: boolean
   return logistics && shared ? { ...logistics, userZip: null } : logistics;
 }
 
-export async function getAnalysisView(id: string, access: { userId: string } | { shareToken: string }): Promise<AnalysisView | null> {
+export async function getAnalysisView(id: string, access: { userId: string; admin?: boolean } | { shareToken: string }): Promise<AnalysisView | null> {
   const where = "userId" in access ? { id, userId: access.userId } : { shareToken: access.shareToken };
   const load = () =>
     prisma.analysis.findFirst({
@@ -173,6 +180,7 @@ export async function getAnalysisView(id: string, access: { userId: string } | {
     needsInput: a.currentStep === "NEEDS_INPUT",
     // A shared link shows the report, not the owner: no pasted text, home ZIP or cost data.
     inputPrefill: shared ? null : prefillFrom(a.inputPayload),
+    readDiagnostic: !shared && access.admin ? readDiagnosticFrom(a.inputPayload) : null,
     error: a.error,
     createdAt: a.createdAt.toISOString(),
     completedAt: a.completedAt?.toISOString() ?? null,

@@ -450,6 +450,7 @@ export const report = {
     needDamage: "Choose the primary damage so we can estimate repairs.",
     couldNotContinue: "Couldn't continue",
     addFewDetails: "Add a few details to finish",
+    adminWhy: "Only you see this (admin): why the page could not be read.",
     endedHint:
       "Fastest: open the lot page, press Ctrl+A then Ctrl+C, and paste it under “Paste page text”. A lot whose sale has ended works too: we spot that, and show what your max bid would have been.",
     // looking back at an auction that already ended

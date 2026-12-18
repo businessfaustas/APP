@@ -23,6 +23,8 @@ export class NeedsInputError extends Error {
   constructor(
     message: string,
     readonly prefill: InputPrefill | null = null,
+    /** For the owner's eyes only: what each read of the page actually answered (never shown to a customer). */
+    readonly diagnostic: string | null = null,
   ) {
     super(message);
     this.name = "NeedsInputError";

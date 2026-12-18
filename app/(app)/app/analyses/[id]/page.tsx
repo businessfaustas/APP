@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AnalysisPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
   const { id } = await params;
-  const view = await getAnalysisView(id, { userId: user.id });
+  const view = await getAnalysisView(id, { userId: user.id, admin: user.role === "ADMIN" });
   if (!view) notFound();
   return (
     <PageContainer className="max-w-7xl">
