@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { createAnalysis } from "@/lib/analysis/create";
+import { deleteAnalyses } from "@/lib/analysis/delete";
 import { handleApiError, json, unauthorized, consentRequired } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
@@ -53,4 +54,18 @@ export async function GET(req: Request) {
     select: { id: true, status: true, verdict: true, maxBid: true, dealScore: true, createdAt: true, listingSnapshot: true, inputValue: true, progress: true },
   });
   return json({ analyses: rows });
+}
+
+const DeleteSchema = z.object({ ids: z.array(z.string().min(1).max(40)).min(1).max(100) });
+
+/** Removes several of the caller's reports at once (the History page's "Delete selected"). Reports that are still being made are skipped. */
+export async function DELETE(req: Request) {
+  const user = await getSessionUser();
+  if (!user) return unauthorized();
+  try {
+    const { ids } = DeleteSchema.parse(await req.json());
+    return json(await deleteAnalyses(user.id, ids));
+  } catch (err) {
+    return handleApiError(err);
+  }
 }
