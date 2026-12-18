@@ -18,6 +18,7 @@ import { trText } from "@/lib/i18n/generated";
 import { cn, formatBps, formatUsd } from "@/lib/utils";
 
 import { HeroPhoto } from "./hero-photo";
+import { NumbersCheck, useNumbersCheck } from "./numbers-check";
 import { PriceLine } from "./price-line";
 import { useRationalPrice, useRationalText } from "./rational-price";
 import { useReport } from "./report-context";
@@ -170,10 +171,24 @@ function MarketMissing() {
 export function DealCard() {
   const { calc, view, assumptions, marketMissing } = useReport();
   const rational = useRationalPrice();
+  const check = useNumbersCheck();
   if (marketMissing) return <MarketMissing />;
   if (!calc) return null;
   const currentBid = assumptions.currentBidOverride ?? view.base?.currentBid ?? null;
-  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto />} ended={auctionHasEnded(view.listing)} rational={rational} />;
+  return (
+    <div className="space-y-3">
+      {check && !check.ok && <NumbersCheck result={check} />}
+      <DealSummary
+        calc={calc}
+        currentBid={currentBid}
+        photo={<HeroPhoto />}
+        ended={auctionHasEnded(view.listing)}
+        rational={rational}
+        unconfirmed={check !== null && !check.ok}
+      />
+      {check?.ok && <NumbersCheck result={check} />}
+    </div>
+  );
 }
 
 const VERDICT_FILL = { GO: "var(--go-fill)", BE_CAUTIOUS: "var(--caution-fill)", WALK_AWAY: "var(--stop-fill)" } as const;
@@ -261,11 +276,14 @@ function PriceTile({
   );
 }
 
-function VerdictTile({ calc, reasons }: { calc: CalculationResult; reasons: number }) {
+function VerdictTile({ calc, reasons, unconfirmed = false }: { calc: CalculationResult; reasons: number; unconfirmed?: boolean }) {
   const t = useT();
-  const VIcon = VERDICT_ICON[calc.verdict];
+  const VIcon = unconfirmed ? AlertTriangleIcon : VERDICT_ICON[calc.verdict];
   return (
-    <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] p-6 text-[#111] sm:p-8" style={{ background: VERDICT_FILL[calc.verdict] }}>
+    <div
+      className="flex flex-col justify-between gap-6 rounded-[1.75rem] p-6 text-[#111] sm:p-8"
+      style={{ background: unconfirmed ? "var(--caution-fill)" : VERDICT_FILL[calc.verdict] }}
+    >
       <div className="flex items-center justify-between text-sm font-medium">
         <span className="flex items-center gap-2.5">
           <span aria-hidden="true" className="size-2 bg-[#111]" />
@@ -274,10 +292,14 @@ function VerdictTile({ calc, reasons }: { calc: CalculationResult; reasons: numb
         <VIcon aria-hidden="true" className="size-6" />
       </div>
       <div className="space-y-4">
-        <FitText className="display text-[3rem] leading-[0.95] uppercase sm:text-[3.6rem]" data-testid="verdict-badge" data-verdict={calc.verdict}>
-          {t(`domain.verdict.${calc.verdict}`)}
+        <FitText
+          className="display text-[3rem] leading-[0.95] uppercase sm:text-[3.6rem]"
+          data-testid="verdict-badge"
+          data-verdict={unconfirmed ? "UNCONFIRMED" : calc.verdict}
+        >
+          {unconfirmed ? t("report.numbersUnconfirmed") : t(`domain.verdict.${calc.verdict}`)}
         </FitText>
-        {reasons > 0 && calc.verdictReasons.length > 0 && (
+        {!unconfirmed && reasons > 0 && calc.verdictReasons.length > 0 && (
           <ul className="space-y-1.5 text-sm leading-snug font-medium" aria-label={t("report.whyVerdict")}>
             {calc.verdictReasons.slice(0, reasons).map((r) => (
               <li key={r}>{trText(t, r)}</li>
@@ -338,12 +360,15 @@ export function DealSummary({
   photo,
   ended = false,
   rational = null,
+  unconfirmed = false,
 }: {
   calc: CalculationResult;
   currentBid: number | null;
   photo?: ReactNode;
   ended?: boolean;
   rational?: RationalPrice | null;
+  /** The numbers failed their audit: the verdict is not shown as an answer (see `selfCheck`). */
+  unconfirmed?: boolean;
 }) {
   const t = useT();
   const e = calc.scenarios.expected;
@@ -354,7 +379,7 @@ export function DealSummary({
         <PriceTile calc={calc} currentBid={currentBid} ended={ended} rational={rational} />
         <div className="min-h-[16rem] md:col-span-2">{photo}</div>
         <div className="grid gap-2.5 md:col-span-5 md:grid-cols-3">
-          <VerdictTile calc={calc} reasons={2} />
+          <VerdictTile calc={calc} reasons={2} unconfirmed={unconfirmed} />
           <Card tone="ink" className="px-6">
             <TileTitle>
               <Term k="score">{t("report.dealScore")}</Term>

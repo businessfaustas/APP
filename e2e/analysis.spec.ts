@@ -42,6 +42,14 @@ test("the Audi overview charts the reference numbers and links to the damage tab
   await expect(money).toContainText("$4,865");
   await expect(money).toContainText("$2,518");
   await expect(page.getByTestId("scenario-card")).toContainText("$4,379");
+  // a second calculation re-works every total; all of its checks pass for the reference case
+  const audit = page.getByTestId("numbers-check");
+  await expect(audit).toHaveAttribute("data-ok", "true");
+  await expect(audit).toContainText("17 checks passed");
+  await audit.locator("summary").click();
+  await expect(audit.locator('[data-ok="false"]')).toHaveCount(0);
+  await expect(audit.locator('[data-testid^="numbers-check-"]')).toHaveCount(17);
+  await expect(page.getByTestId("deal-card").getByTestId("verdict-badge")).toHaveAttribute("data-verdict", "GO");
   await page.getByTestId("damage-card").getByRole("button", { name: "Damage details" }).click();
   await expect(page.getByRole("tab", { name: "Damage" })).toHaveAttribute("aria-selected", "true");
 });

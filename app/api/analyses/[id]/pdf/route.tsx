@@ -7,6 +7,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { auctionHasEnded } from "@/lib/analysis/ended";
 import { assumptionsFromSettings, buildCalc, runAnalysisCalc } from "@/lib/calc/build";
 import { rationalPrice, scenariosAtBid } from "@/lib/calc/insights";
+import { selfCheck } from "@/lib/calc/selfCheck";
 import { loadPdfPhotos } from "@/lib/pdf/photos";
 import { ReportPdf } from "@/lib/pdf/report";
 
@@ -35,6 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       rational={rational}
       atPrice={calc.maxBid === null && rational.bid !== null ? scenariosAtBid(built.input, built.settings, calc, rational.bid) : null}
       ended={auctionHasEnded(view.listing)}
+      audit={selfCheck(built.input, built.settings, calc)}
     />,
   );
   const name =

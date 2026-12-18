@@ -8,6 +8,7 @@ import { visibleFlags, type Assumptions } from "@/lib/calc/build";
 import { confidenceBand } from "@/lib/calc/confidence";
 import type { RationalPrice, ScenariosAtBid } from "@/lib/calc/insights";
 import { linePrice } from "@/lib/calc/repair";
+import type { SelfCheckResult } from "@/lib/calc/selfCheck";
 import type { CalculationResult } from "@/lib/calc/types";
 
 // ── Text the built-in Helvetica can draw ─────────────────────────────────────
@@ -246,12 +247,25 @@ export interface ReportPdfProps {
   atPrice?: ScenariosAtBid | null;
   /** The auction is over: the report says what the max bid would have been and what the lot sold for. */
   ended?: boolean;
+  /** The audit of the numbers (see `selfCheck`): a pass is one line at the end, a failure replaces the verdict and warns. */
+  audit?: SelfCheckResult | null;
   generatedAt?: Date;
 }
 
-export function ReportPdf({ view, calc, assumptions, photos = [], rational = null, atPrice = null, ended = false, generatedAt = new Date() }: ReportPdfProps) {
+export function ReportPdf({
+  view,
+  calc,
+  assumptions,
+  photos = [],
+  rational = null,
+  atPrice = null,
+  ended = false,
+  audit = null,
+  generatedAt = new Date(),
+}: ReportPdfProps) {
   const l = view.listing!;
-  const v = VERDICT[calc.verdict];
+  const unconfirmed = audit !== null && !audit.ok;
+  const v = unconfirmed ? { label: "NOT CONFIRMED", fill: c.cautionFill } : VERDICT[calc.verdict];
   const title = pdfText([l.year, l.make, l.model, l.trim].filter(Boolean).join(" ")) || "Vehicle";
   const sc = calc.scenarios;
   const lines = (view.overrides.lineItems ?? view.repair?.lineItems ?? []).filter((x) => x.included);
@@ -367,6 +381,13 @@ export function ReportPdf({ view, calc, assumptions, photos = [], rational = nul
             </View>
           ) : null}
 
+          {unconfirmed ? (
+            <View style={[s.card, { marginBottom: 8, borderColor: c.stopText }]} wrap={false}>
+              <Text style={{ fontFamily: "Helvetica-Bold", color: c.stopText }}>These numbers did not reconcile. Do not bid on this report.</Text>
+              <Text style={{ fontSize: 8, marginTop: 2 }}>{pdfText(audit.failed.map((f) => f.detail ?? f.key).join("; ")).slice(0, 420)}</Text>
+            </View>
+          ) : null}
+
           <View style={s.verdictRow} wrap={false}>
             <View style={[s.verdictCard, { backgroundColor: v.fill }]}>
               <View>
@@ -447,6 +468,12 @@ export function ReportPdf({ view, calc, assumptions, photos = [], rational = nul
             </View>
             <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 9 }}>{`${score} / 100`}</Text>
           </View>
+
+          {audit && audit.ok ? (
+            <Text style={{ fontSize: 7.5, color: c.muted, marginTop: 4 }}>
+              {`Numbers check: all ${audit.checks.length} checks passed. Every total was re-worked from its parts by a second, independent calculation.`}
+            </Text>
+          ) : null}
 
           {calc.verdictReasons.length > 0 ? (
             <View style={{ marginTop: 8 }} wrap={false}>
