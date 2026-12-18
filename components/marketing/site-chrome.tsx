@@ -72,6 +72,7 @@ export async function SiteFooter() {
   const legal = [
     { href: "/terms", label: t("site.terms") },
     { href: "/privacy", label: t("site.privacy") },
+    { href: "/refunds", label: t("site.refunds") },
     { href: "/dmca", label: t("legalFooter.dmca") },
   ];
   const operator = legalConfig();

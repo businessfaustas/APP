@@ -48,7 +48,7 @@ async function setTheme(page: Page, theme: "light" | "dark") {
 
 test.describe("@a11y public pages", () => {
   for (const theme of ["light", "dark"] as const) {
-    for (const path of ["/", "/pricing", "/methodology", "/login", "/terms", "/privacy", "/dmca"]) {
+    for (const path of ["/", "/pricing", "/methodology", "/login", "/terms", "/refunds", "/privacy", "/dmca"]) {
       test(`${path} (${theme})`, async ({ page }) => {
         await open(page, path);
         await setTheme(page, theme);

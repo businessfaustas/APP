@@ -184,6 +184,167 @@ describe.skipIf(!dbUp)("Stripe webhook handling", () => {
     });
   });
 
+  describe("the customer's list of payments, and crediting exactly once", () => {
+    const session = (u: { id: string; customer: string }, sid: string, over: Record<string, unknown> = {}) => ({
+      id: sid,
+      mode: "payment",
+      payment_status: "paid",
+      client_reference_id: u.id,
+      customer: u.customer,
+      metadata: { kind: "PACK", pack: "PACK_10", userId: u.id },
+      amount_total: 2900,
+      currency: "eur",
+      total_details: { amount_tax: 503 },
+      invoice: null,
+      ...over,
+    });
+    const credits = async (u: { id: string; prisma: typeof import("@/lib/db/prisma").prisma }) =>
+      (await u.prisma.user.findUniqueOrThrow({ where: { id: u.id } })).creditsRemaining;
+
+    it("records what was bought and charged, once, with an order number", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid)), deps(null));
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid)), deps(null));
+      const rows = await u.prisma.payment.findMany({ where: { userId: u.id } });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        stripeSessionId: sid,
+        item: "PACK_10",
+        credits: 10,
+        amount: 2900,
+        tax: 503,
+        currency: "eur",
+        status: "PAID",
+        refunded: 0,
+      });
+      expect(rows[0]!.orderNo).toBeGreaterThan(0);
+      expect(await credits(u)).toBe(13);
+    });
+
+    it("two different events for the same payment arriving together add the credits once", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      await Promise.all([
+        handleStripeEvent(ev("checkout.session.completed", session(u, sid)), deps(null)),
+        handleStripeEvent(ev("checkout.session.async_payment_succeeded", session(u, sid)), deps(null)),
+        handleStripeEvent(ev("checkout.session.completed", session(u, sid)), deps(null)),
+      ]);
+      expect(await credits(u)).toBe(13);
+      expect(await u.prisma.creditLedger.count({ where: { userId: u.id, reason: `PURCHASE:${sid}` } })).toBe(1);
+      expect(await u.prisma.payment.count({ where: { userId: u.id } })).toBe(1);
+    });
+
+    it("a delayed payment is pending with no credits until it succeeds, and a failed one never credits", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid, { payment_status: "unpaid" })), deps(null));
+      expect(await credits(u)).toBe(3);
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } })).status).toBe("PENDING");
+      await handleStripeEvent(ev("checkout.session.async_payment_succeeded", session(u, sid)), deps(null));
+      expect(await credits(u)).toBe(13);
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } })).status).toBe("PAID");
+
+      const failed = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, failed, { payment_status: "unpaid" })), deps(null));
+      await handleStripeEvent(ev("checkout.session.async_payment_failed", session(u, failed, { payment_status: "unpaid" })), deps(null));
+      expect(await credits(u)).toBe(13);
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: failed } })).status).toBe("FAILED");
+    });
+
+    it("a refund updates the payment, and a repeated paid event does not turn it back into paid", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid)), deps(null));
+      const refund = (cents: number) =>
+        ev("charge.refunded", { id: "ch_x", customer: u.customer, payment_intent: "pi_x", amount: 2900, amount_refunded: cents });
+      await handleStripeEvent(refund(1450), deps(sid));
+      expect(await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } })).toMatchObject({ status: "PARTIALLY_REFUNDED", refunded: 1450 });
+      await handleStripeEvent(ev("checkout.session.async_payment_succeeded", session(u, sid)), deps(null));
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } })).status).toBe("PARTIALLY_REFUNDED");
+      await handleStripeEvent(refund(2900), deps(sid));
+      expect(await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } })).toMatchObject({ status: "REFUNDED", refunded: 2900 });
+    });
+
+    it("a chargeback marks the payment as disputed and takes the credits back", async () => {
+      const { handleStripeEvent, stripe } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid)), deps(null));
+      // the dispute event names only the charge; the handler asks Stripe who it belongs to (stubbed: no network in tests)
+      const client = stripe();
+      const original = client.charges.retrieve.bind(client.charges);
+      client.charges.retrieve = (async () => ({ id: "ch_d", customer: u.customer, payment_intent: "pi_d" })) as unknown as typeof client.charges.retrieve;
+      try {
+        await handleStripeEvent(ev("charge.dispute.created", { id: "dp_x", amount: 2900, currency: "eur", charge: "ch_d", payment_intent: "pi_d" }), deps(sid));
+      } finally {
+        client.charges.retrieve = original;
+      }
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } })).status).toBe("DISPUTED");
+      expect(await credits(u)).toBe(3);
+    });
+
+    it("keeps the invoice's links: from the session's invoice when it exists, and from the invoice.paid event", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const a = uid("cs");
+      const ia = uid("in");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, a, { invoice: ia })), {
+        ...deps(null),
+        invoiceLinks: async () => ({ hostedUrl: "https://invoice.example/h", pdfUrl: "https://invoice.example/p.pdf" }),
+      });
+      expect(await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: a } })).toMatchObject({
+        stripeInvoiceId: ia,
+        invoiceUrl: "https://invoice.example/h",
+        invoicePdfUrl: "https://invoice.example/p.pdf",
+      });
+
+      // the invoice is finalised after the checkout: its own event fills the links in
+      const b = uid("cs");
+      const ib = uid("in");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, b, { invoice: ib })), deps(null));
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: b } })).invoiceUrl).toBeNull();
+      await handleStripeEvent(
+        ev("invoice.paid", {
+          id: ib,
+          customer: u.customer,
+          billing_reason: "manual",
+          hosted_invoice_url: "https://invoice.example/b",
+          invoice_pdf: "https://invoice.example/b.pdf",
+        }),
+        deps(null),
+      );
+      expect(await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: b } })).toMatchObject({
+        invoiceUrl: "https://invoice.example/b",
+        invoicePdfUrl: "https://invoice.example/b.pdf",
+      });
+    });
+
+    it("never withholds the credits when the bookkeeping fails", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      // an amount too large for the column makes the payment record fail; the credits are granted before it and stay granted
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid, { amount_total: 2 ** 40 })), deps(null));
+      expect(await credits(u)).toBe(13);
+      expect(await u.prisma.payment.count({ where: { stripeSessionId: sid } })).toBe(0);
+      // and a failing invoice lookup does not stop the record either
+      const sid2 = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid2, { invoice: uid("in") })), {
+        ...deps(null),
+        invoiceLinks: async () => {
+          throw new Error("Stripe is down");
+        },
+      });
+      expect(await credits(u)).toBe(23);
+      expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid2 } })).status).toBe("PAID");
+    });
+  });
+
   it("the route applies each Stripe event once and rejects forged signatures", async () => {
     const Stripe = (await import("stripe")).default;
     const { POST } = await import("@/app/api/stripe/webhook/route");

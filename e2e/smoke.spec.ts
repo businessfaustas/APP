@@ -29,7 +29,7 @@ test.describe("@smoke public site", () => {
     expect(errors).toEqual([]);
   });
 
-  for (const path of ["/pricing", "/methodology", "/login", "/terms", "/privacy", "/dmca"]) {
+  for (const path of ["/pricing", "/methodology", "/login", "/terms", "/refunds", "/privacy", "/dmca"]) {
     test(`${path} loads`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);

@@ -10,6 +10,7 @@ import { sendAlert } from "@/lib/observability/alert";
 
 import { CHECKOUT_ITEMS, entryFor, RETIRED_PLAN_LOOKUP_KEYS, type CheckoutItem } from "./catalog";
 import { planPart } from "./credits";
+import { statusAfterRefund, type PaymentStatus } from "./history";
 import { isPackId, PACKS, PLANS, type PlanId } from "./plans";
 
 export { CHECKOUT_ITEMS, type CheckoutItem };
@@ -112,6 +113,8 @@ async function userIdForCustomer(customerId: string | null | undefined): Promise
 export interface StripeDeps {
   sessionIdForPaymentIntent(paymentIntentId: string): Promise<string | null>;
   cancelCustomerSubscriptions(customerId: string): Promise<void>;
+  /** The customer-facing links of an invoice (page and PDF); null when Stripe can't be asked. Optional: without it no links are saved. */
+  invoiceLinks?(invoiceId: string): Promise<{ hostedUrl: string | null; pdfUrl: string | null } | null>;
 }
 
 const liveDeps: StripeDeps = {
@@ -120,20 +123,95 @@ const liveDeps: StripeDeps = {
     const subs = await stripe().subscriptions.list({ customer: customerId, status: "all", limit: 20 });
     for (const sub of subs.data) if (sub.status !== "canceled") await stripe().subscriptions.cancel(sub.id);
   },
+  invoiceLinks: async (invoiceId) => {
+    const inv = await stripe().invoices.retrieve(invoiceId);
+    return { hostedUrl: inv.hosted_invoice_url ?? null, pdfUrl: inv.invoice_pdf ?? null };
+  },
 };
 
 const idOf = (v: string | { id: string } | null | undefined): string | null => (typeof v === "string" ? v : (v?.id ?? null));
 
-/** Adds the reports for a paid credit pack, once per checkout session. */
-async function grantPackCredits(s: Stripe.Checkout.Session, userId: string): Promise<void> {
+const isUniqueViolation = (err: unknown): boolean => (err as { code?: string } | null)?.code === "P2002";
+
+/**
+ * Adds the reports for a paid credit pack, once per checkout session. The ledger row carries a unique key for the session, so if two
+ * events for the same payment arrive together the database lets only one of them in, and the other changes nothing.
+ */
+async function grantPackCredits(s: Stripe.Checkout.Session, userId: string): Promise<number | null> {
   const credits = s.mode === "payment" && s.payment_status === "paid" ? creditsForSession(s.metadata) : null;
-  if (credits === null) return;
+  if (credits === null) return null;
   const reason = `PURCHASE:${s.id}`;
-  if (await prisma.creditLedger.findFirst({ where: { reason } })) return;
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { creditsRemaining: { increment: credits }, packCredits: { increment: credits } } }),
-    prisma.creditLedger.create({ data: { userId, delta: credits, reason } }),
-  ]);
+  if (await prisma.creditLedger.findFirst({ where: { reason } })) return credits;
+  try {
+    await prisma.$transaction([
+      prisma.user.update({ where: { id: userId }, data: { creditsRemaining: { increment: credits }, packCredits: { increment: credits } } }),
+      prisma.creditLedger.create({ data: { userId, delta: credits, reason, externalId: reason } }),
+    ]);
+  } catch (err) {
+    // the other event got there first: its transaction granted the credits, this one rolled back whole
+    if (!isUniqueViolation(err)) throw err;
+  }
+  return credits;
+}
+
+/**
+ * Keeps the customer's list of purchases up to date from a checkout session. It is bookkeeping for the billing page: it runs after
+ * the credits are granted and never stops them, so any failure here is logged and swallowed.
+ */
+async function recordPayment(s: Stripe.Checkout.Session, userId: string, status: PaymentStatus, deps: StripeDeps): Promise<void> {
+  try {
+    const credits = creditsForSession(s.metadata);
+    if (credits === null || s.mode !== "payment") return;
+    const invoiceId = idOf(s.invoice);
+    const links = invoiceId && deps.invoiceLinks ? await deps.invoiceLinks(invoiceId).catch(() => null) : null;
+    const data = {
+      stripeInvoiceId: invoiceId,
+      amount: s.amount_total ?? 0,
+      tax: s.total_details?.amount_tax ?? null,
+      currency: s.currency ?? "eur",
+      ...(links?.hostedUrl ? { invoiceUrl: links.hostedUrl } : {}),
+      ...(links?.pdfUrl ? { invoicePdfUrl: links.pdfUrl } : {}),
+    };
+    const existing = await prisma.payment.findUnique({ where: { stripeSessionId: s.id }, select: { status: true } });
+    // a later event never moves a payment backwards (a refund stays a refund if the paid event is delivered again)
+    const keep = existing && ["PARTIALLY_REFUNDED", "REFUNDED", "DISPUTED"].includes(existing.status);
+    await prisma.payment.upsert({
+      where: { stripeSessionId: s.id },
+      create: { userId, stripeSessionId: s.id, item: s.metadata?.pack ?? `PACK_${credits}`, credits, status, ...data },
+      update: { ...data, ...(keep ? {} : { status }) },
+    });
+  } catch (err) {
+    log.error("stripe.record_payment_failed", { err, sessionId: s.id });
+  }
+}
+
+/** Marks the payment of a checkout session as refunded or disputed. Bookkeeping only, like `recordPayment`. */
+async function markPayment(sessionId: string, status: "REFUND" | "DISPUTED", refunded: number | null): Promise<void> {
+  try {
+    const p = await prisma.payment.findUnique({ where: { stripeSessionId: sessionId } });
+    if (!p) return;
+    if (status === "DISPUTED") {
+      await prisma.payment.update({ where: { id: p.id }, data: { status: "DISPUTED" } });
+      return;
+    }
+    const total = Math.max(p.refunded, refunded ?? p.amount);
+    await prisma.payment.update({ where: { id: p.id }, data: { refunded: total, status: statusAfterRefund(p.amount, total) } });
+  } catch (err) {
+    log.error("stripe.mark_payment_failed", { err, sessionId });
+  }
+}
+
+/** Saves an invoice's links on the payment it belongs to (a checkout's invoice is finalised after the checkout itself). */
+async function saveInvoiceLinks(inv: Stripe.Invoice): Promise<void> {
+  try {
+    if (!inv.id || (!inv.hosted_invoice_url && !inv.invoice_pdf)) return;
+    await prisma.payment.updateMany({
+      where: { stripeInvoiceId: inv.id },
+      data: { invoiceUrl: inv.hosted_invoice_url ?? undefined, invoicePdfUrl: inv.invoice_pdf ?? undefined },
+    });
+  } catch (err) {
+    log.error("stripe.save_invoice_links_failed", { err, invoiceId: inv.id });
+  }
 }
 
 /**
@@ -167,12 +245,21 @@ async function dropToFree(userId: string): Promise<void> {
 
 /** A refund or dispute on a charge: take back pack credits, or end the plan for a subscription payment. */
 async function reverseCharge(
-  opts: { customerId: string | null; paymentIntentId: string | null; fraction: number; tag: string; endPlanIfSubscription: boolean },
+  opts: {
+    customerId: string | null;
+    paymentIntentId: string | null;
+    fraction: number;
+    tag: string;
+    endPlanIfSubscription: boolean;
+    /** Smallest unit given back so far (a refund), or "disputed" for a chargeback. */
+    refunded: number | "disputed";
+  },
   deps: StripeDeps,
 ) {
   const userId = await userIdForCustomer(opts.customerId);
   if (!userId) return;
   const sessionId = opts.paymentIntentId ? await deps.sessionIdForPaymentIntent(opts.paymentIntentId) : null;
+  if (sessionId) await markPayment(sessionId, opts.refunded === "disputed" ? "DISPUTED" : "REFUND", opts.refunded === "disputed" ? null : opts.refunded);
   if (sessionId && (await prisma.creditLedger.findFirst({ where: { userId, reason: `PURCHASE:${sessionId}` } }))) {
     await clawBackPack(sessionId, userId, opts.fraction, opts.tag);
     return;
@@ -195,8 +282,12 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
       const s = event.data.object;
       const userId = s.client_reference_id ?? s.metadata?.userId ?? (await userIdForCustomer(idOf(s.customer)));
       if (!userId) return;
-      if (s.mode === "payment") await grantPackCredits(s, userId);
-      else if (s.mode === "subscription" && s.metadata?.plan) {
+      if (s.mode === "payment") {
+        const granted = await grantPackCredits(s, userId);
+        // paid now, or promised for later (a bank transfer that has not arrived); a free checkout has no payment to list
+        if (granted !== null) await recordPayment(s, userId, "PAID", deps);
+        else if (s.payment_status === "unpaid") await recordPayment(s, userId, "PENDING", deps);
+      } else if (s.mode === "subscription" && s.metadata?.plan) {
         const plan = s.metadata.plan as PlanId;
         if (plan in PLANS) await setPlan(userId, plan);
       }
@@ -204,6 +295,8 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
     }
     case "checkout.session.async_payment_failed": {
       const s = event.data.object;
+      const failedUser = s.client_reference_id ?? s.metadata?.userId ?? (await userIdForCustomer(idOf(s.customer)));
+      if (failedUser) await recordPayment(s, failedUser, "FAILED", deps);
       await sendAlert({
         key: `stripe:async-failed:${s.id}`,
         severity: "warning",
@@ -231,6 +324,7 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
     }
     case "invoice.paid": {
       const inv = event.data.object;
+      await saveInvoiceLinks(inv);
       // Only a subscription's invoice renews the plan. A pack's invoice (made for business buyers) is also "paid" and must not.
       if (!inv.billing_reason?.startsWith("subscription")) return;
       const userId = await userIdForCustomer(idOf(inv.customer));
@@ -271,6 +365,7 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
           fraction,
           tag: `r${ch.amount_refunded}`,
           endPlanIfSubscription: fraction >= 1,
+          refunded: ch.amount_refunded,
         },
         deps,
       );
@@ -297,6 +392,7 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
           fraction: 1,
           tag: `d${d.id}`,
           endPlanIfSubscription: true,
+          refunded: "disputed",
         },
         deps,
       );

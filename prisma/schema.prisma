@@ -110,6 +110,7 @@ model User {
   watchlist        WatchlistItem[]
   deals            DealJournalEntry[]
   ledger           CreditLedger[]
+  payments         Payment[]
   exportProfiles   ExportProfile[]
 }
 
@@ -443,9 +444,42 @@ model CreditLedger {
   delta      Int
   reason     String // ANALYSIS | REFUND | MONTHLY_RESET | PURCHASE | ADMIN | SIGNUP
   analysisId String?
+  /// Set on rows that must exist once (a purchase's credits: "PURCHASE:<checkout session>"). The unique index makes a second
+  /// grant for the same payment fail in the database, so two events arriving together cannot both add the credits.
+  externalId String?  @unique
   createdAt  DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+/// One checkout of a credit pack: what was bought, what was charged (cents, tax included), where it stands. Written by the Stripe
+/// webhook next to the credits and never needed to grant them, so a failure here cannot cost a customer their credits.
+model Payment {
+  id              String   @id @default(cuid())
+  /// The number printed on the customer's list ("FB-000123").
+  orderNo         Int      @unique @default(autoincrement())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Stripe Checkout session id (cs_...): one payment per checkout.
+  stripeSessionId String   @unique
+  stripeInvoiceId String?
+  item            String // PACK_30
+  credits         Int
+  /// Smallest unit of `currency` (euro cents), tax included.
+  amount          Int
+  /// Of which tax, when Stripe worked it out.
+  tax             Int?
+  currency        String   @default("eur")
+  status          String // PENDING | PAID | FAILED | PARTIALLY_REFUNDED | REFUNDED | DISPUTED
+  /// Smallest unit of `currency` given back so far.
+  refunded        Int      @default(0)
+  invoiceUrl      String?
+  invoicePdfUrl   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([stripeInvoiceId])
 }
 
 model ApiCache {
