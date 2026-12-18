@@ -41,6 +41,7 @@ Rehearse the first lever once before launch. It is the one you will need at 2 a.
 | A subscription payment failed | Card declined; the customer was emailed; Stripe retries | Nothing, unless it repeats |
 | AI spend cap reached / 80% | Spend hit `AI_DAILY_BUDGET_USD` or `AI_MONTHLY_BUDGET_USD`; reports now use the no-AI path | Check Admin → Monitoring for a loop or abuse; raise the cap deliberately or wait for the reset |
 | Paid page-reader cap reached / 80% | `SCRAPE_DAILY_CAP` | Same; users are asked to paste the listing text meanwhile |
+| Stealth page-reader cap reached | `SCRAPE_STEALTH_DAILY_CAP` (retries of lot pages the normal reader could not get; about 3x the credits each) | Raise it only if ScrapingBee credits allow; 0 turns the retries off; users paste the listing text meanwhile |
 | Account deleted but its Supabase identity remains | Auth deletion failed after the data was erased | Supabase → Authentication → Users → delete that user id |
 | Deploy failed smoke test | The post-deploy check failed on the live site | Roll back, then investigate |
 

@@ -2,7 +2,7 @@ import "server-only";
 
 import { env } from "@/lib/config/env";
 import { detectAuctionUrl, KNOWN_AUCTION_HOSTS } from "@/lib/input/urls";
-import { assertScrapeBudget } from "@/lib/security/spend";
+import { assertScrapeBudget, assertStealthBudget } from "@/lib/security/spend";
 
 import { assertPublicUrl, fetchWithTimeout } from "../http";
 
@@ -58,27 +58,36 @@ export async function fetchListingPageDirect(url: string): Promise<{ html: strin
 /**
  * Fetches a rendered listing page via ScrapingBee (or an Apify actor). Server fetches of
  * auction sites go through these providers or the direct read above, with per-host rate limiting.
+ *
+ * `stealth` is the last resort for a page the normal read was turned away from: ScrapingBee's stealth proxy, which costs about three
+ * normal reads, so it has its own daily cap (`SCRAPE_STEALTH_DAILY_CAP`) and only exists for ScrapingBee.
  */
-export async function fetchListingPage(url: string): Promise<{ html: string; provider: string }> {
+export async function fetchListingPage(url: string, opts: { stealth?: boolean } = {}): Promise<{ html: string; provider: string }> {
   const target = await assertPublicUrl(url);
   const detected = detectAuctionUrl(url);
   await politeDelay(target.hostname);
   const e = env();
-  if (e.SCRAPINGBEE_API_KEY || (e.APIFY_TOKEN && e.APIFY_ACTOR_ID)) await assertScrapeBudget();
+  if (opts.stealth) {
+    if (!e.SCRAPINGBEE_API_KEY) throw new Error("Stealth reads need ScrapingBee");
+    await assertStealthBudget();
+  } else if (e.SCRAPINGBEE_API_KEY || (e.APIFY_TOKEN && e.APIFY_ACTOR_ID)) await assertScrapeBudget();
 
   if (e.SCRAPINGBEE_API_KEY) {
     const api = new URL("https://app.scrapingbee.com/api/v1/");
     api.searchParams.set("api_key", e.SCRAPINGBEE_API_KEY);
     api.searchParams.set("url", target.toString());
     api.searchParams.set("render_js", "true");
-    api.searchParams.set("premium_proxy", "true");
+    // The two proxy kinds are alternatives: stealth replaces the premium one.
+    api.searchParams.set(opts.stealth ? "stealth_proxy" : "premium_proxy", "true");
     api.searchParams.set("country_code", "us");
     api.searchParams.set("wait", "2500");
-    const res = await fetchWithTimeout(api.toString(), { timeoutMs: 60000 });
+    const res = await fetchWithTimeout(api.toString(), { timeoutMs: opts.stealth ? 90000 : 60000 });
     if (!res.ok) throw new Error(`ScrapingBee returned HTTP ${res.status}`);
     const html = await res.text();
     if (html.length < 500) throw new Error("ScrapingBee returned an empty page");
-    return { html, provider: `ScrapingBee (${detected?.source ?? "page"})` };
+    // A 200 can still be the site's challenge page instead of the lot. Those are small; a real lot page is far bigger and may mention such words.
+    if (html.length < 30000 && BOT_WALL.test(html)) throw new Error("Blocked by the site's bot protection");
+    return { html, provider: `ScrapingBee${opts.stealth ? " stealth" : ""} (${detected?.source ?? "page"})` };
   }
 
   if (e.APIFY_TOKEN && e.APIFY_ACTOR_ID) {

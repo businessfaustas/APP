@@ -1,12 +1,13 @@
 import "server-only";
 
 import { llmExtractListing } from "@/lib/ai/prompts/extractListing";
-import { features } from "@/lib/config/env";
+import { env, features } from "@/lib/config/env";
 import { findDemoFixture, findDemoFixtureByVin } from "@/lib/demo/fixtures";
 import type { AuctionSource, NormalizedListing } from "@/lib/domain/schemas";
 import { describeHints, hintsFromAuctionUrl, hintsIdentifyVehicle, type UrlHints } from "@/lib/input/urlHints";
-import { sourceLabel } from "@/lib/input/urls";
+import { detectAuctionUrl, sourceLabel } from "@/lib/input/urls";
 import { log } from "@/lib/observability/log";
+import { ScrapeCapError, stealthEnabled } from "@/lib/security/spend";
 
 import { NeedsInputError, type ProviderResult } from "../types";
 import { extractionScore, heuristicExtract } from "./heuristicExtract";
@@ -126,6 +127,18 @@ function prefillFromHints(hints: UrlHints) {
   };
 }
 
+/**
+ * Whether the stealth retry is worth its price: the paid reader is ScrapingBee and was tried and failed for a reason a different proxy
+ * could fix (not an empty budget, a bad key or no credits), the link is on a known auction site, and the owner hasn't turned it off.
+ */
+function stealthWorthTrying(url: string, readerError: string | null, readerCapped: boolean): boolean {
+  if (!env().SCRAPINGBEE_API_KEY || !stealthEnabled() || readerError === null || readerCapped) return false;
+  if (/HTTP (401|402|429)\b/.test(readerError)) return false;
+  // detectAuctionUrl gives any link a source; only the named auction sites (Copart, IAAI, ...) are worth the dearer read.
+  const source = detectAuctionUrl(url)?.source;
+  return source !== undefined && source !== "OTHER" && source !== "MANUAL";
+}
+
 /** Why the page couldn't be read, what we already know, and what the user should add. */
 function needsDetails(source: AuctionSource | null | undefined, hints: UrlHints, fetchConfigured: boolean): NeedsInputError {
   const site = source && source !== "OTHER" && source !== "MANUAL" ? sourceLabel(source) : "This site";
@@ -207,11 +220,13 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
     let page: Awaited<ReturnType<typeof fetchListingPage>> | null = null;
     // Why the paid reader came back empty, kept for the log line below: the person only ever sees one message for all of these.
     let readerError: string | null = null;
+    let readerCapped = false;
     if (features.scraping()) {
       try {
         page = await fetchListingPage(req.url);
       } catch (err) {
         readerError = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 160) : "unknown";
+        readerCapped = err instanceof ScrapeCapError;
         console.error("Listing fetch via page reader failed", err);
       }
     }
@@ -222,26 +237,49 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
         console.warn("Direct listing read failed:", err instanceof Error ? err.message : err);
       }
     }
-    if (page) {
-      const html = extractFromHtml(page.html, req.source ?? "OTHER", req.url);
+    const url = req.url;
+    // A fetched page → the listing, or null when it doesn't identify the car and say what is damaged on it.
+    const listingFromPage = async (p: { html: string; provider: string }): Promise<ProviderResult<NormalizedListing> | null> => {
+      const html = extractFromHtml(p.html, req.source ?? "OTHER", url);
       let raw = mergeRaw(manualRaw, html.raw);
       let method: NormalizedListing["extractionMethod"] = "PARSER";
-      let provider = page.provider;
+      let provider = p.provider;
       if (features.ai() && extractionScore(raw) < 0.8) {
         try {
           const llm = await llmExtractListing(`${html.title ?? ""}\n${html.pageText}`, req.analysisId);
           raw = mergeRaw(manualRaw, html.raw, llm);
           method = "LLM";
-          provider = `${page.provider} + AI extraction`;
+          provider = `${p.provider} + AI extraction`;
         } catch (err) {
           console.error("LLM extraction of fetched page failed", err);
         }
       }
       const listing = finalizeListing(withLinkDetails(raw), method);
-      if (hasVehicleIdentity(listing) && (listing.primaryDamage || listing.photoUrls.length > 0)) return { data: listing, provider, isDemo: false };
+      return hasVehicleIdentity(listing) && (listing.primaryDamage || listing.photoUrls.length > 0) ? { data: listing, provider, isDemo: false } : null;
+    };
+
+    if (page) {
+      const found = await listingFromPage(page);
+      if (found) return found;
+    }
+
+    // Last resort for a known auction site that turned the normal reads away: one read through the stealth proxy (dearer, capped per day).
+    if (!page && stealthWorthTrying(url, readerError, readerCapped)) {
+      try {
+        const stealth = await fetchListingPage(url, { stealth: true });
+        const found = await listingFromPage(stealth);
+        if (found) {
+          log.info("listing.stealth-read-ok", { host: new URL(url).hostname });
+          return found;
+        }
+        readerError = "stealth read returned a page without the lot's details";
+      } catch (err) {
+        readerError = `stealth: ${err instanceof Error ? `${err.name}: ${err.message}` : "unknown"}`.slice(0, 160);
+        console.error("Listing fetch via stealth reader failed", err);
+      }
     }
     log.warn("listing.not-readable", {
-      host: new URL(req.url).hostname,
+      host: new URL(url).hostname,
       reader: features.scraping(),
       readerError,
       gotPage: Boolean(page),

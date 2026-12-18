@@ -12,6 +12,16 @@ export class ScrapeCapError extends Error {
   }
 }
 
+export class StealthOffError extends Error {
+  constructor() {
+    super("Stealth page reads are turned off");
+    this.name = "StealthOffError";
+  }
+}
+
+export type ScrapeUse = "listing" | "extra";
+export const EXTRA_SHARE_PERCENT = 70;
+
 /**
  * Daily cap on paid page-reader calls (ScrapingBee / Apify) across all users, so a bug, a loop
  * or an abusive account can't run up the bill. Warns at 80%; at the cap the app falls back to
@@ -21,9 +31,6 @@ export class ScrapeCapError extends Error {
  * prices, ad photos, listing photos behind a block) may use at most 70% of the day's cap between them, so a busy day of those can't
  * leave a pasted link with nothing to read it.
  */
-export type ScrapeUse = "listing" | "extra";
-export const EXTRA_SHARE_PERCENT = 70;
-
 export async function assertScrapeBudget(use: ScrapeUse = "listing"): Promise<void> {
   const cap = env().SCRAPE_DAILY_CAP;
   if (!cap) return; // 0 = no cap
@@ -51,4 +58,29 @@ export async function assertScrapeBudget(use: ScrapeUse = "listing"): Promise<vo
       throttleMinutes: 360,
     });
   }
+}
+
+/**
+ * The stealth retry: one more read of a lot page the normal reader could not get, through a pricier proxy. It has a daily cap of its
+ * own (on top of the general one) because each read costs about three normal ones. Throws when the cap is 0 (turned off) or spent.
+ */
+export async function assertStealthBudget(): Promise<void> {
+  const cap = env().SCRAPE_STEALTH_DAILY_CAP;
+  if (cap <= 0) throw new StealthOffError();
+  const r = await rateLimit("scrape-stealth", "all", cap, 86_400);
+  if (!r.ok) {
+    void sendAlert({
+      key: "scrape-stealth-cap-hit",
+      severity: "warning",
+      title: "Stealth page-reader daily cap reached",
+      body: `${cap} stealth reads today. Lot pages the normal reader can't get are being sent to "paste the listing text". Raise SCRAPE_STEALTH_DAILY_CAP if ScrapingBee credits allow.`,
+      throttleMinutes: 360,
+    });
+    throw new ScrapeCapError();
+  }
+  await assertScrapeBudget("listing");
+}
+
+export function stealthEnabled(): boolean {
+  return env().SCRAPE_STEALTH_DAILY_CAP > 0;
 }

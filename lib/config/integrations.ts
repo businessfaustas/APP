@@ -281,6 +281,7 @@ export function integrations(): Integration[] {
         { name: "AI_DAILY_BUDGET_USD", set: isSet(process.env.AI_DAILY_BUDGET_USD), optional: true },
         { name: "AI_MONTHLY_BUDGET_USD", set: isSet(process.env.AI_MONTHLY_BUDGET_USD), optional: true },
         { name: "SCRAPE_DAILY_CAP", set: isSet(process.env.SCRAPE_DAILY_CAP), optional: true },
+        { name: "SCRAPE_STEALTH_DAILY_CAP", set: isSet(process.env.SCRAPE_STEALTH_DAILY_CAP), optional: true },
       ],
       docs: "https://console.anthropic.com/settings/limits",
       checkable: false,

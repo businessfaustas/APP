@@ -87,6 +87,8 @@ const EnvSchema = z.object({
   AI_MONTHLY_BUDGET_USD: z.coerce.number().min(0).default(250),
   // Paid page-reader calls per day across all users (ScrapingBee / Apify).
   SCRAPE_DAILY_CAP: z.coerce.number().int().min(0).default(400),
+  // Last-resort reads of a lot page the normal reader could not get (ScrapingBee's stealth proxy, about 3x the credits of a normal read): per day, 0 = never.
+  SCRAPE_STEALTH_DAILY_CAP: z.coerce.number().int().min(0).default(20),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
