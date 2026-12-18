@@ -108,7 +108,9 @@ test("the settings page links to the setup", async ({ page }) => {
 test("the analyze box prices one report for the country the car is sold in, and the report can price it for another", async ({ page }) => {
   await signInAsDemo(page);
   await open(page, "/app");
-  const market = page.getByTestId("market-select");
+  // While the dashboard streams in, React keeps a second, hidden copy of it (<div hidden id="S:1">) for a moment before
+  // swapping it into place; getByTestId also matches hidden elements, so only count the one a visitor can see.
+  const market = page.locator('[data-testid="market-select"]:visible');
   await expect(market).toHaveValue("US"); // the demo account resells in the USA
   const options = await market.locator("option").allTextContents();
   expect(options[0]).toBe("United States");
