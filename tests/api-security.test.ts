@@ -41,6 +41,7 @@ const POLICY: Record<string, { policy: Policy; why?: string }> = {
   "app/api/extension/ingest/route.ts": { policy: "bearer" },
   "app/api/health/route.ts": { policy: "public", why: "uptime probe; returns no secrets and no user data" },
   "app/api/inngest/route.ts": { policy: "inngest", why: "signature checked by the Inngest SDK" },
+  "app/api/journal/draft/route.ts": { policy: "user" },
   "app/api/journal/route.ts": { policy: "user" },
   "app/api/photos/[id]/route.ts": { policy: "user" },
   "app/api/settings/route.ts": { policy: "user" },

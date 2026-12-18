@@ -3,7 +3,7 @@
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 
@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { INTL_LOCALE } from "@/lib/i18n/locales";
@@ -30,6 +31,17 @@ export interface JournalEntryView extends JournalNumbers {
 
 export type JournalDraft = Omit<JournalEntryView, "id"> & { id?: string };
 
+/** One analysed auction the person can log a deal from. */
+export interface JournalChoice {
+  id: string;
+  title: string;
+  source: string | null;
+  lot: string | null;
+  verdict: string | null;
+  createdAt: string;
+  logged: boolean;
+}
+
 const MONEY_FIELDS = [
   "purchasePrice",
   "auctionFeesActual",
@@ -41,11 +53,43 @@ const MONEY_FIELDS = [
   "estimatedRepair",
 ] as const satisfies readonly (keyof JournalNumbers)[];
 
-function EntryDialog({ draft, onClose }: { draft: JournalDraft; onClose: () => void }) {
+function EntryDialog({ draft, choices, onClose }: { draft: JournalDraft; choices: JournalChoice[]; onClose: () => void }) {
   const router = useRouter();
   const t = useT();
+  const intl = INTL_LOCALE[useLocale()];
   const [d, setD] = useState<JournalDraft>(draft);
   const [busy, setBusy] = useState(false);
+  // A new deal can come from an analysed auction (the report's forecast comes in) or be typed in by hand; an old one is just edited.
+  const [mode, setMode] = useState<"auction" | "manual">(draft.analysisId || (!draft.id && choices.length > 0) ? "auction" : "manual");
+  const fromAuction = !d.id && mode === "auction";
+  const autoPrice = useRef<number | null>(draft.purchasePrice);
+
+  async function pick(id: string) {
+    if (!id) {
+      setD((x) => ({ ...x, analysisId: null, estimatedRepair: null, estimatedProfit: null, estimatedResale: null, estimatedMaxBid: null }));
+      return;
+    }
+    const res = await fetch(`/api/journal/draft?analysisId=${encodeURIComponent(id)}`);
+    const body = (await res.json().catch(() => ({}))) as { draft?: JournalDraft };
+    if (!res.ok || !body.draft) return toast.error(t("journal.loadFailed"));
+    const fresh = body.draft;
+    // what the person typed stays (dates, notes, a price they changed); what came from the previous pick is replaced
+    setD((x) => ({
+      ...fresh,
+      notes: x.notes,
+      soldAt: x.soldAt,
+      purchasedAt: x.purchasedAt ?? fresh.purchasedAt,
+      purchasePrice: x.purchasePrice === null || x.purchasePrice === autoPrice.current ? fresh.purchasePrice : x.purchasePrice,
+    }));
+    autoPrice.current = fresh.purchasePrice;
+  }
+
+  function chooseMode(next: "auction" | "manual") {
+    setMode(next);
+    // by hand there is no report behind the deal, so its forecast goes too
+    if (next === "manual")
+      setD((x) => ({ ...x, analysisId: null, vin: null, estimatedRepair: null, estimatedProfit: null, estimatedResale: null, estimatedMaxBid: null }));
+  }
   const setMoney = (k: keyof JournalNumbers, v: string) => setD((x) => ({ ...x, [k]: v.trim() === "" ? null : Number(v.replace(/[^\d-]/g, "")) }));
 
   async function save() {
@@ -69,6 +113,74 @@ function EntryDialog({ draft, onClose }: { draft: JournalDraft; onClose: () => v
         <DialogHeader>
           <DialogTitle>{d.id ? t("journal.edit") : t("journal.log")}</DialogTitle>
         </DialogHeader>
+        {!d.id && (
+          <div className="bg-muted grid grid-cols-2 gap-1 rounded-full p-1 text-sm" role="tablist" aria-label={t("journal.log")}>
+            {(["auction", "manual"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                data-testid={`journal-mode-${m}`}
+                onClick={() => chooseMode(m)}
+                className={cn(
+                  "rounded-full px-3 py-1.5 font-medium transition-colors",
+                  mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {m === "auction" ? t("journal.fromAuction") : t("journal.byHand")}
+              </button>
+            ))}
+          </div>
+        )}
+        {fromAuction && (
+          <div className="space-y-3" data-testid="journal-auction-picker">
+            {choices.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{t("journal.noAuctions")}</p>
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="j-auction">{t("journal.auctionLabel")}</Label>
+                <NativeSelect id="j-auction" data-testid="journal-auction-select" value={d.analysisId ?? ""} onChange={(e) => void pick(e.target.value)}>
+                  <option value="">{t("journal.chooseAuction")}</option>
+                  {choices.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {[
+                        c.title,
+                        c.source ? `${t.dyn(`domain.source.${c.source}`, undefined, c.source)}${c.lot ? ` ${c.lot}` : ""}` : null,
+                        formatDate(c.createdAt, intl),
+                        c.verdict ? t.dyn(`domain.verdict.${c.verdict}`, undefined, c.verdict) : null,
+                        c.logged ? t("journal.alreadyLogged") : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+            )}
+            {d.analysisId && (
+              <div className="bg-muted/60 space-y-2 rounded-xl p-3 text-sm" data-testid="journal-forecast">
+                <div className="font-medium">{t("journal.forecastTitle")}</div>
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
+                  {(
+                    [
+                      ["journal.forecastMaxBid", d.estimatedMaxBid],
+                      ["journal.forecastResale", d.estimatedResale],
+                      ["journal.forecastRepair", d.estimatedRepair],
+                      ["journal.forecastProfit", d.estimatedProfit],
+                    ] as const
+                  ).map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="text-muted-foreground text-xs">{t(k)}</dt>
+                      <dd className="num font-medium">{formatUsd(v)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="text-muted-foreground text-xs">{t("journal.addActuals")}</p>
+              </div>
+            )}
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="j-title">{t("journal.vehicle")}</Label>
@@ -197,7 +309,7 @@ const EMPTY: JournalDraft = {
   salePrice: null,
 };
 
-export function JournalClient({ entries, prefill }: { entries: JournalEntryView[]; prefill: JournalDraft | null }) {
+export function JournalClient({ entries, prefill, choices }: { entries: JournalEntryView[]; prefill: JournalDraft | null; choices: JournalChoice[] }) {
   const router = useRouter();
   const t = useT();
   const intl = INTL_LOCALE[useLocale()];
@@ -364,7 +476,7 @@ export function JournalClient({ entries, prefill }: { entries: JournalEntryView[
           </CardContent>
         </Card>
       )}
-      {editing && <EntryDialog draft={editing} onClose={() => setEditing(null)} />}
+      {editing && <EntryDialog draft={editing} choices={choices} onClose={() => setEditing(null)} />}
     </div>
   );
 }
