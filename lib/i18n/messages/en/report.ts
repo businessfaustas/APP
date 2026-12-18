@@ -475,6 +475,14 @@ export const report = {
     photoHint:
       "Photos give the best damage read. On the lot page the gallery has a download button that saves them all; drop them here, or capture the page with the browser extension.",
     endedNoSold: "The lot page doesn't show what it sold for. Enter that as the current bid in the What-if panel to compare it with your max bid.",
+    // the one price to put on a lot, whatever the numbers say (ended auctions show it first; the max-bid tile shows it when no bid reaches the target)
+    rationalTitle: "A rational price to pay",
+    rationalTarget: "Up to {price} still earns the profit you asked for.",
+    rationalBreakEven: "No price reaches your profit target. Up to {price} breaks even in the expected case: a ceiling, not a bargain.",
+    rationalBestCase:
+      "No safe price. {price} is the ceiling: you only break even if everything goes right (cheap repairs, top resale). At that price the expected case loses {loss}.",
+    rationalNone:
+      "No price makes sense: in the expected case the car loses {loss} even if it were free, because repairs and costs are bigger than what it resells for. They would have to fall by that much first.",
     endedNote: "Worked out with today's settings and auction fees, not the ones in force on the day.",
     needListing: "We need the listing details",
     howToAdd: "How to add the details",

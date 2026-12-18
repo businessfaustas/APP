@@ -204,6 +204,31 @@ test("a Copart lot whose sale ended: pasting its page gives a look back, with no
   // Copart shows no price once a lot has sold, so there is nothing to compare yet
   await expect(page.getByTestId("ended-sold")).toHaveCount(0);
   await expect(page.getByText(`Lot ${lot}`)).toBeVisible();
+  // and a price to put on the lot is always given, even if only a ceiling or "no price makes sense"
+  await expect(page.getByTestId("ended-rational")).toBeVisible();
+  await expect(page.getByTestId("ended-rational-text")).not.toBeEmpty();
+});
+
+// A page that says nothing about the sale having ended, only when it was: the sale date in the past is enough
+const PAST_SALE_TEXT = `2016 BMW 228 XI SULEV
+Run and Drive
+Lot number: 63208946
+Sale Date: 12/10/2026 10:00 AM
+Title code: NJ - Certificate Of Title
+Odometer: 54,970 mi Actual
+Primary damage: Front End
+Secondary damage: Side
+Estimated retail value: $16,284.00 USD
+Has key: Yes`;
+
+test("a pasted lot page with a sale date in the past is treated as ended and still gets a rational price", async ({ page }) => {
+  await open(page, "/app");
+  await page.getByRole("textbox", { name: "Auction link, VIN or listing text" }).fill(PAST_SALE_TEXT);
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
+  await expectNavigation(page, /\/app\/analyses\/[^/]+$/);
+  await expect(page.getByTestId("ended-note")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("ended-rational")).toBeVisible();
+  await expect(page.getByText("Sale ended", { exact: true })).toBeVisible();
 });
 
 test("a Copart lot whose sale ended: tick it, enter what it sold for, and the report compares it with the max bid", async ({ page }) => {

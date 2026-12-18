@@ -485,6 +485,14 @@ export const report: Pick<Messages, "report"> = {
       "Nuotraukos leidžia geriausiai įvertinti žalą. Loto puslapio galerijoje yra atsisiuntimo mygtukas, kuris išsaugo jas visas; įmeskite jas čia arba užfiksuokite puslapį naršyklės plėtiniu.",
     endedNoSold:
       "Loto puslapyje nerodoma, už kiek jis parduotas. Įveskite šią sumą kaip dabartinį statymą skydelyje „O jeigu?“, kad palygintumėte su didžiausiu statymu.",
+    // the one price to put on a lot, whatever the numbers say (ended auctions show it first; the max-bid tile shows it when no bid reaches the target)
+    rationalTitle: "Racionali kaina, kurią verta mokėti",
+    rationalTarget: "Iki {price} dar uždirbtumėte norimą pelną.",
+    rationalBreakEven: "Jokia kaina nepasiekia jūsų pelno tikslo. Iki {price} išeitumėte nuliu tikėtinu atveju: tai riba, o ne geras pirkinys.",
+    rationalBestCase:
+      "Saugios kainos nėra. {price} yra riba: nuliu išeitumėte tik jei viskas pavyks (pigus remontas, aukščiausia perpardavimo kaina). Šia kaina tikėtinu atveju prarastumėte {loss}.",
+    rationalNone:
+      "Jokia kaina neturi prasmės: tikėtinu atveju automobilis atneštų {loss} nuostolio net jei būtų nemokamas, nes remontas ir išlaidos didesni nei perpardavimo kaina. Pirmiausia jie turėtų sumažėti tiek.",
     endedNote: "Skaičiuota pagal dabartinius nustatymus ir aukciono mokesčius, o ne pagal galiojusius tą dieną.",
     needListing: "Reikia skelbimo duomenų",
     howToAdd: "Kaip pateikti duomenis",

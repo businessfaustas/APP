@@ -8,6 +8,7 @@ import { acquisitionAt } from "./calculator";
 import { dealScoreParts, type ScorePart } from "./dealScore";
 import { ratioBps } from "./money";
 import type { CalcInput, CalcSettings, CalculationResult, ScenarioKey } from "./types";
+import { solveBid } from "./solver";
 import { decideVerdict, worstCaseLossTooLarge } from "./verdict";
 
 /** Net profit in one scenario if the hammer price is `bid` (the same sum `calculate` makes at the max bid). */
@@ -19,6 +20,40 @@ export function profitAtBid(input: CalcInput, s: CalcSettings, result: Calculati
 /** All-in cost of one scenario at `bid`. */
 export function totalCostAtBid(input: CalcInput, s: CalcSettings, result: CalculationResult, key: ScenarioKey, bid: number): number {
   return acquisitionAt(input, s, bid).total + result.scenarios[key].nonAcquisitionCosts;
+}
+
+export type RationalBasis = "target" | "breakEven" | "bestCase" | "none";
+
+export interface RationalPrice {
+  /**
+   * Where the price comes from, strongest first: "target" the highest bid that still earns the profit asked for; "breakEven" no bid earns
+   * that, but one breaks even in the expected case; "bestCase" only the best case (cheap repairs, top resale) breaks even, so it is a
+   * ceiling and not a safe bid; "none" the car loses money even if it were free.
+   */
+  basis: RationalBasis;
+  /** The price for that basis; null for "none". */
+  bid: number | null;
+  /** Expected-case profit if the car is bought at `bid` (null for "none"). Negative for "bestCase". */
+  expectedProfit: number | null;
+  /** How much the expected case loses at a $0 bid (0 when it does not): what repairs and costs would have to fall by before any price makes sense. */
+  lossAtZero: number;
+}
+
+/**
+ * The most it is rational to pay, always giving an answer: the max bid when there is one, else the break-even bid, else the best-case
+ * break-even bid (labelled as such), else "no price". For a lot that already ended this is the answer to "what should it have gone for".
+ */
+export function rationalPrice(input: CalcInput, s: CalcSettings, result: CalculationResult): RationalPrice {
+  const expected = result.scenarios.expected;
+  const best = result.scenarios.best;
+  const lossAtZero = Math.max(0, acquisitionAt(input, s, 0).total + expected.nonAcquisitionCosts - expected.resale);
+  const at = (bid: number) => profitAtBid(input, s, result, "expected", bid);
+  if (result.maxBid !== null) return { basis: "target", bid: result.maxBid, expectedProfit: at(result.maxBid), lossAtZero };
+  if (result.breakEvenBid !== null) return { basis: "breakEven", bid: result.breakEvenBid, expectedProfit: at(result.breakEvenBid), lossAtZero };
+  const acq = (bid: number) => acquisitionAt(input, s, bid).total;
+  const bestCase = solveBid(best.resale - best.nonAcquisitionCosts, acq, s.bidIncrement, Math.max(0, best.resale));
+  if (bestCase !== null) return { basis: "bestCase", bid: bestCase, expectedProfit: at(bestCase), lossAtZero };
+  return { basis: "none", bid: null, expectedProfit: null, lossAtZero };
 }
 
 export interface GoBid {

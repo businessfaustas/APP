@@ -25,11 +25,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/client";
+import { auctionHasEnded } from "@/lib/analysis/ended";
 import { countdownLabel, damageLabel, keysLabel, runLabel, titleLabel } from "@/lib/i18n/labels";
 import { cn, formatNumber } from "@/lib/utils";
 
 import { useReport } from "./report-context";
 import { Term, type TermKey } from "./terms";
+
+/** "sale ended" at the start of a line. */
+const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function ReportHeader() {
   const { view } = useReport();
@@ -139,7 +143,8 @@ export function ReportHeader() {
           <div className="text-muted-foreground flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
             {l.saleDate && (
               <span className="inline-flex items-center gap-1.5">
-                <CalendarClockIcon className="size-4" /> {t("report.sale", { when: countdownLabel(t, l.saleDate) })}
+                <CalendarClockIcon className="size-4" />{" "}
+                {auctionHasEnded({ saleDate: l.saleDate }) ? sentenceCase(t("report.saleEnded")) : t("report.sale", { when: countdownLabel(t, l.saleDate) })}
               </span>
             )}
             {(l.location.city || l.location.state) && (

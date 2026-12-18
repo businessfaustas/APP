@@ -4,8 +4,10 @@ import { TileTitle } from "@/components/dashboard/widgets";
 import { Card } from "@/components/ui/card";
 import { profitAtBid } from "@/lib/calc/insights";
 import { useT } from "@/lib/i18n/client";
+import { auctionHasEnded } from "@/lib/analysis/ended";
 import { cn, formatUsd } from "@/lib/utils";
 
+import { useRationalPrice, useRationalText } from "./rational-price";
 import { useReport } from "./report-context";
 
 /**
@@ -15,7 +17,9 @@ import { useReport } from "./report-context";
 export function EndedAuctionNote() {
   const { view, calc, built, assumptions } = useReport();
   const t = useT();
-  if (!view.listing?.auctionEnded || !calc || !built) return null;
+  const rational = useRationalPrice();
+  const rationalText = useRationalText(rational);
+  if (!auctionHasEnded(view.listing) || !calc || !built) return null;
 
   const sold = assumptions.currentBidOverride ?? view.base?.currentBid ?? null;
   const { maxBid, comfortBid } = calc;
@@ -38,6 +42,21 @@ export function EndedAuctionNote() {
   return (
     <Card tone="paper" className="rise gap-5 px-6 sm:px-8 sm:py-8" data-testid="ended-note">
       <TileTitle>{t("report.endedTitle")}</TileTitle>
+      {rational && (
+        <div className="space-y-2" data-testid="ended-rational-block">
+          <div className="text-muted-foreground text-xs">{t("report.rationalTitle")}</div>
+          <div
+            className={cn("display num text-[3rem] sm:text-[3.8rem]", rational.bid === null && "text-stop")}
+            data-testid="ended-rational"
+            data-basis={rational.basis}
+          >
+            {rational.bid === null ? "—" : formatUsd(rational.bid)}
+          </div>
+          <p className="text-[0.95rem] leading-snug font-medium" data-testid="ended-rational-text">
+            {rationalText}
+          </p>
+        </div>
+      )}
       <div
         className={cn(
           "grid gap-5",

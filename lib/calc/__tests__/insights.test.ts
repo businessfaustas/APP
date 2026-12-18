@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { calculate } from "../calculator";
 import { dealScoreParts } from "../dealScore";
-import { goBid, profitAtBid, scoreBreakdown, totalCostAtBid, verdictChecks } from "../insights";
+import { goBid, profitAtBid, rationalPrice, scoreBreakdown, totalCostAtBid, verdictChecks } from "../insights";
 import { REFERENCE_SETTINGS, referenceInput } from "./fixtures";
 
 describe("report insights (read-only views over the engine)", () => {
@@ -77,5 +77,75 @@ describe("report insights (read-only views over the engine)", () => {
     expect(
       dealScoreParts({ maxBid: null, currentBid: null, headroomBps: null, signals: input.signals, worstProfitAtMaxBid: null, expectedRoiAtMaxBidBps: null }),
     ).toBeNull();
+  });
+
+  describe("the rational price (always an answer)", () => {
+    const withRepair = (expectedParts: number, bestParts: number, worstParts: number) => {
+      const base = referenceInput({ currentBid: null }).scenarios;
+      return referenceInput({
+        currentBid: null,
+        scenarios: {
+          best: { ...base.best, repair: { ...base.best.repair, partsCost: bestParts } },
+          expected: { ...base.expected, repair: { ...base.expected.repair, partsCost: expectedParts } },
+          worst: { ...base.worst, repair: { ...base.worst.repair, partsCost: worstParts } },
+        },
+      });
+    };
+
+    it("is the max bid when a bid reaches the profit target", () => {
+      const p = rationalPrice(input, REFERENCE_SETTINGS, r);
+      expect(p.basis).toBe("target");
+      expect(p.bid).toBe(r.maxBid);
+      expect(p.expectedProfit).toBeGreaterThanOrEqual(r.targetProfit);
+      expect(p.lossAtZero).toBe(0);
+    });
+
+    it("falls back to the break-even bid when no bid reaches the target but one breaks even", () => {
+      // Repairs that leave a little over zero, but less than the profit asked for.
+      let found = false;
+      for (let parts = 3000; parts <= 9000 && !found; parts += 50) {
+        const i = withRepair(parts, parts - 800, parts + 1500);
+        const res = calculate(i, REFERENCE_SETTINGS);
+        if (res.maxBid === null && res.breakEvenBid !== null) {
+          found = true;
+          const p = rationalPrice(i, REFERENCE_SETTINGS, res);
+          expect(p.basis).toBe("breakEven");
+          expect(p.bid).toBe(res.breakEvenBid);
+          expect(p.expectedProfit).toBeGreaterThanOrEqual(0);
+        }
+      }
+      expect(found).toBe(true);
+    });
+
+    it("gives the best-case break-even as a labelled ceiling when only the best case breaks even", () => {
+      let found = false;
+      for (let parts = 3000; parts <= 14000 && !found; parts += 50) {
+        const i = withRepair(parts, 1700, parts + 1500);
+        const res = calculate(i, REFERENCE_SETTINGS);
+        if (res.maxBid === null && res.breakEvenBid === null) {
+          const p = rationalPrice(i, REFERENCE_SETTINGS, res);
+          if (p.basis !== "bestCase") continue;
+          found = true;
+          expect(p.bid).not.toBeNull();
+          expect(p.expectedProfit!).toBeLessThan(0);
+          expect(p.lossAtZero).toBeGreaterThan(0);
+          // at that price the best case is at (or just above) zero, one step higher it is below
+          expect(profitAtBid(i, REFERENCE_SETTINGS, res, "best", p.bid!)).toBeGreaterThanOrEqual(0);
+          expect(profitAtBid(i, REFERENCE_SETTINGS, res, "best", p.bid! + REFERENCE_SETTINGS.bidIncrement)).toBeLessThan(0);
+        }
+      }
+      expect(found).toBe(true);
+    });
+
+    it("says there is no price when even the best case loses on a free car, and by how much the expected case loses", () => {
+      const i = withRepair(30000, 28000, 32000);
+      const res = calculate(i, REFERENCE_SETTINGS);
+      expect(res.maxBid).toBeNull();
+      const p = rationalPrice(i, REFERENCE_SETTINGS, res);
+      expect(p.basis).toBe("none");
+      expect(p.bid).toBeNull();
+      expect(p.expectedProfit).toBeNull();
+      expect(p.lossAtZero).toBeGreaterThan(5000);
+    });
   });
 });

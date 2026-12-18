@@ -10,6 +10,8 @@ import { ScoreGauge } from "@/components/dashboard/charts";
 import { TileTitle } from "@/components/dashboard/widgets";
 import { FitText } from "@/components/fit-text";
 import { CountTo } from "@/components/motion/count-to";
+import { auctionHasEnded } from "@/lib/analysis/ended";
+import type { RationalPrice } from "@/lib/calc/insights";
 import type { CalculationResult } from "@/lib/calc/types";
 import { useT } from "@/lib/i18n/client";
 import { trText } from "@/lib/i18n/generated";
@@ -17,6 +19,7 @@ import { cn, formatBps, formatUsd } from "@/lib/utils";
 
 import { HeroPhoto } from "./hero-photo";
 import { PriceLine } from "./price-line";
+import { useRationalPrice, useRationalText } from "./rational-price";
 import { useReport } from "./report-context";
 import { Term } from "./terms";
 
@@ -166,10 +169,11 @@ function MarketMissing() {
 
 export function DealCard() {
   const { calc, view, assumptions, marketMissing } = useReport();
+  const rational = useRationalPrice();
   if (marketMissing) return <MarketMissing />;
   if (!calc) return null;
   const currentBid = assumptions.currentBidOverride ?? view.base?.currentBid ?? null;
-  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto />} ended={Boolean(view.listing?.auctionEnded)} />;
+  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto />} ended={auctionHasEnded(view.listing)} rational={rational} />;
 }
 
 const VERDICT_FILL = { GO: "var(--go-fill)", BE_CAUTIOUS: "var(--caution-fill)", WALK_AWAY: "var(--stop-fill)" } as const;
@@ -201,8 +205,19 @@ function Figure({
 }
 
 /** The maximum bid on a black tile: the number, where the auction stands now, and the bid scale. */
-function PriceTile({ calc, currentBid, ended = false }: { calc: CalculationResult; currentBid: number | null; ended?: boolean }) {
+function PriceTile({
+  calc,
+  currentBid,
+  ended = false,
+  rational = null,
+}: {
+  calc: CalculationResult;
+  currentBid: number | null;
+  ended?: boolean;
+  rational?: RationalPrice | null;
+}) {
   const t = useT();
+  const rationalText = useRationalText(rational);
   return (
     <Card tone="ink" className="gap-0 px-6 sm:px-8 sm:py-8 md:col-span-3">
       <TileTitle>{t("report.doNotBidAbove")}</TileTitle>
@@ -230,7 +245,14 @@ function PriceTile({ calc, currentBid, ended = false }: { calc: CalculationResul
           </div>
         </div>
       ) : (
-        <div className="mt-6 max-w-md text-2xl font-medium tracking-tight">{t("report.noBidReaches")}</div>
+        <div className="mt-6 max-w-md space-y-3">
+          <div className="text-2xl font-medium tracking-tight">{t("report.noBidReaches")}</div>
+          {rationalText && (
+            <p className="text-sm leading-snug" data-testid="rational-line" data-basis={rational?.basis}>
+              {rationalText}
+            </p>
+          )}
+        </div>
       )}
       <div className="mt-8">
         <PriceLine calc={calc} currentBid={currentBid} ended={ended} />
@@ -315,11 +337,13 @@ export function DealSummary({
   currentBid,
   photo,
   ended = false,
+  rational = null,
 }: {
   calc: CalculationResult;
   currentBid: number | null;
   photo?: ReactNode;
   ended?: boolean;
+  rational?: RationalPrice | null;
 }) {
   const t = useT();
   const e = calc.scenarios.expected;
@@ -327,7 +351,7 @@ export function DealSummary({
   if (photo) {
     return (
       <div className="rise grid gap-2.5 md:grid-cols-5" data-testid="deal-card">
-        <PriceTile calc={calc} currentBid={currentBid} ended={ended} />
+        <PriceTile calc={calc} currentBid={currentBid} ended={ended} rational={rational} />
         <div className="min-h-[16rem] md:col-span-2">{photo}</div>
         <div className="grid gap-2.5 md:col-span-5 md:grid-cols-3">
           <VerdictTile calc={calc} reasons={2} />
@@ -344,7 +368,7 @@ export function DealSummary({
   }
   return (
     <div className="rise grid gap-2.5 md:grid-cols-5" data-testid="deal-card">
-      <PriceTile calc={calc} currentBid={currentBid} />
+      <PriceTile calc={calc} currentBid={currentBid} rational={rational} />
       <div className="grid gap-2.5 md:col-span-2">
         <VerdictTile calc={calc} reasons={0} />
         <Card tone="ink" className="px-6">
