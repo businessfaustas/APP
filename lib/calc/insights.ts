@@ -22,6 +22,26 @@ export function totalCostAtBid(input: CalcInput, s: CalcSettings, result: Calcul
   return acquisitionAt(input, s, bid).total + result.scenarios[key].nonAcquisitionCosts;
 }
 
+/** The scenario table at a chosen hammer price (not only the max bid): what buying costs and what each scenario nets. */
+export interface ScenariosAtBid {
+  bid: number;
+  /** Bid + auction fees + taxes: the same in every scenario. */
+  acquisition: number;
+  profit: Record<ScenarioKey, number>;
+}
+
+export function scenariosAtBid(input: CalcInput, s: CalcSettings, result: CalculationResult, bid: number): ScenariosAtBid {
+  return {
+    bid,
+    acquisition: acquisitionAt(input, s, bid).total,
+    profit: {
+      best: profitAtBid(input, s, result, "best", bid),
+      expected: profitAtBid(input, s, result, "expected", bid),
+      worst: profitAtBid(input, s, result, "worst", bid),
+    },
+  };
+}
+
 export type RationalBasis = "target" | "breakEven" | "bestCase" | "none";
 
 export interface RationalPrice {

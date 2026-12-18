@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { calculate } from "../calculator";
 import { dealScoreParts } from "../dealScore";
-import { goBid, profitAtBid, rationalPrice, scoreBreakdown, totalCostAtBid, verdictChecks } from "../insights";
+import { goBid, profitAtBid, rationalPrice, scenariosAtBid, scoreBreakdown, totalCostAtBid, verdictChecks } from "../insights";
 import { REFERENCE_SETTINGS, referenceInput } from "./fixtures";
 
 describe("report insights (read-only views over the engine)", () => {
@@ -15,6 +15,19 @@ describe("report insights (read-only views over the engine)", () => {
       expect(totalCostAtBid(input, REFERENCE_SETTINGS, r, k, r.maxBid!)).toBe(r.scenarios[k].totalCostAtMaxBid);
       expect(profitAtBid(input, REFERENCE_SETTINGS, r, k, r.maxBid! + 100)).toBeLessThan(r.scenarios[k].profitAtMaxBid!);
     }
+  });
+
+  it("the scenario table at a chosen price matches the engine at the max bid and is the same sum elsewhere", () => {
+    const at = scenariosAtBid(input, REFERENCE_SETTINGS, r, r.maxBid!);
+    expect(at.bid).toBe(r.maxBid);
+    for (const k of ["best", "expected", "worst"] as const) {
+      expect(at.profit[k]).toBe(r.scenarios[k].profitAtMaxBid);
+      // what buying costs is the same in every scenario: total cost minus the costs that are not the car itself
+      expect(at.acquisition).toBe(r.scenarios[k].totalCostAtMaxBid! - r.scenarios[k].nonAcquisitionCosts);
+    }
+    const higher = scenariosAtBid(input, REFERENCE_SETTINGS, r, r.maxBid! + 500);
+    expect(higher.acquisition).toBeGreaterThan(at.acquisition);
+    expect(higher.profit.expected).toBeLessThan(at.profit.expected);
   });
 
   it("profit is zero in the expected case at the break-even bid (give or take one increment)", () => {
