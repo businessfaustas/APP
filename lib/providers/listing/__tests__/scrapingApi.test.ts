@@ -80,4 +80,32 @@ describe("the paid page reader", () => {
     net.fetch.mockResolvedValue(new Response(WALL));
     await expect(fetchListingPage(URL_)).rejects.toThrow(/bot protection/);
   });
+
+  const SHELL_404 = `<!DOCTYPE html><html lang="en"><head><style id="theme">/* tokens */ .a{color:red}</style><title>Copart</title></head><body><app-root></app-root>${"<!-- -->".repeat(400)}</body></html>`;
+
+  it("hands back the page when the site itself answers not found, with that status, instead of failing", async () => {
+    net.fetch.mockImplementation(async () => new Response(SHELL_404, { status: 404 }));
+    const res = await fetchListingPage(URL_);
+    expect(res.status).toBe(404);
+    expect(res.html).toBe(SHELL_404);
+    expect(res.provider).toBe("ScrapingBee (COPART)");
+  });
+
+  it("still fails on a short not-found answer that is ScrapingBee's own, not a web page", async () => {
+    net.fetch.mockResolvedValue(new Response('{"error":"not found"}', { status: 404 }));
+    await expect(fetchListingPage(URL_)).rejects.toThrow(/ScrapingBee returned HTTP 404: \{"error":"not found"\}/);
+  });
+
+  it("shows a web page in an error as its words, not its styles and tags", async () => {
+    net.fetch.mockResolvedValue(
+      new Response(`<html><head><style>.x{color:red}</style></head><body><h1>Blocked  for</h1> <p>you</p>${"x".repeat(100)}</body></html>`, { status: 403 }),
+    );
+    const err = (await fetchListingPage(URL_).then(
+      () => null,
+      (e: unknown) => e,
+    )) as Error;
+    expect(err.message).toContain("HTTP 403: page text: Blocked for you");
+    expect(err.message).not.toContain("<");
+    expect(err.message).not.toContain("color:red");
+  });
 });

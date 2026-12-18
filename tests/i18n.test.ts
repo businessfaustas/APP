@@ -124,6 +124,19 @@ describe("generated analysis text", () => {
     expect(trText(lt, "Something the AI wrote")).toBe("Something the AI wrote");
   });
 
+  it("translates the message for a lot the auction site answered 'not found' for, with and without the car from the link", () => {
+    const gone = `Copart has no public page for this lot — it answered "not found". That usually means the auction already ended and only signed-in members can still see it.`;
+    const known = trText(
+      lt,
+      `${gone} From the link we have: 2016 BMW 228 XI SULEV · clean title · Glassboro East, NJ. Open the lot while signed in, press Ctrl+A, then Ctrl+C and paste the whole page text here, or add the damage, odometer, current bid and the auction's estimated retail value below.`,
+    );
+    expect(known).toContain("Copart neturi viešo šio loto puslapio");
+    expect(known).toContain("2016 BMW 228 XI SULEV");
+    const unknown = trText(lt, `${gone} Open the lot while signed in, press Ctrl+A, then Ctrl+C and paste the page text here, or fill in the details below.`);
+    expect(unknown).toContain("Copart neturi viešo šio loto puslapio");
+    expect(unknown).toContain("užpildykite laukus žemiau");
+  });
+
   it("covers every verdict reason and checklist line", () => {
     const high = (code: string) => ({ code, level: "HIGH" as const, title: code });
     const calm = { severity: 2, frameSuspected: false, floodSuspected: false, airbagsDeployed: false, overallConfidence: 0.9, flags: [] };

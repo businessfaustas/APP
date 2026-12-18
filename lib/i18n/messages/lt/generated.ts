@@ -168,6 +168,10 @@ export const generated: Pick<Messages, "gen"> = {
         "{site} negrąžino skelbimo mūsų puslapių skaitytuvui. Iš nuorodos žinome: {car}. Iš loto puslapio įrašykite pažeidimus, ridą, dabartinį statymą ir aukciono nurodytą rinkos vertę arba įklijuokite viso puslapio tekstą.",
       readerUnknown:
         "{site} negrąžino skelbimo mūsų puslapių skaitytuvui. Įklijuokite puslapio tekstą (loto puslapyje paspauskite Ctrl+A, tada Ctrl+C) arba užpildykite laukus žemiau.",
+      notFoundKnown:
+        "{site} neturi viešo šio loto puslapio — atsakė „nerasta“. Dažniausiai taip būna, kai aukcionas jau pasibaigė ir loto puslapį mato tik prisijungę nariai. Iš nuorodos žinome: {car}. Atsidarykite lotą prisijungę, paspauskite Ctrl+A, tada Ctrl+C ir įklijuokite viso puslapio tekstą čia arba žemiau įrašykite pažeidimus, ridą, dabartinį statymą ir aukciono nurodytą rinkos vertę.",
+      notFoundUnknown:
+        "{site} neturi viešo šio loto puslapio — atsakė „nerasta“. Dažniausiai taip būna, kai aukcionas jau pasibaigė ir loto puslapį mato tik prisijungę nariai. Atsidarykite lotą prisijungę, paspauskite Ctrl+A, tada Ctrl+C ir įklijuokite puslapio tekstą čia arba užpildykite laukus žemiau.",
       extension: "Plėtinys tame puslapyje nerado metų, markės ir modelio. Užpildykite laukus žemiau arba įklijuokite puslapio tekstą.",
       noIdentityText: "Tame tekste neradome VIN ar metų / markės / modelio. Įrašykite juos formoje žemiau.",
       needDamage:

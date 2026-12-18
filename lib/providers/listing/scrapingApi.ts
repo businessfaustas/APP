@@ -55,14 +55,23 @@ export async function fetchListingPageDirect(url: string): Promise<{ html: strin
   throw new Error("Too many redirects");
 }
 
-/** The start of an error answer (ScrapingBee says why in the body), with the key taken out, for the log and the owner's view. */
-async function errorDetail(res: Response, secret: string): Promise<string> {
-  try {
-    const body = (await res.text()).replace(/\s+/g, " ").trim();
-    return body ? `: ${body.split(secret).join("***").slice(0, 200)}` : "";
-  } catch {
-    return "";
+/** The start of an error answer (ScrapingBee says why in the body), with the key taken out, for the log and the owner's view. A web page is shown as its words, not its markup. */
+function errorDetail(rawBody: string, secret: string): string {
+  let body = rawBody;
+  if (/^\s*</.test(body)) {
+    body = body
+      .replace(/<(style|script|noscript)\b[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ");
+    body = body.trim() ? `page text: ${body}` : "a page with no text on it";
   }
+  body = body.replace(/\s+/g, " ").trim();
+  return body ? `: ${body.split(secret).join("***").slice(0, 200)}` : "";
+}
+
+/** True for the answer a site gives for a page it has no public copy of, with a whole web page (not ScrapingBee's own short error) as the body. */
+function isSiteNotFound(status: number, body: string): boolean {
+  return (status === 404 || status === 410) && /^\s*</.test(body) && body.length >= 1500;
 }
 
 /**
@@ -72,7 +81,7 @@ async function errorDetail(res: Response, secret: string): Promise<string> {
  * `stealth` is the last resort for a page the normal read was turned away from: ScrapingBee's stealth proxy, which costs about three
  * normal reads, so it has its own daily cap (`SCRAPE_STEALTH_DAILY_CAP`) and only exists for ScrapingBee.
  */
-export async function fetchListingPage(url: string, opts: { stealth?: boolean } = {}): Promise<{ html: string; provider: string }> {
+export async function fetchListingPage(url: string, opts: { stealth?: boolean } = {}): Promise<{ html: string; provider: string; status?: number }> {
   const target = await assertPublicUrl(url);
   const detected = detectAuctionUrl(url);
   await politeDelay(target.hostname);
@@ -93,12 +102,16 @@ export async function fetchListingPage(url: string, opts: { stealth?: boolean } 
     // The stealth read gets longer for the page's own scripts to put the lot on the screen.
     api.searchParams.set("wait", opts.stealth ? "6000" : "2500");
     const res = await fetchWithTimeout(api.toString(), { timeoutMs: opts.stealth ? 90000 : 60000 });
-    if (!res.ok) throw new Error(`ScrapingBee returned HTTP ${res.status}${await errorDetail(res, e.SCRAPINGBEE_API_KEY)}`);
     const html = await res.text();
+    const provider = `ScrapingBee${opts.stealth ? " stealth" : ""} (${detected?.source ?? "page"})`;
+    // The site itself said "not found" and sent its web page along (ScrapingBee passes the site's own answer on). Hand the page back with
+    // that status: a few sites send the lot page this way too, and if there is no lot in it the caller can tell the person why.
+    if (!res.ok && isSiteNotFound(res.status, html)) return { html, provider, status: res.status };
+    if (!res.ok) throw new Error(`ScrapingBee returned HTTP ${res.status}${errorDetail(html, e.SCRAPINGBEE_API_KEY)}`);
     if (html.length < 500) throw new Error("ScrapingBee returned an empty page");
     // A 200 can still be the site's challenge page instead of the lot. Those are small; a real lot page is far bigger and may mention such words.
     if (html.length < 30000 && BOT_WALL.test(html)) throw new Error("Blocked by the site's bot protection");
-    return { html, provider: `ScrapingBee${opts.stealth ? " stealth" : ""} (${detected?.source ?? "page"})` };
+    return { html, provider };
   }
 
   if (e.APIFY_TOKEN && e.APIFY_ACTOR_ID) {

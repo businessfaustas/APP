@@ -106,4 +106,25 @@ describe("the stealth retry for a lot page the normal reader was turned away fro
     await expect(fetchListing(COPART)).rejects.toBeInstanceOf(NeedsInputError);
     expect(pages.read).toHaveBeenCalledTimes(2);
   });
+
+  it("says the lot has no public page, and spends no stealth read, when the site itself answered not found", async () => {
+    const SHELL = "<html><head><title>Copart - Auto Auction</title></head><body><app-root></app-root></body></html>";
+    pages.read.mockResolvedValue({ html: SHELL, provider: "ScrapingBee (COPART)", status: 404 });
+    pages.direct.mockRejectedValue(new Error("Blocked by the site's bot protection"));
+    const err = (await fetchListing({ ...COPART, url: "https://www.copart.com/lot/45678912/clean-title-2016-bmw-228-xi-sulev-nj-glassboro-east" }).catch(
+      (e: unknown) => e,
+    )) as InstanceType<typeof NeedsInputError>;
+    expect(err).toBeInstanceOf(NeedsInputError);
+    expect(pages.read).toHaveBeenCalledTimes(1);
+    expect(err.message).toContain('Copart has no public page for this lot — it answered "not found"');
+    expect(err.message).toContain("the auction already ended");
+    expect(err.message).toContain("2016 BMW 228 XI");
+    expect(err.diagnostic).toContain("page: the site answered HTTP 404 with a page of 0 kB");
+  });
+
+  it("still gives the lot a not-found page may hold: a lot on a 404 answer is read, not refused", async () => {
+    pages.read.mockResolvedValue({ html: LOT_HTML, provider: "ScrapingBee (COPART)", status: 404 });
+    const res = await fetchListing(COPART);
+    expect(res.data.lotNumber).toBe("45678912");
+  });
 });

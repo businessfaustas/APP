@@ -152,6 +152,10 @@ export const generated = {
         "{site} didn't return the listing to our page reader. From the link we have: {car}. Add the damage, odometer, current bid and the auction's estimated retail value from the lot page, or paste the whole page text.",
       readerUnknown:
         "{site} didn't return the listing to our page reader. Paste the page text (on the lot page press Ctrl+A, then Ctrl+C), or fill in the details below.",
+      notFoundKnown:
+        '{site} has no public page for this lot — it answered "not found". That usually means the auction already ended and only signed-in members can still see it. From the link we have: {car}. Open the lot while signed in, press Ctrl+A, then Ctrl+C and paste the whole page text here, or add the damage, odometer, current bid and the auction\'s estimated retail value below.',
+      notFoundUnknown:
+        '{site} has no public page for this lot — it answered "not found". That usually means the auction already ended and only signed-in members can still see it. Open the lot while signed in, press Ctrl+A, then Ctrl+C and paste the page text here, or fill in the details below.',
       extension: "The extension couldn't find the year, make and model on that page. Fill in the details below, or paste the page text.",
       noIdentityText: "We couldn't find the VIN or year/make/model in that text. Add them in the form below.",
       needDamage: "Add the damage details (primary damage) or photos so we can estimate repairs — or paste the full listing text.",

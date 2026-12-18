@@ -131,8 +131,9 @@ function prefillFromHints(hints: UrlHints) {
  * Whether the stealth retry is worth its price: the paid reader is ScrapingBee and was tried and failed for a reason a different proxy
  * could fix (not an empty budget, a bad key or no credits), the link is on a known auction site, and the owner hasn't turned it off.
  */
-function stealthWorthTrying(url: string, readerError: string | null, readerCapped: boolean): boolean {
-  if (!env().SCRAPINGBEE_API_KEY || !stealthEnabled() || readerError === null || readerCapped) return false;
+function stealthWorthTrying(url: string, readerError: string | null, readerCapped: boolean, siteNotFound = false): boolean {
+  // The site said "not found" itself: a dearer proxy gets the same answer.
+  if (!env().SCRAPINGBEE_API_KEY || !stealthEnabled() || readerError === null || readerCapped || siteNotFound) return false;
   if (/HTTP (401|402|429)\b/.test(readerError)) return false;
   // detectAuctionUrl gives any link a source; only the named auction sites (Copart, IAAI, ...) are worth the dearer read.
   const source = detectAuctionUrl(url)?.source;
@@ -140,10 +141,32 @@ function stealthWorthTrying(url: string, readerError: string | null, readerCappe
 }
 
 /** Why the page couldn't be read, what we already know, and what the user should add. */
-function needsDetails(source: AuctionSource | null | undefined, hints: UrlHints, fetchConfigured: boolean, diagnostic: string | null): NeedsInputError {
+function needsDetails(
+  source: AuctionSource | null | undefined,
+  hints: UrlHints,
+  fetchConfigured: boolean,
+  diagnostic: string | null,
+  notFound = false,
+): NeedsInputError {
   const site = source && source !== "OTHER" && source !== "MANUAL" ? sourceLabel(source) : "This site";
-  const why = fetchConfigured ? `${site} didn't return the listing to our page reader.` : `${site} blocks automatic reading of lot pages.`;
   const prefill = prefillFromHints(hints);
+  if (notFound) {
+    // The site itself said "not found": no reader can do better, and what usually lies behind it is an auction that ended.
+    const gone = `${site} has no public page for this lot — it answered "not found". That usually means the auction already ended and only signed-in members can still see it.`;
+    if (hintsIdentifyVehicle(hints)) {
+      return new NeedsInputError(
+        `${gone} From the link we have: ${describeHints(hints)}. Open the lot while signed in, press Ctrl+A, then Ctrl+C and paste the whole page text here, or add the damage, odometer, current bid and the auction's estimated retail value below.`,
+        prefill,
+        diagnostic,
+      );
+    }
+    return new NeedsInputError(
+      `${gone} Open the lot while signed in, press Ctrl+A, then Ctrl+C and paste the page text here, or fill in the details below.`,
+      prefill,
+      diagnostic,
+    );
+  }
+  const why = fetchConfigured ? `${site} didn't return the listing to our page reader.` : `${site} blocks automatic reading of lot pages.`;
   if (hintsIdentifyVehicle(hints)) {
     return new NeedsInputError(
       `${why} From the link we have: ${describeHints(hints)}. Add the damage, odometer, current bid and the auction's estimated retail value from the lot page, or paste the whole page text.`,
@@ -263,24 +286,28 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
       return hasVehicleIdentity(listing) && (listing.primaryDamage || listing.photoUrls.length > 0) ? { data: listing, provider, isDemo: false } : null;
     };
     /** What a page that did not give the lot looked like: how big, its title, and whether it names the car or its damage. */
-    const describePage = (who: string, p: { html: string; provider: string }) => {
+    const describePage = (who: string, p: { html: string; provider: string; status?: number }) => {
       const title =
         p.html
           .match(/<title[^>]*>([^<]{0,80})/i)?.[1]
           ?.replace(/\s+/g, " ")
           .trim() ?? "no title";
-      trail.push(`${who}: a page of ${Math.round(p.html.length / 1000)} kB (${p.provider}) with no lot details in it; title "${title}"`);
+      const answered = p.status ? ` the site answered HTTP ${p.status} with` : "";
+      trail.push(`${who}:${answered} a page of ${Math.round(p.html.length / 1000)} kB (${p.provider}) with no lot details in it; title "${title}"`);
     };
 
+    // The site answered "not found" and its page held no lot: remember it, for the message and to spare the stealth read.
+    let siteNotFound = false;
     if (page) {
       const found = await listingFromPage(page);
       if (found) return found;
       describePage("page", page);
+      siteNotFound = page.status === 404 || page.status === 410;
     }
 
     // Last resort for a known auction site that turned the normal reads away, or gave a page with no lot in it: one read through the
     // stealth proxy (dearer, capped per day).
-    if (stealthWorthTrying(url, readerError ?? (page ? "no lot details on the page" : null), readerCapped)) {
+    if (stealthWorthTrying(url, readerError ?? (page ? "no lot details on the page" : null), readerCapped, siteNotFound)) {
       try {
         const stealth = await fetchListingPage(url, { stealth: true });
         const found = await listingFromPage(stealth);
@@ -296,7 +323,7 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
     }
     const diagnostic = trail.length > 0 ? trail.join(" | ") : features.scraping() ? "no read was made" : "no page reader is set up";
     log.warn("listing.not-readable", { host: new URL(url).hostname, reader: features.scraping(), diagnostic });
-    throw needsDetails(req.source, hints, features.scraping(), diagnostic);
+    throw needsDetails(req.source, hints, features.scraping(), diagnostic, siteNotFound);
   }
 
   // 5. VIN and/or manual form
