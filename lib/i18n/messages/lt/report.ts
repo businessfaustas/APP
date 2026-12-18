@@ -32,6 +32,7 @@ export const report: Pick<Messages, "report"> = {
     roiTarget: "ROI {roi} · tikslas {target}",
     ifWinAtCurrent: "Jei laimėsite už dabartinį statymą",
     ladderCurrent: "Dabar {amount}",
+    ladderSold: "Parduota {amount}",
     ladderComfort: "Saugus",
     ladderMax: "Maks.",
     zoneSafe: "Saugu net blogiausiu atveju",
@@ -457,6 +458,33 @@ export const report: Pick<Messages, "report"> = {
     needDamage: "Pasirinkite pagrindinį pažeidimą, kad galėtume įvertinti remontą.",
     couldNotContinue: "Nepavyko tęsti",
     addFewDetails: "Papildykite kelis duomenis",
+    endedHint:
+      "Greičiausia: atidarykite loto puslapį, paspauskite Ctrl+A, tada Ctrl+C ir įklijuokite skiltyje „Įklijuoti puslapio tekstą“. Tinka ir pasibaigęs aukcionas: tai atpažinsime ir parodysime, koks būtų buvęs jūsų didžiausias statymas.",
+    // looking back at an auction that already ended
+    endedTitle: "Šis aukcionas pasibaigė",
+    endedSoldFor: "Parduota už",
+    endedMax: "Didžiausias statymas būtų buvęs",
+    endedComfort: "Saugus statymas būtų buvęs",
+    endedProfit: "Tikėtinas pelnas šia kaina",
+    endedWinComfort: "Parduota {gap} pigiau nei jūsų saugus statymas. Būtumėte laimėję su atsarga: tikėtinas pelnas šia kaina {profit}.",
+    endedWinMax: "Parduota {gap} pigiau nei jūsų didžiausias statymas. Būtumėte laimėję, bet su nedidele atsarga: tikėtinas pelnas šia kaina {profit}.",
+    endedLost:
+      "Parduota {gap} brangiau nei jūsų didžiausias statymas. Kiti dalyviai būtų pasiūlę daugiau, o laimėjus tokia kaina tikėtinas rezultatas būtų {profit}.",
+    endedNoMax: "Joks statymas nebūtų pasiekęs jūsų pelno tikslo, todėl šį automobilį praleisti buvo teisingas sprendimas.",
+    endedWorthTitle: "Kiek jis buvo vertas ir ką siūlyti",
+    endedWorth: "Vertė sutvarkius ir perpardavus",
+    endedRepairs: "Remontas",
+    endedOtherCosts: "Transportas, mokesčiai, laikymas ir pardavimas",
+    endedOfferComfort: "Saugus pasiūlymas",
+    endedOfferMax: "Didžiausias pasiūlymas (maks. statymas)",
+    endedOfferEven: "Atsipirkimo statymas",
+    endedOfferNote:
+      "Siūlydami saugią kainą ar mažiau uždirbtumėte net blogiausiu atveju. Maksimalus statymas — didžiausia suma, kuri dar pasiekia jūsų pelno tikslą; virš atsipirkimo kainos prarastumėte pinigų.",
+    photoHint:
+      "Nuotraukos leidžia geriausiai įvertinti žalą. Loto puslapio galerijoje yra atsisiuntimo mygtukas, kuris išsaugo jas visas; įmeskite jas čia arba užfiksuokite puslapį naršyklės plėtiniu.",
+    endedNoSold:
+      "Loto puslapyje nerodoma, už kiek jis parduotas. Įveskite šią sumą kaip dabartinį statymą skydelyje „O jeigu?“, kad palygintumėte su didžiausiu statymu.",
+    endedNote: "Skaičiuota pagal dabartinius nustatymus ir aukciono mokesčius, o ne pagal galiojusius tą dieną.",
     needListing: "Reikia skelbimo duomenų",
     howToAdd: "Kaip pateikti duomenis",
     fillDetails: "Užpildyti laukus",

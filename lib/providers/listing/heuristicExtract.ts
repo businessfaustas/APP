@@ -2,7 +2,7 @@
  * Regex/label extractor for auction listing text (what users get with Ctrl+A, Ctrl+C on
  * a lot page). Works without any AI key; the LLM extractor is preferred when available.
  */
-import { parseMoney, parseOdometer } from "@/lib/domain/titles";
+import { normalizeRunCondition, parseMoney, parseOdometer } from "@/lib/domain/titles";
 import { findVinInText } from "@/lib/input/parseInput";
 import { MAKES } from "@/lib/input/urlHints";
 
@@ -42,7 +42,7 @@ const LABELS: [Field, RegExp][] = [
   ["primaryDamage", /^(primary\s*damage|damage|primary\s*dmg)$/i],
   ["secondaryDamage", /^(secondary\s*damage|secondary\s*dmg)$/i],
   ["run", /^(highlights|start\s*code|run\s*and\s*drive|condition|vehicle\s*condition|run\s*&\s*drive|drivability)$/i],
-  ["keys", /^(keys?|has\s*keys|key\s*available)$/i],
+  ["keys", /^(keys?|has\s*keys?|key\s*available)$/i],
   ["engine", /^(engine\s*type|engine)$/i],
   ["transmission", /^transmission$/i],
   ["drive", /^(drive|drive\s*line\s*type|drivetrain|drive\s*type)$/i],
@@ -166,7 +166,11 @@ export function heuristicExtract(text: string): RawListing {
         .find(Boolean) ?? null,
     primaryDamage: get("primaryDamage"),
     secondaryDamage: get("secondaryDamage"),
-    runConditionRaw: get("run") ?? text.match(/run\s*(and|&)\s*drive|engine\s*start(s)?|won'?t\s*start|stationary/i)?.[0] ?? null,
+    // "Run and Drive" can be a badge on a line of its own (Copart), so the line after it is not its value.
+    runConditionRaw:
+      (normalizeRunCondition(get("run")) !== "UNKNOWN" ? get("run") : null) ??
+      text.match(/run\s*(and|&)\s*drive|engine\s*start(s)?|won'?t\s*start|stationary/i)?.[0] ??
+      null,
     hasKeys: get("keys") ? parseKeys(get("keys")!) : null,
     engine: get("engine"),
     transmission: get("transmission"),
@@ -176,6 +180,8 @@ export function heuristicExtract(text: string): RawListing {
     saleDate: get("saleDate"),
     saleStatusRaw: get("saleStatus") ?? text.match(/on\s*approval|pure\s*sale|minimum\s*bid/i)?.[0] ?? null,
     currentBid: parseMoney(get("currentBid")),
+    // Copart prints "Sale ended" on the lot page once the auction is over (the page keeps the details but not the price).
+    auctionEnded: /\b(?:sale|auction)\s+ended\b/i.test(text) ? true : null,
     buyNowPrice: parseMoney(get("buyNow")),
     listedRetailValue: parseMoney(get("acv")),
     location: get("location") ? parseLocation(get("location")!) : undefined,

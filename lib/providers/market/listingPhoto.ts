@@ -177,7 +177,7 @@ async function readThroughReader(raw: string, timeoutMs: number): Promise<{ phot
   if (!key) return { photo: null, why: "reader-off" };
   try {
     const target = await assertPublicUrl(raw);
-    await assertScrapeBudget();
+    await assertScrapeBudget("extra");
     const api = new URL("https://app.scrapingbee.com/api/v1/");
     api.searchParams.set("api_key", key);
     api.searchParams.set("url", target.toString());

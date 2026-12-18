@@ -146,7 +146,7 @@ async function downloadImage(url: string, budget: PaidBudget): Promise<Uint8Arra
   if (!res.ok && env().SCRAPINGBEE_API_KEY && budget.left > 0) {
     // Claimed before anything is awaited: photos are downloaded side by side, so a check-then-take would overspend.
     budget.left--;
-    const allowed = await assertScrapeBudget().then(
+    const allowed = await assertScrapeBudget("extra").then(
       () => true,
       () => false,
     );

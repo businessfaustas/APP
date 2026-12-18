@@ -13,6 +13,7 @@ import { trFlag, trText } from "@/lib/i18n/generated";
 import { cn } from "@/lib/utils";
 
 import { BidProfitChart } from "./bid-chart";
+import { EndedAuctionNote } from "./ended-note";
 import { MarketTile } from "./market-tile";
 import { AiPhotosTile, MoneyTile, RangeTile, RepairTiles } from "./overview-tiles";
 import { ScoreBuiltTile, ToGoTile, WhyTile } from "./overview-why";
@@ -170,6 +171,7 @@ export function OverviewTab({ onOpenTab }: { onOpenTab?: (tab: string) => void }
 
   return (
     <div className="space-y-2.5">
+      {!marketMissing && <EndedAuctionNote />}
       {!marketMissing && (
         <>
           <div className="grid items-stretch gap-2.5 xl:grid-cols-2">

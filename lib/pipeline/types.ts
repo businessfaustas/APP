@@ -15,6 +15,8 @@ export const ManualListingSchema = z.object({
   runCondition: z.string().max(40).nullish(),
   hasKeys: z.boolean().nullish(),
   currentBid: z.number().int().min(0).max(5_000_000).nullish(),
+  /** The auction is over: the bid above is the price the car sold for, and the report looks back at what a max bid would have been. */
+  auctionEnded: z.boolean().nullish(),
   /** The auction's "estimated retail value" (ACV) shown on the lot page. */
   listedRetailValue: z.number().int().min(0).max(5_000_000).nullish(),
   zip: z.string().max(10).nullish(),

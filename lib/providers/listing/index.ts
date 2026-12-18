@@ -6,6 +6,7 @@ import { findDemoFixture, findDemoFixtureByVin } from "@/lib/demo/fixtures";
 import type { AuctionSource, NormalizedListing } from "@/lib/domain/schemas";
 import { describeHints, hintsFromAuctionUrl, hintsIdentifyVehicle, type UrlHints } from "@/lib/input/urlHints";
 import { sourceLabel } from "@/lib/input/urls";
+import { log } from "@/lib/observability/log";
 
 import { NeedsInputError, type ProviderResult } from "../types";
 import { extractionScore, heuristicExtract } from "./heuristicExtract";
@@ -27,6 +28,7 @@ export interface ManualListingInput {
   runCondition?: string | null;
   hasKeys?: boolean | null;
   currentBid?: number | null;
+  auctionEnded?: boolean | null;
   listedRetailValue?: number | null;
   zip?: string | null;
   state?: string | null;
@@ -70,6 +72,7 @@ function fromManual(m: ManualListingInput | null | undefined): RawListing | null
     runConditionRaw: m.runCondition ?? null,
     hasKeys: m.hasKeys ?? null,
     currentBid: m.currentBid ?? null,
+    auctionEnded: m.auctionEnded ?? null,
     listedRetailValue: m.listedRetailValue ?? null,
     saleDate: m.saleDate ?? null,
     location: { zip: m.zip ?? null, state: m.state ?? null, city: m.city ?? null, yardName: null },
@@ -202,10 +205,13 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
     }
 
     let page: Awaited<ReturnType<typeof fetchListingPage>> | null = null;
+    // Why the paid reader came back empty, kept for the log line below: the person only ever sees one message for all of these.
+    let readerError: string | null = null;
     if (features.scraping()) {
       try {
         page = await fetchListingPage(req.url);
       } catch (err) {
+        readerError = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 160) : "unknown";
         console.error("Listing fetch via page reader failed", err);
       }
     }
@@ -234,6 +240,12 @@ export async function fetchListing(req: ListingRequest, now: Date = new Date()):
       const listing = finalizeListing(withLinkDetails(raw), method);
       if (hasVehicleIdentity(listing) && (listing.primaryDamage || listing.photoUrls.length > 0)) return { data: listing, provider, isDemo: false };
     }
+    log.warn("listing.not-readable", {
+      host: new URL(req.url).hostname,
+      reader: features.scraping(),
+      readerError,
+      gotPage: Boolean(page),
+    });
     throw needsDetails(req.source, hints, features.scraping());
   }
 

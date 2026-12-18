@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ManualFields, QuickFields } from "@/components/input/manual-fields";
+import { EndedFields, ManualFields, QuickFields } from "@/components/input/manual-fields";
 import { CountTo } from "@/components/motion/count-to";
 import { PhotoUpload } from "@/components/input/photo-upload";
 import { Button } from "@/components/ui/button";
@@ -140,7 +140,12 @@ export function NeedsInputForm({ view, onResumed }: { view: AnalysisView; onResu
       const res = await fetch(`/api/analyses/${view.id}/resume`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(mode === "text" ? { text, manual: null, photos } : { text: null, manual, photos }),
+        // With pasted text the form is not sent, only the "already ended" answer and the price it sold for.
+        body: JSON.stringify(
+          mode === "text"
+            ? { text, manual: manual.auctionEnded ? { auctionEnded: true, currentBid: manual.currentBid ?? null } : null, photos }
+            : { text: null, manual, photos },
+        ),
       });
       const body = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(body.error ?? t("report.couldNotContinue"));
@@ -158,6 +163,9 @@ export function NeedsInputForm({ view, onResumed }: { view: AnalysisView; onResu
       <CardHeader>
         <CardTitle className="text-lg">{known ? t("report.addFewDetails") : t("report.needListing")}</CardTitle>
         <p className="text-muted-foreground text-sm">{trText(t, view.error)}</p>
+        <p className="text-muted-foreground text-sm" data-testid="ended-hint">
+          {t("report.endedHint")}
+        </p>
         {known && prefill && (
           <p className="bg-muted mt-2 rounded-md px-3 py-2 text-sm font-medium" data-testid="prefill-summary">
             {describePrefill(prefill)}
@@ -181,7 +189,7 @@ export function NeedsInputForm({ view, onResumed }: { view: AnalysisView; onResu
               <details className="rounded-lg border p-3">
                 <summary className="cursor-pointer text-sm font-medium">{t("report.moreDetails")}</summary>
                 <div className="pt-3">
-                  <ManualFields value={manual} onChange={setManual} />
+                  <ManualFields value={manual} onChange={setManual} showEnded={false} />
                 </div>
               </details>
             </div>
@@ -198,8 +206,10 @@ export function NeedsInputForm({ view, onResumed }: { view: AnalysisView; onResu
               rows={8}
               placeholder={t("report.lotTextPlaceholder")}
             />
+            <EndedFields value={manual} onChange={setManual} />
           </div>
         )}
+        <p className="text-muted-foreground text-xs">{t("report.photoHint")}</p>
         <PhotoUpload value={photos} onChange={setPhotos} />
         <Button onClick={() => void submit()} disabled={busy} className="w-full sm:w-auto">
           {busy && <Loader2Icon className="animate-spin" />} {t("report.analyzeThisLot")}

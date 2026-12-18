@@ -3,7 +3,7 @@
 import { ArrowRightIcon, ChevronDownIcon, Loader2Icon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import type { ManualListing } from "@/lib/pipeline/types";
 import { cn } from "@/lib/utils";
 
 import { ManualFields } from "./manual-fields";
+import { NEW_ANALYSIS_EVENT } from "./new-analysis-event";
 import { PhotoUpload } from "./photo-upload";
 import { VinCard } from "./vin-card";
 
@@ -56,9 +57,34 @@ export function AnalyzeBar({
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [market, setMarket] = useState(defaultMarket);
+  const box = useRef<HTMLTextAreaElement>(null);
   const parsed = useMemo(() => parseInput(input), [input]);
   const manualFilled = Object.values(manual).some((v) => v !== null && v !== undefined && v !== "");
   const canSubmit = parsed.type !== "INVALID" || manualFilled || photos.length > 0;
+
+  useEffect(() => {
+    // "New analysis" in the top bar while this page is open: start over, ready to type.
+    const startOver = () => {
+      setInput("");
+      setUrl("");
+      setPhotos([]);
+      setManual({});
+      setMore(false);
+      setBusy(false);
+      box.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      box.current?.focus({ preventScroll: true });
+    };
+    // Coming back with the browser's Back button can restore this page as it was left, with the button still on "Starting…".
+    const restored = (e: PageTransitionEvent) => {
+      if (e.persisted) setBusy(false);
+    };
+    window.addEventListener(NEW_ANALYSIS_EVENT, startOver);
+    window.addEventListener("pageshow", restored);
+    return () => {
+      window.removeEventListener(NEW_ANALYSIS_EVENT, startOver);
+      window.removeEventListener("pageshow", restored);
+    };
+  }, []);
 
   async function submit(value?: string) {
     const text = value ?? input;
@@ -109,6 +135,7 @@ export function AnalyzeBar({
         )}
       >
         <Textarea
+          ref={box}
           aria-label={t("analyze.inputLabel")}
           value={input}
           onChange={(e) => setInput(e.target.value)}

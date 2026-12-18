@@ -169,7 +169,7 @@ export function DealCard() {
   if (marketMissing) return <MarketMissing />;
   if (!calc) return null;
   const currentBid = assumptions.currentBidOverride ?? view.base?.currentBid ?? null;
-  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto />} />;
+  return <DealSummary calc={calc} currentBid={currentBid} photo={<HeroPhoto />} ended={Boolean(view.listing?.auctionEnded)} />;
 }
 
 const VERDICT_FILL = { GO: "var(--go-fill)", BE_CAUTIOUS: "var(--caution-fill)", WALK_AWAY: "var(--stop-fill)" } as const;
@@ -201,7 +201,7 @@ function Figure({
 }
 
 /** The maximum bid on a black tile: the number, where the auction stands now, and the bid scale. */
-function PriceTile({ calc, currentBid }: { calc: CalculationResult; currentBid: number | null }) {
+function PriceTile({ calc, currentBid, ended = false }: { calc: CalculationResult; currentBid: number | null; ended?: boolean }) {
   const t = useT();
   return (
     <Card tone="ink" className="gap-0 px-6 sm:px-8 sm:py-8 md:col-span-3">
@@ -215,7 +215,7 @@ function PriceTile({ calc, currentBid }: { calc: CalculationResult; currentBid: 
             {currentBid !== null ? (
               <>
                 <span className="border-foreground/20 rounded-full border px-3.5 py-1.5">
-                  {t("report.currentBid")} <span className="num font-medium">{formatUsd(currentBid)}</span>
+                  {ended ? t("report.endedSoldFor") : t("report.currentBid")} <span className="num font-medium">{formatUsd(currentBid)}</span>
                 </span>
                 {calc.headroomBps !== null && (
                   <span className={cn("num rounded-full px-3.5 py-1.5 font-medium text-[#111]", calc.headroomBps < 1500 ? "bg-caution-fill" : "bg-go-fill")}>
@@ -233,7 +233,7 @@ function PriceTile({ calc, currentBid }: { calc: CalculationResult; currentBid: 
         <div className="mt-6 max-w-md text-2xl font-medium tracking-tight">{t("report.noBidReaches")}</div>
       )}
       <div className="mt-8">
-        <PriceLine calc={calc} currentBid={currentBid} />
+        <PriceLine calc={calc} currentBid={currentBid} ended={ended} />
       </div>
     </Card>
   );
@@ -310,14 +310,24 @@ function ProfitTile({ calc }: { calc: CalculationResult }) {
  * The report's answer as tiles. With a `photo` (the report page): the maximum bid beside the car, then verdict, score and expected
  * profit in a row. Without one (the calculator): the older arrangement, with the reasons and the two key figures on a white tile.
  */
-export function DealSummary({ calc, currentBid, photo }: { calc: CalculationResult; currentBid: number | null; photo?: ReactNode }) {
+export function DealSummary({
+  calc,
+  currentBid,
+  photo,
+  ended = false,
+}: {
+  calc: CalculationResult;
+  currentBid: number | null;
+  photo?: ReactNode;
+  ended?: boolean;
+}) {
   const t = useT();
   const e = calc.scenarios.expected;
   const worst = calc.scenarios.worst.profitAtMaxBid;
   if (photo) {
     return (
       <div className="rise grid gap-2.5 md:grid-cols-5" data-testid="deal-card">
-        <PriceTile calc={calc} currentBid={currentBid} />
+        <PriceTile calc={calc} currentBid={currentBid} ended={ended} />
         <div className="min-h-[16rem] md:col-span-2">{photo}</div>
         <div className="grid gap-2.5 md:col-span-5 md:grid-cols-3">
           <VerdictTile calc={calc} reasons={2} />

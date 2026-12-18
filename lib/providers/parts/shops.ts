@@ -103,7 +103,7 @@ async function readDirect(start: URL, shopHome: string, timeoutMs: number): Prom
 async function readWithReader(url: URL, timeoutMs: number): Promise<string> {
   const key = env().SCRAPINGBEE_API_KEY;
   if (!key) throw new Error("No page reader set up");
-  await assertScrapeBudget();
+  await assertScrapeBudget("extra");
   const api = new URL("https://app.scrapingbee.com/api/v1/");
   api.searchParams.set("api_key", key);
   api.searchParams.set("url", url.toString());

@@ -17,6 +17,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { LogoArt } from "@/components/brand";
+import { requestNewAnalysis } from "@/components/input/new-analysis-event";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -115,7 +116,16 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
               <span className="text-muted-foreground hidden lg:inline">{t(`pricing.plans.${planId(user.plan)}.name`)}</span>
             </Link>
             <Button asChild className="hidden h-12 w-12 p-0 md:inline-flex lg:w-auto lg:px-5" aria-label={t("nav.newAnalysis")}>
-              <Link href="/app">
+              <Link
+                href="/app"
+                onClick={(e) => {
+                  // Already on the dashboard: the link would go nowhere, so empty the analyze box and put the cursor in it.
+                  if (pathname === "/app") {
+                    e.preventDefault();
+                    requestNewAnalysis();
+                  }
+                }}
+              >
                 <PlusIcon />
                 <span className="hidden lg:inline">{t("nav.newAnalysis")}</span>
               </Link>

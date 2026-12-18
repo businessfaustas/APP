@@ -166,3 +166,64 @@ test("a real Copart link the site won't let us read: four details from the lot p
   await expect(page.getByText(`Lot ${lot}`)).toBeVisible();
   await expect(dealVerdict(page)).toHaveText(/GO|BE CAUTIOUS|WALK AWAY/);
 });
+
+test("New analysis in the top bar empties the analyze box when the dashboard is already open", async ({ page }) => {
+  await open(page, "/app");
+  const box = page.getByRole("textbox", { name: "Auction link, VIN or listing text" });
+  await box.fill("https://www.copart.com/lot/12345678/something");
+  await page.getByRole("link", { name: "New analysis" }).first().click();
+  await expect(box).toHaveValue("");
+  await expect(box).toBeFocused();
+});
+
+const ENDED_LOT_TEXT = `2019 HONDA CIVIC LX
+Run and Drive
+Lot number: 41234567
+Sale ended
+You haven't bid · Sold
+Title code: TX - Salvage Certificate
+Odometer: 48,000 mi Actual
+Primary damage: Front End
+Estimated retail value: $16,900.00 USD
+Has key: Yes`;
+
+test("a Copart lot whose sale ended: pasting its page gives a look back, with no price to compare", async ({ page }) => {
+  const lot = String(40_000_000 + Math.floor(Math.random() * 9_000_000));
+  await open(page, "/app");
+  await page
+    .getByRole("textbox", { name: "Auction link, VIN or listing text" })
+    .fill(`https://www.copart.com/lot/${lot}/salvage-2019-honda-civic-lx-tx-dallas`);
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
+  await expectNavigation(page, /\/app\/analyses\/[^/]+$/);
+  await expect(page.getByTestId("needs-input")).toBeVisible({ timeout: 30_000 });
+  await page.getByText("Paste page text", { exact: true }).click();
+  await page.getByLabel("Lot page text").fill(ENDED_LOT_TEXT);
+  await page.getByRole("button", { name: "Analyze this lot" }).click();
+
+  await expect(page.getByTestId("ended-note")).toBeVisible({ timeout: 45_000 });
+  // Copart shows no price once a lot has sold, so there is nothing to compare yet
+  await expect(page.getByTestId("ended-sold")).toHaveCount(0);
+  await expect(page.getByText(`Lot ${lot}`)).toBeVisible();
+});
+
+test("a Copart lot whose sale ended: tick it, enter what it sold for, and the report compares it with the max bid", async ({ page }) => {
+  const lot = String(40_000_000 + Math.floor(Math.random() * 9_000_000));
+  await open(page, "/app");
+  await page
+    .getByRole("textbox", { name: "Auction link, VIN or listing text" })
+    .fill(`https://www.copart.com/lot/${lot}/salvage-2019-honda-civic-lx-tx-dallas`);
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
+  await expectNavigation(page, /\/app\/analyses\/[^/]+$/);
+  await expect(page.getByTestId("needs-input")).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("quick-damage").click();
+  await page.getByRole("option", { name: "Front end" }).click();
+  await page.locator("#q-odo").fill("48000");
+  await page.getByTestId("auction-ended").check();
+  await page.locator("#q-bid").fill("3400");
+  await page.locator("#q-acv").fill("16900");
+  await page.getByRole("button", { name: "Analyze this lot" }).click();
+
+  await expect(page.getByTestId("ended-note")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId("ended-sold")).toHaveText("$3,400");
+  await expect(page.getByTestId("ended-outcome")).toBeVisible();
+});

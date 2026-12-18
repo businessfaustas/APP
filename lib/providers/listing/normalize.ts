@@ -31,6 +31,7 @@ export interface RawListing {
   saleDate?: string | null;
   saleStatusRaw?: string | null;
   currentBid?: number | null;
+  auctionEnded?: boolean | null;
   buyNowPrice?: number | null;
   listedRetailValue?: number | null;
   location?: Partial<NormalizedListing["location"]>;
@@ -112,6 +113,7 @@ export function finalizeListing(raw: RawListing, method: NormalizedListing["extr
     saleDate: parseSaleDate(raw.saleDate, raw.location?.state),
     saleStatus: normalizeSaleStatus(raw.saleStatusRaw),
     currentBid: raw.currentBid ?? null,
+    ...(raw.auctionEnded ? { auctionEnded: true } : {}),
     buyNowPrice: raw.buyNowPrice ?? null,
     listedRetailValue: raw.listedRetailValue ?? null,
     location: {

@@ -23,7 +23,7 @@ interface Mark {
  * at break-even. The comfort bid (safe even in the worst case) is marked on the way. The current bid is the hollow ring on the line.
  * Replaces the green/amber/red segmented bar: colour is only used for what is risky.
  */
-export function PriceLine({ calc, currentBid }: { calc: CalculationResult; currentBid: number | null }) {
+export function PriceLine({ calc, currentBid, ended = false }: { calc: CalculationResult; currentBid: number | null; ended?: boolean }) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -129,7 +129,7 @@ export function PriceLine({ calc, currentBid }: { calc: CalculationResult; curre
         )}
         {currentBid !== null && (
           <span
-            title={t("report.ladderCurrent", { amount: formatUsd(currentBid) })}
+            title={t(ended ? "report.ladderSold" : "report.ladderCurrent", { amount: formatUsd(currentBid) })}
             className="bg-background border-primary absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
             style={{ left: `${pct(currentBid)}%` }}
           />
@@ -166,7 +166,7 @@ export function PriceLine({ calc, currentBid }: { calc: CalculationResult; curre
             style={{ left: `${pct(currentBid)}%` }}
           >
             <span aria-hidden="true" className="border-primary size-2 rounded-full border-2" />
-            {t("report.ladderCurrent", { amount: formatUsd(currentBid) })}
+            {t(ended ? "report.ladderSold" : "report.ladderCurrent", { amount: formatUsd(currentBid) })}
           </span>
         </div>
       )}

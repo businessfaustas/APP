@@ -102,6 +102,10 @@ export const app: Pick<
     choose: "Pasirinkite…",
     odometer: "Rida (mi)",
     currentBid: "Dabartinis statymas ($)",
+    soldFor: "Galutinė kaina, už kurią parduota ($)",
+    auctionEnded: "Šis aukcionas jau pasibaigė",
+    auctionEndedHelp:
+      "Į statymo laukelį įrašykite kainą, už kurią jis parduotas — parodysime, koks būtų buvęs jūsų didžiausias statymas, ir palyginsime su tikra pardavimo kaina.",
     retailValue: "Nurodyta rinkos vertė ($)",
     fromLotPage: "Iš loto puslapio",
     retailHelp: "Copart nurodo kaip „Est. Retail Value“, IAAI — kaip „ACV“. Naudojama perpardavimo vertei įvertinti.",

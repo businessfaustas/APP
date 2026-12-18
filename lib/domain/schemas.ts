@@ -103,6 +103,8 @@ export const NormalizedListingSchema = z.object({
   saleDate: z.string().datetime({ offset: true }).nullable(),
   saleStatus: SaleStatusSchema,
   currentBid: z.number().int().nullable(),
+  /** The auction has already ended, so `currentBid` is the final price (set by the person who entered it). */
+  auctionEnded: z.boolean().optional(),
   buyNowPrice: z.number().int().nullable(),
   listedRetailValue: z.number().int().nullable(),
   location: ListingLocationSchema,

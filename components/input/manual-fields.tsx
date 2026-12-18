@@ -30,6 +30,26 @@ function num(v: string): number | null {
   return v.trim() === "" || Number.isNaN(n) ? null : n;
 }
 
+/** "This auction has already ended": the bid entered is the price it sold for, and the report looks back at what a max bid would have been. */
+export function EndedToggle({ value, onChange }: { value: ManualListing; onChange: (v: ManualListing) => void }) {
+  const t = useT();
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 text-sm">
+      <input
+        type="checkbox"
+        data-testid="auction-ended"
+        className="accent-primary mt-0.5 size-4 shrink-0"
+        checked={value.auctionEnded === true}
+        onChange={(e) => onChange({ ...value, auctionEnded: e.target.checked ? true : null })}
+      />
+      <span>
+        <span className="font-medium">{t("fields.auctionEnded")}</span>
+        <span className="text-muted-foreground mt-0.5 block text-xs">{t("fields.auctionEndedHelp")}</span>
+      </span>
+    </label>
+  );
+}
+
 /** The few details that decide the numbers, for when the link already identified the car. */
 export function QuickFields({ value, onChange }: { value: ManualListing; onChange: (v: ManualListing) => void }) {
   const t = useT();
@@ -62,7 +82,7 @@ export function QuickFields({ value, onChange }: { value: ManualListing; onChang
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="q-bid">{t("fields.currentBid")}</Label>
+        <Label htmlFor="q-bid">{value.auctionEnded ? t("fields.soldFor") : t("fields.currentBid")}</Label>
         <Input
           id="q-bid"
           inputMode="numeric"
@@ -70,6 +90,9 @@ export function QuickFields({ value, onChange }: { value: ManualListing; onChang
           onChange={(e) => set({ currentBid: num(e.target.value) })}
           placeholder={t("fields.fromLotPage")}
         />
+      </div>
+      <div className="col-span-2">
+        <EndedToggle value={value} onChange={onChange} />
       </div>
       <div className="col-span-2 space-y-1.5">
         <Label htmlFor="q-acv">{t("fields.retailValue")}</Label>
@@ -87,7 +110,7 @@ export function QuickFields({ value, onChange }: { value: ManualListing; onChang
 }
 
 /** Compact manual-entry form for a vehicle when the listing can't be fetched. */
-export function ManualFields({ value, onChange }: { value: ManualListing; onChange: (v: ManualListing) => void }) {
+export function ManualFields({ value, onChange, showEnded = true }: { value: ManualListing; onChange: (v: ManualListing) => void; showEnded?: boolean }) {
   const t = useT();
   const set = (patch: Partial<ManualListing>) => onChange({ ...value, ...patch });
   return (
@@ -163,7 +186,7 @@ export function ManualFields({ value, onChange }: { value: ManualListing; onChan
         </Select>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="m-bid">{t("fields.currentBid")}</Label>
+        <Label htmlFor="m-bid">{value.auctionEnded ? t("fields.soldFor") : t("fields.currentBid")}</Label>
         <Input id="m-bid" inputMode="numeric" value={value.currentBid ?? ""} onChange={(e) => set({ currentBid: num(e.target.value) })} placeholder="2100" />
       </div>
       <div className="space-y-1.5">
@@ -186,6 +209,33 @@ export function ManualFields({ value, onChange }: { value: ManualListing; onChan
           placeholder="75236"
         />
       </div>
+      {showEnded && (
+        <div className="col-span-2 sm:col-span-4">
+          <EndedToggle value={value} onChange={onChange} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** For pasted page text: the same "already ended" switch, with the price it sold for once it is on. */
+export function EndedFields({ value, onChange }: { value: ManualListing; onChange: (v: ManualListing) => void }) {
+  const t = useT();
+  return (
+    <div className="space-y-3">
+      <EndedToggle value={value} onChange={onChange} />
+      {value.auctionEnded && (
+        <div className="space-y-1.5">
+          <Label htmlFor="e-sold">{t("fields.soldFor")}</Label>
+          <Input
+            id="e-sold"
+            inputMode="numeric"
+            value={value.currentBid ?? ""}
+            onChange={(e) => onChange({ ...value, currentBid: num(e.target.value) })}
+            placeholder={t("fields.fromLotPage")}
+          />
+        </div>
+      )}
     </div>
   );
 }
