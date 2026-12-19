@@ -60,8 +60,8 @@ The logo link is built from Supabase's **Site URL**, so when you move to your ow
 ## Good to know
 
 - Gmail ignores web fonts, so the headings are pictures of text set in **Bricolage Grotesque** (a free, open-licence font; the body text stays in the reader's own system font, which is what keeps the emails readable and out of spam). Every heading has alt text, so with pictures blocked the words still show.
-- The pictures are PNG and JPEG files in `public/email/` (Gmail shows no SVG and strips CSS gradients), so they only appear once the site has them deployed. Supabase's **Preview** box does not fill in `{{ … }}` variables, which is why the picture addresses are written out in full (`https://auctionpulse-ai.vercel.app/email/...`) instead of using `{{ .SiteURL }}`.
-- **When you move to your own domain,** replace `https://auctionpulse-ai.vercel.app` with `https://flagbid.com` in both HTML files (a find-and-replace; the test checks that only one address is used), or ask me to. Re-paste both into Supabase.
+- The pictures are PNG and JPEG files in `public/email/` (Gmail shows no SVG and strips CSS gradients), so they only appear once the site has them deployed. Supabase's **Preview** box does not fill in `{{ … }}` variables, which is why the picture addresses are written out in full (`https://flagbid.com/email/...`) instead of using `{{ .SiteURL }}`.
+- **The pictures load from `https://flagbid.com`** (the app's own domain) in both HTML files; the test checks that only one address is used. If the domain ever changes again, replace it in both files (a find-and-replace) and paste both into Supabase again.
 - Regenerate the pictures:
   - `flagbid-logo.png`: `pnpm exec tsx scripts/make-email-logo.ts`
   - `h-*.png` (headings), `icon-*.png`, `car-disc.png` and `hero.jpg`: `pnpm exec tsx scripts/make-email-art.ts` (start `pnpm dev` first; the hero is a screenshot of the landing page's product card, so run it again whenever that card changes). `... make-email-art.ts headings` redraws only the headings and needs no server. To change a heading's wording or the font, edit `HEADINGS` in that script and the matching `alt` and `width` in the HTML.

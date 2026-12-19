@@ -1,6 +1,6 @@
 # FlagBid
 
-**Live demo:** <https://auctionpulse-ai.vercel.app>. It runs in demo mode: click **Analyze a lot → Continue as demo user**.
+**Live demo:** <https://flagbid.com> (the old <https://auctionpulse-ai.vercel.app> address still works, but search engines are told not to index it). It runs in demo mode: click **Analyze a lot → Continue as demo user**.
 
 **Know your max bid before you bid.** Paste a Copart, IAAI or Bid.cars link, a VIN or the listing text. FlagBid decodes the VIN and reads the title and every photo. It builds an itemized repair estimate and values the car from market comparables. Then it adds auction fees, transport, holding and selling costs and returns:
 

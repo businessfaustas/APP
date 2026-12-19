@@ -36,7 +36,7 @@ Anything pasted into a chat, a screenshot or a document should be treated as lea
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only, never `NEXT_PUBLIC_`),
    `DATABASE_URL` (pooled), `DIRECT_URL` (direct), `ADMIN_EMAILS` (your email, so you become admin),
    `DEMO_MODE=false` (a real site should not share one demo account).
-5. **Authentication → URL Configuration:** *Site URL* = your live address, e.g. `https://auctionpulse-ai.vercel.app` (not `http://localhost:3000`, which makes every emailed link open localhost). Under *Redirect URLs* add `https://<your-domain>/auth/callback` and `https://<your-domain>/**`. Change both again when you move to your own domain.
+5. **Authentication → URL Configuration:** *Site URL* = your live address, e.g. `https://flagbid.com` (not `http://localhost:3000`, which makes every emailed link open localhost). Under *Redirect URLs* add `https://<your-domain>/auth/callback` and `https://<your-domain>/**`. Change both again when you move to your own domain.
 6. **Authentication → Providers → Google (optional):** create OAuth credentials in Google Cloud Console, paste the client id and secret into Supabase, then set `AUTH_GOOGLE=true` in Vercel and redeploy to show the "Continue with Google" button. Until then the button is hidden and customers use email and password.
 7. **Authentication → Providers → Email:** keep *Confirm email* on (a new customer clicks one link to confirm; after that they sign in with email and password only), set *OTP expiry* to 3600 seconds or less, and under **Authentication → Sign In / Providers → Email** set the minimum password length to 8. Supabase's built-in sender only delivers to your own team's addresses and is rate limited, so real customers will not get the confirmation email until you finish step 4 of the email section (Resend SMTP).
 8. Redeploy. The build applies every database migration automatically, including **row-level security on every table** (so the public Supabase API can't read your data even though the anon key is public).
@@ -216,7 +216,7 @@ The app caps itself, but each provider can also cut you off. Set every one:
 | Resend | skips emails |
 | Inngest / cron | runs analyses in the request; clean-up runs daily |
 | Sentry / alert webhook | still logs every error and lists them under Admin → Monitoring |
-| Custom domain | runs on `*.vercel.app` |
+| Custom domain | flagbid.com is connected; the old `*.vercel.app` address still works |
 
 ## Typical monthly costs (check current prices; these are ballparks)
 

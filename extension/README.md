@@ -39,5 +39,5 @@ The only permission requested is `storage`. Requests go to your app's origin, wh
 
 Zip the contents of `extension/dist` and upload the zip to the Chrome Web Store developer dashboard. Before you upload:
 
-- Set `EXTENSION_APP_URL` to your production URL.
+- Set `EXTENSION_APP_URL` to your production URL (`https://flagbid.com`).
 - Bump `version` in the root `package.json`.
