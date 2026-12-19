@@ -372,6 +372,8 @@ export function ReportPdf({
           {photos.length > 0 ? (
             <View style={s.photos}>
               {photos.map((data, i) => (
+                // react-pdf's Image draws into the PDF; it has no alt attribute (the rule is about HTML images)
+                // eslint-disable-next-line jsx-a11y/alt-text
                 <Image
                   key={i}
                   src={{ data, format: "jpg" }}

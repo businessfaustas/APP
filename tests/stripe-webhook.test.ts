@@ -255,6 +255,33 @@ describe.skipIf(!dbUp)("Stripe webhook handling", () => {
       expect((await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: failed } })).status).toBe("FAILED");
     });
 
+    it("a pack bought with a 100%-off code still gets its credits, once, and is listed as paid", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      const free = { payment_status: "no_payment_required", amount_total: 0 };
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid, free)), deps(null));
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid, free)), deps(null));
+      expect(await credits(u)).toBe(13);
+      expect(await u.prisma.creditLedger.count({ where: { userId: u.id, reason: `PURCHASE:${sid}` } })).toBe(1);
+      const payment = await u.prisma.payment.findUniqueOrThrow({ where: { stripeSessionId: sid } });
+      expect(payment.status).toBe("PAID");
+      expect(payment.amount).toBe(0);
+    });
+
+    it("a checkout that says no payment is required but has a price on it grants nothing", async () => {
+      const { handleStripeEvent } = await import("@/lib/billing/stripe");
+      const u = await makeUser();
+      const sid = uid("cs");
+      await handleStripeEvent(ev("checkout.session.completed", session(u, sid, { payment_status: "no_payment_required", amount_total: 2900 })), deps(null));
+      await handleStripeEvent(
+        ev("checkout.session.completed", session(u, uid("cs"), { payment_status: "no_payment_required", amount_total: undefined })),
+        deps(null),
+      );
+      expect(await credits(u)).toBe(3);
+      expect(await u.prisma.payment.count({ where: { userId: u.id } })).toBe(0);
+    });
+
     it("a refund updates the payment, and a repeated paid event does not turn it back into paid", async () => {
       const { handleStripeEvent } = await import("@/lib/billing/stripe");
       const u = await makeUser();

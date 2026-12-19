@@ -138,7 +138,10 @@ const isUniqueViolation = (err: unknown): boolean => (err as { code?: string } |
  * events for the same payment arrive together the database lets only one of them in, and the other changes nothing.
  */
 async function grantPackCredits(s: Stripe.Checkout.Session, userId: string): Promise<number | null> {
-  const credits = s.mode === "payment" && s.payment_status === "paid" ? creditsForSession(s.metadata) : null;
+  // "paid" is money received. "no_payment_required" with a total of exactly 0 is a pack bought with a 100%-off code, which the owner
+  // made on purpose, so it grants the credits like any other. Any other total with that status is not a purchase and grants nothing.
+  const settled = s.payment_status === "paid" || (s.payment_status === "no_payment_required" && s.amount_total === 0);
+  const credits = s.mode === "payment" && settled ? creditsForSession(s.metadata) : null;
   if (credits === null) return null;
   const reason = `PURCHASE:${s.id}`;
   if (await prisma.creditLedger.findFirst({ where: { reason } })) return credits;
@@ -284,7 +287,7 @@ export async function handleStripeEvent(event: Stripe.Event, deps: StripeDeps = 
       if (!userId) return;
       if (s.mode === "payment") {
         const granted = await grantPackCredits(s, userId);
-        // paid now, or promised for later (a bank transfer that has not arrived); a free checkout has no payment to list
+        // paid now (a 100%-off code counts, shown with no price), or promised for later (a bank transfer that has not arrived)
         if (granted !== null) await recordPayment(s, userId, "PAID", deps);
         else if (s.payment_status === "unpaid") await recordPayment(s, userId, "PENDING", deps);
       } else if (s.mode === "subscription" && s.metadata?.plan) {

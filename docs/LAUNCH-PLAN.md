@@ -67,7 +67,7 @@ Set `LEGAL_ENTITY` (registered name), `LEGAL_ADDRESS` (a postal address, not a P
 1. Buy a domain (check the **FlagBid** name first: EUIPO TMview and your national trademark office).
 2. Vercel → Project → Settings → Domains → add `yourdomain.com` and `www.yourdomain.com`; follow the DNS records it shows (an `A` record and a `CNAME`). Make `www` redirect to the bare domain (or the reverse) in the same screen.
 3. SSL is automatic. HSTS is already sent by the app.
-4. Set `NEXT_PUBLIC_APP_URL=https://yourdomain.com` and redeploy. Then update the same address in: Supabase *Site URL / Redirect URLs*, Google OAuth *authorised redirect URI*, the Stripe webhook URL (step 5).
+4. Set `NEXT_PUBLIC_APP_URL=https://yourdomain.com` and redeploy. Then update the same address in: Supabase *Site URL / Redirect URLs*, Google OAuth *authorised redirect URI*, the Stripe webhook URL (step 5). **In Stripe, edit the URL of the existing webhook endpoint; do not add a second one** (a new endpoint has its own signing secret and the app knows only one, so payments would arrive without credits). Once the domain is live, the `*.vercel.app` address is sent with `noindex` automatically.
 5. Test: `curl -I https://yourdomain.com` shows `strict-transport-security`; <https://www.ssllabs.com/ssltest/> should grade A.
 
 ---
