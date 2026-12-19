@@ -4,11 +4,11 @@
  * every one of these afterwards; this only picks the starting point so a report is not built on US defaults for someone abroad.
  */
 import type { BuyerType, ExitStrategy } from "@/lib/domain/schemas";
-import { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
+import { DEFAULT_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
 import { normalizeCountry } from "@/lib/geo/countries";
 
-/** What a rebuilt car sells for next to an undamaged one: 70% for a resale in the US (a branded-title discount), 100% for an export. See build.ts. */
-export { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS };
+/** What a rebuilt car sells for next to an undamaged one starts at 100%, for a US resale and an export alike. See build.ts. */
+export { DEFAULT_REBUILT_FACTOR_BPS };
 export const BROKER_FEE_MAX = 5000;
 
 /** An export to any country: one with a profile in the database (the seeded five or a buyer's estimated one) is found by its ISO code. */
@@ -44,7 +44,7 @@ export function deriveSettings(a: SetupAnswers, profiles: readonly { id: string;
       exitStrategy: "RETAIL_REBUILT",
       exportProfileId: null,
       vatRecoverable: false,
-      rebuiltFactorBps: US_REBUILT_FACTOR_BPS,
+      rebuiltFactorBps: DEFAULT_REBUILT_FACTOR_BPS,
       homeZip: a.resale.homeZip,
       ...buyer,
     };
@@ -56,7 +56,7 @@ export function deriveSettings(a: SetupAnswers, profiles: readonly { id: string;
     exitStrategy: "EXPORT",
     exportProfileId: profile.id,
     vatRecoverable: a.hasVatNumber,
-    rebuiltFactorBps: EXPORT_REBUILT_FACTOR_BPS,
+    rebuiltFactorBps: DEFAULT_REBUILT_FACTOR_BPS,
     ...buyer,
   };
 }

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 
 import { CostWaterfall } from "@/components/report/charts";
 import { DealSummary } from "@/components/report/deal-card";
-import { MoneyInput, SliderRow } from "@/components/report/what-if-panel";
+import { MoneyInput, RebuiltValueField, SliderRow } from "@/components/report/what-if-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -267,16 +267,16 @@ export function CalculatorClient({
               format={(v) => formatUsd(v)}
               onChange={set("targetProfitMin")}
             />
-            <SliderRow
+            <RebuiltValueField
               label={t("report.rebuiltValue")}
               value={a.rebuiltFactorBps}
-              min={5000}
-              max={10000}
-              step={100}
-              format={(v) => formatBps(v, 0)}
               onChange={set("rebuiltFactorBps")}
+              hint={
+                <p className="text-muted-foreground text-xs leading-snug">
+                  {a.exitStrategy === "EXPORT" ? t("report.rebuiltExportHint") : t("report.rebuiltUsHint")}
+                </p>
+              }
             />
-            {a.exitStrategy === "EXPORT" && <p className="text-muted-foreground -mt-2 text-xs leading-snug">{t("report.rebuiltExportHint")}</p>}
             <Separator />
             <SliderRow
               label={t("report.transport")}

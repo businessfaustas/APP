@@ -59,7 +59,8 @@ function base(frame: boolean): AnalysisBase {
 }
 
 describe("the buyer dismissing a suspected frame damage", () => {
-  const a = assumptionsFromSettings(DEFAULT_SETTINGS);
+  // the reference case was worked out by hand with a repaired rebuilt car selling at 70% of clean; the app now starts at 100%
+  const a = { ...assumptionsFromSettings(DEFAULT_SETTINGS), rebuiltFactorBps: 7000 };
 
   it("is off by default, so nothing changes for anyone who never touches it", () => {
     expect(a.frameDismissed).toBe(false);

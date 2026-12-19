@@ -122,7 +122,7 @@ export const DEFAULT_SETTINGS: SettingsLike = {
   paintMaterialsPerHour: 40,
   partsSourcePreference: "AFTERMARKET",
   partsDiscountBps: 0,
-  rebuiltFactorBps: 7000,
+  rebuiltFactorBps: 10_000,
   targetProfitBps: 1500,
   targetProfitMin: 2500,
   transportCentsPerMile: 150,
@@ -142,23 +142,15 @@ export const DEFAULT_SETTINGS: SettingsLike = {
 };
 
 /**
- * What a repaired car sells for next to an undamaged one is a starting point, not a rule: 100% for an export, because buyers in
- * Lithuania (first of all) pay the same for a repaired car as for any other of its age and mileage, and 70% for a resale in the
- * US, where a rebuilt title is discounted. Either can be changed in the settings and under What if?.
+ * What a repaired car sells for next to an undamaged one starts at 100% of the clean value, for every resale strategy and every
+ * country, so the figure on a report is the market value unless the buyer deliberately lowers it: the report, the calculator and
+ * the settings keep the percentage locked behind a "Change value percentage" button.
  */
-export const EXPORT_REBUILT_FACTOR_BPS = 10_000;
-export const US_REBUILT_FACTOR_BPS = 7000;
+export const DEFAULT_REBUILT_FACTOR_BPS = 10_000;
 
-/**
- * The same assumptions with another resale strategy. A share that is still the other strategy's starting point follows the switch
- * (70% to 100% on the way to an export, back on the way out); one the buyer chose themselves is kept.
- */
+/** The same assumptions with another resale strategy. The rebuilt-title percentage is the same for both, so it does not move. */
 export function withExitStrategy(a: Assumptions, exitStrategy: ExitStrategy): Assumptions {
-  if (a.exitStrategy === exitStrategy) return a;
-  let rebuiltFactorBps = a.rebuiltFactorBps;
-  if (exitStrategy === "EXPORT" && rebuiltFactorBps === US_REBUILT_FACTOR_BPS) rebuiltFactorBps = EXPORT_REBUILT_FACTOR_BPS;
-  if (exitStrategy === "RETAIL_REBUILT" && rebuiltFactorBps === EXPORT_REBUILT_FACTOR_BPS) rebuiltFactorBps = US_REBUILT_FACTOR_BPS;
-  return { ...a, exitStrategy, rebuiltFactorBps };
+  return a.exitStrategy === exitStrategy ? a : { ...a, exitStrategy };
 }
 
 export function assumptionsFromSettings(s: SettingsLike): Assumptions {

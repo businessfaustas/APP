@@ -12,7 +12,7 @@ test("the landing page and sign-in are in Lithuanian, and the switcher goes back
   await open(page, "/");
   await expect(page.locator("html")).toHaveAttribute("lang", "lt");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(lt.landing.heroTitle);
-  await expect(page.getByRole("main").locator("#sample")).toContainText("$3,100"); // inside main: while the page streams, a hidden copy can exist for a moment
+  await expect(page.getByRole("main").locator("#sample")).toContainText("$7,950"); // inside main: while the page streams, a hidden copy can exist for a moment
   await expect(page.getByTestId("verdict-badge").first()).toHaveText(lt.domain.verdict.GO);
 
   await page.getByRole("button", { name: "en", exact: true }).first().click();
@@ -34,7 +34,7 @@ test("a demo report reads in Lithuanian with the same numbers", async ({ page })
   await expect(page.getByTestId("deal-card")).toBeVisible({ timeout: 45_000 });
 
   await expect(dealVerdict(page)).toHaveText(lt.domain.verdict.GO);
-  await expect(page.getByTestId("max-bid")).toHaveText("$3,100");
+  await expect(page.getByTestId("max-bid")).toHaveText("$7,950");
   await expect(page.getByTestId("deal-card")).toContainText(lt.report.doNotBidAbove);
   await expect(page.getByTestId("deal-card").getByRole("list", { name: lt.report.whyVerdict })).toBeVisible();
   await expect(page.getByTestId("money-card")).toContainText(lt.report.purchase);

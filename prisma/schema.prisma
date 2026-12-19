@@ -151,7 +151,7 @@ model UserSettings {
   paintMaterialsPerHour  Int          @default(40)
   partsSourcePreference  PartSource   @default(AFTERMARKET)
   partsDiscountBps       Int          @default(0)
-  rebuiltFactorBps       Int          @default(7000)
+  rebuiltFactorBps       Int          @default(10000)
   listToSaleBps          Int          @default(9600)
   targetProfitBps        Int          @default(1500)
   targetProfitMin        Int          @default(2500)

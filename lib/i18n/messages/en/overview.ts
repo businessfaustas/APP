@@ -188,7 +188,7 @@ export const overview = {
     },
     rebuilt: {
       title: "Rebuilt title",
-      body: "A salvage car that was repaired and passed an inspection, so it can be registered again. In the US buyers pay less for it; for an export the app always uses the same price as an undamaged car (100%). For a resale in the US you can change the share under What if?.",
+      body: "A salvage car that was repaired and passed an inspection, so it can be registered again. In the US buyers often pay less for it. The app starts at the same price as an undamaged car (100%) for every sale; to lower it, press “Change value percentage” under What if?.",
       alias: "In Lithuanian: rebuilt dokumentas",
       here: "assumed {pct} of the clean-title value",
     },

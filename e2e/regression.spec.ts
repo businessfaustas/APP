@@ -28,11 +28,11 @@ test.describe("@regression", () => {
     await anon.close();
   });
 
-  test("the Audi reference numbers do not move", async ({ page }) => {
+  test("the Audi sample numbers do not move", async ({ page }) => {
     await signInAsDemo(page);
     await analyze(page, LOTS.audi);
-    await expect(page.getByTestId("max-bid")).toHaveText("$3,100");
-    await expect(page.getByTestId("deal-card")).toContainText("73");
+    await expect(page.getByTestId("max-bid")).toHaveText("$7,950");
+    await expect(page.getByTestId("deal-card")).toContainText("68");
   });
 
   test("a signed-in user opening someone else's report id gets a 404, not a crash", async ({ page }) => {

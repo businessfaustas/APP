@@ -6,11 +6,11 @@ test.beforeEach(async ({ page }) => {
   await signInAsDemo(page);
 });
 
-test("Audi A3 reference lot: GO with a $3,100 max bid", async ({ page }) => {
+test("Audi A3 sample lot: GO with a $7,950 max bid at the default 100% rebuilt-title value", async ({ page }) => {
   await analyze(page, LOTS.audi);
   await expect(page.getByTestId("report-title")).toContainText(/audi a3/i);
   await expect(dealVerdict(page)).toHaveText(/GO/);
-  await expect(page.getByTestId("max-bid")).toHaveText("$3,100");
+  await expect(page.getByTestId("max-bid")).toHaveText("$7,950");
   await expect(page.getByTestId("risk-flags")).toContainText("Missing key photos");
   await expect(page.getByTestId("disclaimer").first()).toBeVisible();
 });
@@ -24,7 +24,7 @@ test("a VIN shows the decoded car first, then runs the full report", async ({ pa
   await page.getByRole("button", { name: "Analyze", exact: true }).click();
   await expectNavigation(page, /\/app\/analyses\/[^/]+$/);
   await expect(page.getByTestId("deal-card")).toBeVisible({ timeout: 45_000 });
-  await expect(page.getByTestId("max-bid")).toHaveText("$3,100");
+  await expect(page.getByTestId("max-bid")).toHaveText("$7,950");
 });
 
 test("a VIN nobody knows asks only for the damage and keeps the VIN", async ({ page }) => {
@@ -38,10 +38,10 @@ test("a VIN nobody knows asks only for the damage and keeps the VIN", async ({ p
 test("the Audi overview charts the reference numbers and links to the damage tab", async ({ page }) => {
   await analyze(page, LOTS.audi);
   const money = page.getByTestId("money-card");
-  await expect(money).toContainText("$12,390");
+  await expect(money).toContainText("$17,700");
   await expect(money).toContainText("$4,865");
-  await expect(money).toContainText("$2,518");
-  await expect(page.getByTestId("scenario-card")).toContainText("$4,379");
+  await expect(money).toContainText("$2,662");
+  await expect(page.getByTestId("scenario-card")).toContainText("$4,846");
   // a second calculation re-works every total; all of its checks pass for the reference case
   const audit = page.getByTestId("numbers-check");
   await expect(audit).toHaveAttribute("data-ok", "true");
@@ -92,8 +92,16 @@ test("admin setup lists every API and the database check passes", async ({ page 
   await expect(main.getByTestId("integration-database").getByRole("status")).toHaveText("Connected.");
 });
 
-test("raising the labor rate to $100/h recalculates to BE CAUTIOUS at $2,375", async ({ page }) => {
+test("the 70% reference case: lowering the rebuilt-title value to 70% gives $3,100, and then $100/h labor gives BE CAUTIOUS at $2,375", async ({ page }) => {
   await analyze(page, LOTS.audi);
+  // the value starts at 100% and is locked there until the buyer asks to change it
+  await expect(page.getByTestId("rebuilt-share-value")).toHaveText("100%");
+  await page.getByTestId("rebuilt-share-change").click();
+  const share = page.getByTestId("rebuilt-share").getByRole("slider");
+  await share.focus();
+  for (let i = 0; i < 30; i++) await share.press("ArrowLeft"); // 1% per press: 100% down to 70%
+  await expect(page.getByTestId("rebuilt-share-value")).toHaveText("70%");
+  await expect(page.getByTestId("max-bid")).toHaveText("$3,100");
   const slider = page.getByTestId("labor-rate").getByRole("slider");
   await slider.focus();
   // $70/h default, $5 steps.
@@ -101,6 +109,27 @@ test("raising the labor rate to $100/h recalculates to BE CAUTIOUS at $2,375", a
   await expect(page.getByTestId("labor-rate-value")).toHaveText("$100/h");
   await expect(page.getByTestId("max-bid")).toHaveText("$2,375");
   await expect(dealVerdict(page)).toHaveText(/BE CAUTIOUS/);
+});
+
+test("the rebuilt-title value starts locked at 100%, opens with a button, and goes back to 100% with another", async ({ page }) => {
+  await analyze(page, LOTS.audi);
+  await expect(page.getByTestId("rebuilt-share-locked")).toBeVisible();
+  await expect(page.getByTestId("rebuilt-share-value")).toHaveText("100%");
+  await expect(page.getByTestId("rebuilt-share").getByRole("slider")).toHaveCount(0); // nothing to drag by accident
+  const before = await page.getByTestId("max-bid").textContent();
+
+  await page.getByTestId("rebuilt-share-change").click();
+  await expect(page.getByTestId("rebuilt-share-locked")).toHaveCount(0);
+  const slider = page.getByTestId("rebuilt-share").getByRole("slider");
+  await slider.focus();
+  for (let i = 0; i < 20; i++) await slider.press("ArrowLeft");
+  await expect(page.getByTestId("rebuilt-share-value")).toHaveText("80%");
+  await expect(page.getByTestId("max-bid")).not.toHaveText(before!);
+
+  await page.getByTestId("rebuilt-share-reset").click(); // "Back to 100%"
+  await expect(page.getByTestId("rebuilt-share-locked")).toBeVisible();
+  await expect(page.getByTestId("rebuilt-share-value")).toHaveText("100%");
+  await expect(page.getByTestId("max-bid")).toHaveText(before!);
 });
 
 test("a suspected frame damage can be ruled out, and the report follows", async ({ page }) => {

@@ -5,7 +5,7 @@ import { open } from "./helpers";
 test("landing page shows the live sample report and pricing", async ({ page }) => {
   await open(page, "/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Know your max bid before you bid.");
-  await expect(page.locator("#sample")).toContainText("$3,100");
+  await expect(page.locator("#sample")).toContainText("$7,950");
   await expect(page.locator("#pricing")).toContainText("€17");
   await expect(page.locator("#pricing")).toContainText("€29");
   await expect(page.locator("#pricing")).toContainText("€199");
@@ -41,7 +41,7 @@ test("the card beside the headline shows each car's own lot: the name, bid limit
   const bids = texts.map((t) => /\$[\d,]+/.exec(t)?.[0]);
   expect(new Set(bids).size, `a different bid limit for each car: ${bids.join(" ")}`).toBe(3);
   expect(texts[0]).toContain("2019 Audi A3");
-  expect(texts[0]).toContain("$3,100");
+  expect(texts[0]).toContain("$7,950");
   expect(texts.join(" ")).toContain("Audi RS6 Avant");
   expect(texts.join(" ")).toContain("Tesla Model 3");
   expect(seen.has("/cars/coupe.webp"), "the low-resolution yellow coupe is gone").toBe(false);

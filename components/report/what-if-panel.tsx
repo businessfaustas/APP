@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Disclosure, SegmentedControl } from "@/components/ui/misc";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import type { Assumptions } from "@/lib/calc/build";
+import { DEFAULT_REBUILT_FACTOR_BPS, type Assumptions } from "@/lib/calc/build";
 import { useT } from "@/lib/i18n/client";
 import { cn, formatUsd } from "@/lib/utils";
 
@@ -108,6 +108,67 @@ export function MoneyInput({
 }
 
 const pct = (bps: number) => `${(bps / 100).toFixed(bps % 100 === 0 ? 0 : 1)}%`;
+
+/**
+ * The rebuilt-title percentage (what a repaired car sells for next to the clean market value). It starts at 100% and stays locked:
+ * the buyer presses "Change value percentage" to move it, and "Back to 100%" puts it back and locks it again. A value that is not
+ * 100% (one the buyer chose before) shows its slider straight away, so nothing is hidden. `editor` replaces the slider where
+ * another kind of input is wanted (the settings page).
+ */
+export function RebuiltValueField({
+  label,
+  value,
+  onChange,
+  hint,
+  editor,
+  testId = "rebuilt-share",
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  hint?: React.ReactNode;
+  editor?: React.ReactNode;
+  testId?: string;
+}) {
+  const t = useT();
+  const [opened, setOpened] = useState(false);
+  const atDefault = value === DEFAULT_REBUILT_FACTOR_BPS;
+  if (atDefault && !opened) {
+    return (
+      <div className="space-y-2" data-testid={`${testId}-locked`}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground text-xs">{label}</span>
+          <span className="num text-sm font-medium" data-testid={`${testId}-value`}>
+            {pct(value)}
+          </span>
+        </div>
+        <p className="text-muted-foreground text-xs leading-snug">{t("report.rebuiltLocked")}</p>
+        {hint}
+        <Button type="button" size="sm" variant="outline" onClick={() => setOpened(true)} data-testid={`${testId}-change`}>
+          <SlidersHorizontalIcon /> {t("report.rebuiltChange")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      {editor ?? <SliderRow label={label} value={value} min={5000} max={10000} step={100} format={pct} onChange={onChange} testId={testId} />}
+      {hint}
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        onClick={() => {
+          onChange(DEFAULT_REBUILT_FACTOR_BPS);
+          setOpened(false);
+        }}
+        data-testid={`${testId}-reset`}
+      >
+        <RotateCcwIcon /> {atDefault ? t("report.rebuiltKeep") : t("report.rebuiltReset")}
+      </Button>
+    </div>
+  );
+}
 
 /** Max bid after the what-if changes, next to the one from the original analysis. */
 function LiveResult() {
@@ -270,21 +331,16 @@ export function WhatIfControls({ compact = false, actions = true }: { compact?: 
             onChange={set("targetProfitMin")}
             testId="profit-min"
           />
-          <SliderRow
+          <RebuiltValueField
             label={t("report.rebuiltValue")}
             value={a.rebuiltFactorBps}
-            min={5000}
-            max={10000}
-            step={100}
-            format={pct}
             onChange={set("rebuiltFactorBps")}
-            testId="rebuilt-share"
+            hint={
+              <p className="text-muted-foreground text-xs leading-snug" data-testid={a.exitStrategy === "EXPORT" ? "rebuilt-export-hint" : "rebuilt-us-hint"}>
+                {a.exitStrategy === "EXPORT" ? t("report.rebuiltExportHint") : t("report.rebuiltUsHint")}
+              </p>
+            }
           />
-          {a.exitStrategy === "EXPORT" && (
-            <p className="text-muted-foreground -mt-2 text-xs leading-snug" data-testid="rebuilt-export-hint">
-              {t("report.rebuiltExportHint")}
-            </p>
-          )}
           <MoneyInput
             label={t("report.mvOverride")}
             value={a.mvCleanOverride}

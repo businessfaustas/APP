@@ -89,7 +89,7 @@ describe.skipIf(!dbUp)("pricing a report for a country", () => {
   it("keeps the saved market when no country is given", async () => {
     const { res, body } = await start(VIN, {});
     expect(res.status).toBe(201);
-    expect(await snapshotOf(body.id!)).toMatchObject({ exitStrategy: "RETAIL_REBUILT", exportProfileId: null, rebuiltFactorBps: 7000 });
+    expect(await snapshotOf(body.id!)).toMatchObject({ exitStrategy: "RETAIL_REBUILT", exportProfileId: null, rebuiltFactorBps: 10_000 });
   });
 
   it("prices one report for Lithuania without changing the saved settings", async () => {

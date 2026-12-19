@@ -29,14 +29,19 @@ test("the one-time setup turns three answers into export settings", async ({ pag
     expect(settings).toMatchObject({ exitStrategy: "EXPORT", vatRecoverable: true, buyerType: "PUBLIC_VIA_BROKER", brokerFee: 450, rebuiltFactorBps: 10000 });
     expect(settings.exportProfileId).toBeTruthy();
 
-    // an export prices a repaired car like any other, so the share starts at 100%, in the settings and in What if?, and can be lowered
+    // the share starts at 100% in the settings and in What if?, locked until the buyer presses "Change value percentage"
     await open(page, "/app/settings");
+    await expect(page.getByTestId("settings-rebuilt-value").first()).toHaveText("100%");
+    await expect(page.locator("#s-rb")).toHaveCount(0);
+    await page.getByTestId("settings-rebuilt-change").first().click();
     await expect(page.locator("#s-rb").first()).toBeEnabled();
     await expect(page.locator("#s-rb").first()).toHaveValue("100");
     await analyze(page, LOTS.audi);
     const share = page.getByTestId("rebuilt-share");
     await expect(page.getByTestId("rebuilt-share-value")).toHaveText("100%", { timeout: 15_000 });
     await expect(page.getByTestId("rebuilt-export-hint")).toBeVisible();
+    await expect(share.getByRole("slider")).toHaveCount(0); // locked
+    await page.getByTestId("rebuilt-share-change").click();
     await share.getByRole("slider").focus();
     for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowLeft");
     await expect(page.getByTestId("rebuilt-share-value")).toHaveText("90%");

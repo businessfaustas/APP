@@ -38,7 +38,7 @@ describe("prompt injection", () => {
 
   it("the max bid comes from calculation code: the reference lot is unchanged no matter what text is attached", () => {
     const { calc } = runDemoFixtureOffline("audi-a3", new Date("2026-10-01T12:00:00Z"));
-    expect(calc.maxBid).toBe(3100);
+    expect(calc.maxBid).toBe(7950);
     expect(calc.verdict).toBe("GO");
   });
 

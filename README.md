@@ -35,13 +35,13 @@ pnpm dev                      # http://localhost:3000
 
 Open <http://localhost:3000>, click **Analyze a lot**, then **Continue as demo user**, and pick a demo lot:
 
-| Demo lot                                            | Expected result                                                                    |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| 2019 Audi A3, front end (`copart.com/lot/90000001`) | **GO**, max bid **$3,100**, comfort $2,375, break-even $5,500 (the reference case) |
-| 2021 Toyota Camry, flood (IAAI)                     | BE CAUTIOUS                                                                        |
-| 2020 Ford F-150, rear end (Bid.cars)                | GO                                                                                 |
-| 2022 Tesla Model 3, side impact                     | BE CAUTIOUS (EV battery, frame, airbags)                                           |
-| 2017 Honda Civic, certificate of destruction        | WALK AWAY (hard stop)                                                              |
+| Demo lot                                            | Expected result                                                                                                                                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2019 Audi A3, front end (`copart.com/lot/90000001`) | **GO**, max bid **$7,950**, comfort $6,975, break-even $10,425 at the default 100% rebuilt-title value (at 70%, the figures of the original specification: $3,100 / $2,375 / $5,500) |
+| 2021 Toyota Camry, flood (IAAI)                     | BE CAUTIOUS                                                                                                                                                                          |
+| 2020 Ford F-150, rear end (Bid.cars)                | GO                                                                                                                                                                                   |
+| 2022 Tesla Model 3, side impact                     | BE CAUTIOUS (EV battery, frame, airbags)                                                                                                                                             |
+| 2017 Honda Civic, certificate of destruction        | WALK AWAY (hard stop)                                                                                                                                                                |
 
 You can also paste any real listing text. Without keys, the heuristic extractor reads it and the fallbacks below fill in the rest.
 

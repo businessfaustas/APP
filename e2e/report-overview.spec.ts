@@ -10,17 +10,17 @@ test("the Overview explains the verdict: checks, score, bid chart and the car's 
   await analyze(page, LOTS.audi);
 
   await expect(page.getByTestId("hero-photo")).toBeVisible();
-  await expect(page.getByTestId("profit-tile")).toContainText("$2,518");
+  await expect(page.getByTestId("profit-tile")).toContainText("$2,662");
 
   await expect(page.getByTestId("why-card")).toContainText("9 checks, all clear");
-  await expect(page.getByTestId("score-built")).toContainText("How the score of 73 was built");
+  await expect(page.getByTestId("score-built")).toContainText("How the score of 68 was built");
 
   const chart = page.getByTestId("bid-chart");
   await expect(chart).toBeVisible();
   // Before anything is touched the readout is at the max bid and shows the reference numbers.
-  await expect(chart).toContainText("Win at $3,100");
-  await expect(chart).toContainText("$4,379");
-  await expect(chart).toContainText("$2,518");
+  await expect(chart).toContainText("Win at $7,950");
+  await expect(chart).toContainText("$4,846");
+  await expect(chart).toContainText("$2,662");
 
   // The market tile shows the ads the price is based on, each with a way to open it.
   await expect(page.getByTestId("market-tile")).toContainText("Same car, clean title");
@@ -35,9 +35,9 @@ test("moving over the bid chart changes the bid the readout is for", async ({ pa
   const svg = chart.locator("svg[role=img]");
   const box = await svg.boundingBox();
   expect(box).not.toBeNull();
-  // Near the left edge of the plot: a much lower bid than the $3,100 max.
+  // Near the left edge of the plot: a much lower bid than the $7,950 max.
   await page.mouse.move(box!.x + 80, box!.y + box!.height / 2);
-  await expect(chart).not.toContainText("Win at $3,100");
+  await expect(chart).not.toContainText("Win at $7,950");
   await expect(chart).toContainText(/Win at \$\d/);
 });
 

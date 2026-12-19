@@ -24,8 +24,8 @@ describe("the landing card's cars", () => {
       title: "2019 Audi A3",
       source: "Copart",
       verdict: "GO",
-      maxBid: 3100,
-      score: 73,
+      maxBid: 7950,
+      score: 68,
       repair: 4865,
     });
   });

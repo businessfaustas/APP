@@ -110,8 +110,8 @@ describe("checklist and narrative", () => {
     expect(a.checklist).toEqual(expect.arrayContaining([expect.stringMatching(/TX's rebuilt-title/), expect.stringMatching(/NICB/)]));
     const calc = runAnalysisCalc(a.base, assumptionsFromSettings(DEFAULT_SETTINGS));
     const text = templateNarrative({ calc, currentBid: 2100, flags: a.flags, checklist: a.checklist });
-    expect(text).toContain("do not bid above $3,100");
-    expect(text).toContain("$2,518");
+    expect(text).toContain("do not bid above $7,950");
+    expect(text).toContain("$2,662");
     expect(
       buildChecklist({
         flags: [],

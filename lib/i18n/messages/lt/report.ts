@@ -162,6 +162,12 @@ export const report: Pick<Messages, "report"> = {
     targetProfit: "Pelno tikslas (% perpardavimo vertės)",
     minProfit: "Minimalus pelnas",
     rebuiltValue: "Rebuilt dokumento vertė (× švaraus)",
+    rebuiltLocked: "Tokia pati kaip rinkos vertė su švariu dokumentu. Mažinkite tik tada, jei tikitės, kad suremontuotas automobilis bus parduotas pigiau.",
+    rebuiltChange: "Keisti vertės procentą",
+    rebuiltReset: "Grįžti į 100 %",
+    rebuiltKeep: "Palikti 100 %",
+    rebuiltUsHint:
+      "JAV automobilis su rebuilt dokumentu dažnai parduodamas pigiau nei su švariu. Jei parduodate ten, paspauskite „Keisti vertės procentą“ ir sumažinkite.",
     rebuiltExportHint:
       "Eksportui pradedama nuo 100 %: sutvarkytas automobilis parduodamas už tiek pat, kiek ir bet kuris kitas. Mažinkite tik tada, jei tikitės mažiau.",
     mvOverride: "Rinkos vertė su švariu dokumentu (tikėtina)",

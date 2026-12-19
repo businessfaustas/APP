@@ -16,7 +16,7 @@ test("Deal journal: a deal can be logged from an analysed auction, with the repo
   await select.selectOption(audi!);
 
   const forecast = page.getByTestId("journal-forecast");
-  await expect(forecast).toContainText("$3,100"); // the reference case's max bid
+  await expect(forecast).toContainText("$7,950"); // the sample lot's max bid
   await expect(page.getByLabel("Vehicle")).toHaveValue(/audi a3/i);
 
   const marker = `e2e-${Date.now()}`;

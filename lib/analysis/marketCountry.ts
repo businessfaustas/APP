@@ -3,7 +3,6 @@ import "server-only";
 import { EXPORT_COUNTRIES, normalizeCountry } from "@/lib/geo/countries";
 import { prisma } from "@/lib/db/prisma";
 import type { SettingsSnapshot } from "@/lib/settings";
-import { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
 
 /** The home market: US dealer prices, the car repaired and resold in America. */
 export const US_MARKET = "US";
@@ -35,8 +34,7 @@ export function applyMarketCountry(snapshot: SettingsSnapshot, country: string, 
       exitStrategy: "RETAIL_REBUILT",
       exportProfileId: null,
       vatRecoverable: false,
-      // a retail buyer's own share stays; one coming from an export starts at the US default
-      rebuiltFactorBps: snapshot.exitStrategy === "RETAIL_REBUILT" ? snapshot.rebuiltFactorBps : US_REBUILT_FACTOR_BPS,
+      // the rebuilt-title percentage is the buyer's own (100% unless they lowered it) whatever the country, so it is left alone
     };
   }
   const profile = profileForCountry(country, profiles, snapshot.exportProfileId);
@@ -47,8 +45,6 @@ export function applyMarketCountry(snapshot: SettingsSnapshot, country: string, 
     exportProfileId: profile.id,
     // the VAT number is the buyer's own: keep their answer when they already export, else the country's usual
     vatRecoverable: snapshot.exitStrategy === "EXPORT" ? snapshot.vatRecoverable : profile.vatRecoverableDefault,
-    // 100% to start with; a share the buyer already lowered for their exports stays
-    rebuiltFactorBps: snapshot.exitStrategy === "EXPORT" ? snapshot.rebuiltFactorBps : EXPORT_REBUILT_FACTOR_BPS,
   };
 }
 

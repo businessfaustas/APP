@@ -11,19 +11,21 @@ const ltOwn: MarketProfile = { id: "p-lt-own", countryCode: "LT", vatRecoverable
 const fr: MarketProfile = { id: "p-fr", countryCode: "FR", vatRecoverableDefault: true, ownerUserId: "u1" };
 
 describe("applyMarketCountry", () => {
-  it("prices a US resale buyer's report for Lithuania as an export at 100% rebuilt", () => {
+  it("prices a US resale buyer's report for Lithuania as an export, with the rebuilt-title percentage the buyer has", () => {
     const us = { ...base, exitStrategy: "RETAIL_REBUILT" as const, rebuiltFactorBps: 7000, vatRecoverable: false };
     const out = applyMarketCountry(us, "LT", [lt, fr]);
-    expect(out).toMatchObject({ exitStrategy: "EXPORT", exportProfileId: "p-lt", rebuiltFactorBps: 10_000, vatRecoverable: false });
+    expect(out).toMatchObject({ exitStrategy: "EXPORT", exportProfileId: "p-lt", rebuiltFactorBps: 7000, vatRecoverable: false });
     // everything else the buyer saved stays as it was
     expect(out?.laborRate).toBe(us.laborRate);
     expect(out?.homeZip).toBe("77002");
   });
 
-  it("starts an export at 100%, but keeps the share a buyer who already exports has chosen", () => {
+  it("starts at 100% and never changes the percentage when the country changes", () => {
+    expect(base.rebuiltFactorBps).toBe(10_000);
+    expect(applyMarketCountry(base, "FR", [fr])?.rebuiltFactorBps).toBe(10_000);
     const exporter = { ...base, exitStrategy: "EXPORT" as const, exportProfileId: "p-lt", rebuiltFactorBps: 9000 };
     expect(applyMarketCountry(exporter, "FR", [fr])?.rebuiltFactorBps).toBe(9000);
-    expect(applyMarketCountry({ ...base, exitStrategy: "RETAIL_REBUILT", rebuiltFactorBps: 6500 }, "FR", [fr])?.rebuiltFactorBps).toBe(10_000);
+    expect(applyMarketCountry({ ...base, exitStrategy: "RETAIL_REBUILT", rebuiltFactorBps: 6500 }, "FR", [fr])?.rebuiltFactorBps).toBe(6500);
   });
 
   it("uses the country's usual VAT answer for a buyer who did not export, and keeps the buyer's own answer for one who did", () => {
@@ -32,13 +34,13 @@ describe("applyMarketCountry", () => {
     expect(applyMarketCountry(exporter, "FR", [fr])?.vatRecoverable).toBe(false);
   });
 
-  it("switches an export buyer to the US market with the US defaults, but keeps a retail buyer's own rebuilt share", () => {
+  it("switches an export buyer to the US market without touching the rebuilt-title percentage", () => {
     const exporter = { ...base, exitStrategy: "EXPORT" as const, exportProfileId: "p-lt", vatRecoverable: true, rebuiltFactorBps: 10_000 };
     expect(applyMarketCountry(exporter, "US", [])).toMatchObject({
       exitStrategy: "RETAIL_REBUILT",
       exportProfileId: null,
       vatRecoverable: false,
-      rebuiltFactorBps: 7000,
+      rebuiltFactorBps: 10_000,
     });
     const retail = { ...base, exitStrategy: "RETAIL_REBUILT" as const, rebuiltFactorBps: 6500 };
     expect(applyMarketCountry(retail, "US", [])?.rebuiltFactorBps).toBe(6500);

@@ -97,7 +97,7 @@ describe.skipIf(!dbUp)("POST /api/setup", () => {
       vatRecoverable: false,
       homeZip: "60601",
       buyerType: "LICENSED_DEALER",
-      rebuiltFactorBps: 7000,
+      rebuiltFactorBps: 10000,
     });
   });
 

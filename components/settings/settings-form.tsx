@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { RebuiltValueField } from "@/components/report/what-if-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +26,6 @@ import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/misc";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { EXPORT_REBUILT_FACTOR_BPS, US_REBUILT_FACTOR_BPS } from "@/lib/calc/build";
 import { useT } from "@/lib/i18n/client";
 import { rich } from "@/lib/i18n/rich";
 
@@ -271,13 +271,26 @@ export function SettingsForm({
             onChange={num("targetProfitBps")}
           />
           <NumField id="s-tpm" label={t("settings.minProfit")} value={v.targetProfitMin} onChange={num("targetProfitMin")} />
-          <NumField
-            id="s-rb"
+          <RebuiltValueField
             label={t("settings.rebuilt")}
-            kind="bps"
-            hint={v.exitStrategy === "EXPORT" ? t("settings.rebuiltExport") : t("settings.ofClean")}
             value={v.rebuiltFactorBps}
             onChange={num("rebuiltFactorBps")}
+            testId="settings-rebuilt"
+            hint={
+              <p className="text-muted-foreground text-xs leading-snug">
+                {v.exitStrategy === "EXPORT" ? t("settings.rebuiltExport") : t("report.rebuiltUsHint")}
+              </p>
+            }
+            editor={
+              <NumField
+                id="s-rb"
+                label={t("settings.rebuilt")}
+                kind="bps"
+                hint={t("settings.ofClean")}
+                value={v.rebuiltFactorBps}
+                onChange={num("rebuiltFactorBps")}
+              />
+            }
           />
           <NumField
             id="s-lts"
@@ -331,19 +344,7 @@ export function SettingsForm({
             <SegmentedControl
               ariaLabel={t("settings.defaultExitAria")}
               value={v.exitStrategy}
-              // a share that is still the other strategy's starting point (70% US, 100% export) moves with the switch
-              onValueChange={(x) =>
-                setV((cur) => ({
-                  ...cur,
-                  exitStrategy: x,
-                  rebuiltFactorBps:
-                    x === "EXPORT" && cur.rebuiltFactorBps === US_REBUILT_FACTOR_BPS
-                      ? EXPORT_REBUILT_FACTOR_BPS
-                      : x === "RETAIL_REBUILT" && cur.rebuiltFactorBps === EXPORT_REBUILT_FACTOR_BPS
-                        ? US_REBUILT_FACTOR_BPS
-                        : cur.rebuiltFactorBps,
-                }))
-              }
+              onValueChange={(x) => setV((cur) => ({ ...cur, exitStrategy: x }))}
               options={[
                 { value: "RETAIL_REBUILT", label: t("settings.retail") },
                 { value: "EXPORT", label: t("settings.export") },

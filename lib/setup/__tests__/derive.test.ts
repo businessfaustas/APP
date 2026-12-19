@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BROKER_FEE_MAX, deriveSettings, EXPORT_REBUILT_FACTOR_BPS, OTHER_COUNTRY, suggestedResale, US_REBUILT_FACTOR_BPS } from "../derive";
+import { BROKER_FEE_MAX, deriveSettings, DEFAULT_REBUILT_FACTOR_BPS, OTHER_COUNTRY, suggestedResale } from "../derive";
 
 const profiles = [
   { id: "p-lt", countryCode: "LT" },
@@ -13,7 +13,7 @@ describe("the one-time setup", () => {
       exitStrategy: "EXPORT",
       exportProfileId: "p-lt",
       vatRecoverable: true,
-      rebuiltFactorBps: EXPORT_REBUILT_FACTOR_BPS,
+      rebuiltFactorBps: DEFAULT_REBUILT_FACTOR_BPS,
       buyerType: "PUBLIC_VIA_BROKER",
       brokerFee: 450,
     });
@@ -29,7 +29,7 @@ describe("the one-time setup", () => {
       exitStrategy: "RETAIL_REBUILT",
       exportProfileId: null,
       vatRecoverable: false,
-      rebuiltFactorBps: US_REBUILT_FACTOR_BPS,
+      rebuiltFactorBps: DEFAULT_REBUILT_FACTOR_BPS,
       homeZip: "60601",
       buyerType: "LICENSED_DEALER",
       brokerFee: 0,

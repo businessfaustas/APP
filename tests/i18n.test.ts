@@ -195,9 +195,9 @@ describe("generated analysis text", () => {
   it("writes the summary in Lithuanian from the stored numbers", () => {
     const { assembled, calc, listing } = runDemoFixtureOffline("audi-a3", NOW);
     const bullets = localizedSummary(lt, { calc, currentBid: listing.currentBid, flags: assembled.flags, checklist: assembled.checklist });
-    expect(bullets[0]).toBe("Verdiktas: PIRKTI — nestatykite daugiau nei $3,100 (dabartinis statymas $2,100).");
+    expect(bullets[0]).toBe("Verdiktas: PIRKTI — nestatykite daugiau nei $7,950 (dabartinis statymas $2,100).");
     expect(bullets.join(" ")).not.toMatch(/\{\w+\}/);
     const enBullets = localizedSummary(en, { calc, currentBid: listing.currentBid, flags: assembled.flags, checklist: assembled.checklist });
-    expect(enBullets[0]).toMatch(/^Verdict: GO — do not bid above \$3,100/);
+    expect(enBullets[0]).toMatch(/^Verdict: GO — do not bid above \$7,950/);
   });
 });

@@ -8,17 +8,17 @@ const NOW = new Date("2026-10-01T12:00:00Z");
 const run = (id: string) => runDemoFixtureOffline(id, NOW);
 
 describe("demo lots end to end (assemble → calculate)", () => {
-  it("Audi A3 reproduces the reference case exactly", () => {
+  it("Audi A3 gives the sample-report case at the default settings (100% rebuilt-title resale)", () => {
     const { assembled, calc } = run("audi-a3");
     const nonInfo = assembled.flags.filter((f) => f.level !== "INFO").map((f) => `${f.level}:${f.code}`);
     expect(nonInfo).toEqual(["MEDIUM:LOW_PHOTO_COVERAGE"]);
     expect(assembled.flags.map((f) => f.code)).toEqual(expect.arrayContaining(["ADAS_CALIBRATION_LIKELY", "PREMIUM_PARTS_COST", "FEE_TABLE_PLACEHOLDER"]));
-    expect(calc.maxBid).toBe(3100);
-    expect(calc.comfortBid).toBe(2375);
-    expect(calc.breakEvenBid).toBe(5500);
-    expect(calc.scenarios.expected.profitAtMaxBid).toBe(2518);
+    expect(calc.maxBid).toBe(7950);
+    expect(calc.comfortBid).toBe(6975);
+    expect(calc.breakEvenBid).toBe(10425);
+    expect(calc.scenarios.expected.profitAtMaxBid).toBe(2662);
     expect(calc.verdict).toBe("GO");
-    expect(calc.dealScore).toBe(73);
+    expect(calc.dealScore).toBe(68);
     expect(assembled.checklist[0]).toMatch(/under the front/);
   });
 

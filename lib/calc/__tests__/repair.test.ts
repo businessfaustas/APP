@@ -39,7 +39,7 @@ describe("aggregateRepair on the Audi demo fixture", () => {
     });
   });
 
-  it("buildCalc + calculate with default settings gives the reference result", () => {
+  it("buildCalc + calculate with the reference settings (70% rebuilt-title resale) gives the reference result", () => {
     const base: AnalysisBase = {
       lineItems: audi.repair.lineItems,
       baseContingencyBps: audi.repair.baseContingencyBps,
@@ -67,7 +67,8 @@ describe("aggregateRepair on the Audi demo fixture", () => {
       },
       extraFixedCosts: [],
     };
-    const a = assumptionsFromSettings(DEFAULT_SETTINGS);
+    // the reference case was worked out by hand with a repaired rebuilt car selling at 70% of clean; the app now starts at 100%
+    const a = { ...assumptionsFromSettings(DEFAULT_SETTINGS), rebuiltFactorBps: 7000 };
     const r = runAnalysisCalc(base, a);
     expect(r.maxBid).toBe(3100);
     expect(r.comfortBid).toBe(2375);

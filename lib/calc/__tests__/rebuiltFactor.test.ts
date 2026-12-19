@@ -3,15 +3,7 @@ import { describe, expect, it } from "vitest";
 import { applyAssumptionPatch } from "@/lib/analysis/overrides";
 import { findDemoFixtureById } from "@/lib/demo/fixtures";
 
-import {
-  assumptionsFromSettings,
-  DEFAULT_SETTINGS,
-  EXPORT_REBUILT_FACTOR_BPS,
-  US_REBUILT_FACTOR_BPS,
-  withExitStrategy,
-  runAnalysisCalc,
-  type AnalysisBase,
-} from "../build";
+import { assumptionsFromSettings, DEFAULT_SETTINGS, DEFAULT_REBUILT_FACTOR_BPS, withExitStrategy, runAnalysisCalc, type AnalysisBase } from "../build";
 import { placeholderFeeSchedule } from "../placeholderFees";
 
 const audi = findDemoFixtureById("audi-a3")!;
@@ -58,10 +50,11 @@ const exportBase: AnalysisBase = {
 describe("what a repaired car sells for next to an undamaged one", () => {
   const a = assumptionsFromSettings(DEFAULT_SETTINGS);
 
-  it("starts at 100% for an export and 70% for a resale in the US", () => {
-    expect(EXPORT_REBUILT_FACTOR_BPS).toBe(10_000);
-    expect(US_REBUILT_FACTOR_BPS).toBe(7000);
-    expect(a.rebuiltFactorBps).toBe(US_REBUILT_FACTOR_BPS);
+  it("starts at 100% of the clean market value, whichever way the car is resold", () => {
+    expect(DEFAULT_REBUILT_FACTOR_BPS).toBe(10_000);
+    expect(DEFAULT_SETTINGS.rebuiltFactorBps).toBe(10_000);
+    expect(a.rebuiltFactorBps).toBe(10_000);
+    expect(assumptionsFromSettings({ ...DEFAULT_SETTINGS, exitStrategy: "EXPORT" }).rebuiltFactorBps).toBe(10_000);
   });
 
   it("is whatever was saved, for an export too: it can be lowered in the settings, under What if? and in an older report", () => {
@@ -70,9 +63,9 @@ describe("what a repaired car sells for next to an undamaged one", () => {
     expect(applyAssumptionPatch(a, { rebuiltFactorBps: 6000 }).rebuiltFactorBps).toBe(6000);
   });
 
-  it("moves with the resale strategy while it is still the other one's starting point, and stays when the buyer chose it", () => {
+  it("stays where it is when the resale strategy changes: 100% for both, and a lowered one is kept", () => {
     expect(withExitStrategy(a, "EXPORT").rebuiltFactorBps).toBe(10_000);
-    expect(withExitStrategy({ ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 10_000 }, "RETAIL_REBUILT").rebuiltFactorBps).toBe(7000);
+    expect(withExitStrategy({ ...a, exitStrategy: "EXPORT" }, "RETAIL_REBUILT").rebuiltFactorBps).toBe(10_000);
     expect(withExitStrategy({ ...a, rebuiltFactorBps: 6500 }, "EXPORT").rebuiltFactorBps).toBe(6500);
     expect(withExitStrategy({ ...a, exitStrategy: "EXPORT", rebuiltFactorBps: 9000 }, "RETAIL_REBUILT").rebuiltFactorBps).toBe(9000);
     expect(withExitStrategy(a, "RETAIL_REBUILT")).toBe(a);
