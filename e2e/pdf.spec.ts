@@ -1,7 +1,9 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { resetDemoRateLimit } from "./db";
 import { analyze, LOTS, signInAsDemo } from "./helpers";
 
 const ENDED_BMW = `2016 BMW 228 XI SULEV
@@ -20,6 +22,9 @@ Color: Blue
 Has key: Yes
 Engine type: 2.0L 4
 Transmission: Automatic`;
+
+// the shared demo account may analyse 30 lots an hour and the files before this one have used most of them
+test.beforeAll(resetDemoRateLimit);
 
 async function download(page: Page) {
   const id = new URL(page.url()).pathname.split("/").pop()!;
@@ -67,7 +72,7 @@ function textOf(pdf: Buffer): string | null {
   }
 }
 
-test("PDF: the choices on screen, saved or not, are the ones in the PDF", async ({ page }) => {
+test("PDF: the choices on screen, saved or not, are the ones in the PDF", async ({ page, playwright, baseURL }) => {
   await signInAsDemo(page);
   await analyze(page, LOTS.audi);
   const id = new URL(page.url()).pathname.split("/").pop()!;
@@ -87,15 +92,19 @@ test("PDF: the choices on screen, saved or not, are the ones in the PDF", async 
   const saved = await page.request.get(`/api/analyses/${id}/pdf`);
   const savedText = textOf(await saved.body());
   if (savedText) expect(savedText).toContain("Resale basis: clean-title market value $17,700 x 100% rebuilt-title value = $17,700 expected resale.");
-});
 
-test("PDF: the Download PDF button sends what is on screen", async ({ page }) => {
-  await signInAsDemo(page);
-  await analyze(page, LOTS.audi);
+  // a live-state request must be the owner's and well formed
+  const anonymous = await playwright.request.newContext({ baseURL });
+  expect((await anonymous.post(`/api/analyses/${id}/pdf`, { data: { assumptions: {}, lineItems: null } })).status()).toBe(401);
+  await anonymous.dispose();
+  expect((await page.request.post(`/api/analyses/does-not-exist/pdf`, { data: { assumptions: {}, lineItems: null } })).status()).toBe(404);
+  expect((await page.request.post(`/api/analyses/${id}/pdf`, { data: { assumptions: { laborRate: -5 }, lineItems: null } })).status()).toBe(400);
+  expect((await page.request.post(`/api/analyses/${id}/pdf`, { data: "not json", headers: { "content-type": "text/plain" } })).status()).toBe(400);
+
+  // the Download PDF button sends what is on screen: a clean market value typed but not saved
   await page.getByLabel("Clean market value override (expected)").fill("20000");
   await page.getByLabel("Clean market value override (expected)").blur();
   await expect(page.getByTestId("max-bid")).not.toHaveText("$7,950"); // the page recalculated; nothing is saved yet
-
   await page.getByRole("button", { name: "More actions" }).click();
   const [request, download] = await Promise.all([
     page.waitForRequest((r) => r.method() === "POST" && /\/api\/analyses\/[^/]+\/pdf$/.test(r.url())),
@@ -108,21 +117,8 @@ test("PDF: the Download PDF button sends what is on screen", async ({ page }) =>
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
   const path = await download.path();
   expect(path).toBeTruthy();
-  const { readFileSync } = await import("node:fs");
   const bytes = readFileSync(path!);
   expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
   const text = textOf(bytes);
   if (text) expect(text).toContain("Resale basis: clean-title market value $20,000 (set by you) x 100% rebuilt-title value = $20,000 expected resale.");
-});
-
-test("PDF: a live-state request must be the owner's and well formed", async ({ page, playwright, baseURL }) => {
-  await signInAsDemo(page);
-  await analyze(page, LOTS.audi);
-  const id = new URL(page.url()).pathname.split("/").pop()!;
-  const anonymous = await playwright.request.newContext({ baseURL });
-  expect((await anonymous.post(`/api/analyses/${id}/pdf`, { data: { assumptions: {}, lineItems: null } })).status()).toBe(401);
-  await anonymous.dispose();
-  expect((await page.request.post(`/api/analyses/does-not-exist/pdf`, { data: { assumptions: {}, lineItems: null } })).status()).toBe(404);
-  expect((await page.request.post(`/api/analyses/${id}/pdf`, { data: { assumptions: { laborRate: -5 }, lineItems: null } })).status()).toBe(400);
-  expect((await page.request.post(`/api/analyses/${id}/pdf`, { data: "not json", headers: { "content-type": "text/plain" } })).status()).toBe(400);
 });
