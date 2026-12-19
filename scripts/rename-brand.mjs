@@ -49,5 +49,5 @@ for (const file of files) {
 }
 console.log(`\nRenamed ${from} → ${to} in ${changed} file(s).`);
 console.log(
-  "Next: new logo artwork (components/brand-art.ts, app/icon.svg), pnpm extension:build, pnpm typecheck && pnpm lint && pnpm test, and update the Vercel project name or domain if you want the URL to match.",
+  "Next: new logo artwork (components/brand-art.ts, app/icon.svg, then `node scripts/make-favicon.mjs` and `pnpm exec tsx scripts/make-email-logo.ts`), pnpm extension:build, pnpm typecheck && pnpm lint && pnpm test, and update the Vercel project name or domain if you want the URL to match.",
 );

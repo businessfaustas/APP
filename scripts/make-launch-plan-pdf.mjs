@@ -5,7 +5,7 @@
  *   node scripts/make-launch-plan-pdf.mjs
  *
  * It renders with the Chromium that Playwright already installs, the project's own Geist font and
- * the blue logo (components/brand-art.ts). No new dependency. The PDF is tagged and has bookmarks.
+ * the logo (components/brand-art.ts). No new dependency. The PDF is tagged and has bookmarks.
  */
 import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -198,8 +198,9 @@ const body = sections
 // logo, read from the generated artwork so the PDF always shows the current one
 const art = await read("components/brand-art.ts");
 const viewBox = /LOGO_VIEWBOX = "([^"]+)"/.exec(art)[1];
-const wordmark = /LOGO_WORDMARK =\s*"([^"]+)"/.exec(art)[1];
-const logo = `<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FlagBid"><path d="${wordmark}" fill="#545ce1" fill-rule="evenodd"/></svg>`;
+const wordmark = /LOGO_LETTERS =\s*"([^"]+)"/.exec(art)[1];
+const dot = /LOGO_DOT = \{ cx: ([\d.]+), cy: ([\d.]+), r: ([\d.]+) \}/.exec(art);
+const logo = `<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FlagBid"><path d="${wordmark}" fill="#111111" fill-rule="evenodd"/><circle cx="${dot[1]}" cy="${dot[2]}" r="${dot[3]}" fill="#ff5a1f"/></svg>`;
 
 const fontDir = new URL("node_modules/geist/dist/fonts/", root);
 const font = async (file, family, weight) => {

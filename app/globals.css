@@ -154,6 +154,7 @@
   --status-warning: #fab219;
   --brand-bar: #ff5a1f;
   --logo: #111111;
+  --logo-dot: #ff5a1f;
   --chart-grid: rgb(17 17 17 / 0.1);
   --chart-axis: rgb(17 17 17 / 0.25);
 }
@@ -225,6 +226,7 @@
   --status-warning: #fab219;
   --brand-bar: #ff6a2b;
   --logo: #f3f2ee;
+  --logo-dot: #ff5a1f;
   --chart-grid: rgb(255 255 255 / 0.1);
   --chart-axis: rgb(255 255 255 / 0.25);
 }

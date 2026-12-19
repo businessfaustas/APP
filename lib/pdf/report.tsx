@@ -1,8 +1,8 @@
 import "server-only";
 
-import { Document, Image, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+import { Circle, Document, Image, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 
-import { LOGO_ASPECT, LOGO_VIEWBOX, LOGO_WORDMARK } from "@/components/brand-art";
+import { LOGO_ASPECT, LOGO_DOT, LOGO_LETTERS, LOGO_VIEWBOX } from "@/components/brand-art";
 import type { AnalysisView } from "@/lib/analysis/view";
 import { visibleFlags, type Assumptions } from "@/lib/calc/build";
 import { confidenceBand } from "@/lib/calc/confidence";
@@ -187,11 +187,12 @@ const s = StyleSheet.create({
   },
 });
 
-/** The FlagBid wordmark as vector art, the same shape the website draws. */
-function Logo({ height, color }: { height: number; color: string }) {
+/** The FlagBid wordmark as vector art, the same shape the website draws: letters in `color`, the dot of the i in orange. */
+function Logo({ height, color, dot = c.orange }: { height: number; color: string; dot?: string }) {
   return (
     <Svg viewBox={LOGO_VIEWBOX} style={{ height, width: height * LOGO_ASPECT, flexShrink: 0 }}>
-      <Path d={LOGO_WORDMARK} fill={color} fillRule="evenodd" />
+      <Path d={LOGO_LETTERS} fill={color} fillRule="evenodd" />
+      <Circle cx={LOGO_DOT.cx} cy={LOGO_DOT.cy} r={LOGO_DOT.r} fill={dot} />
     </Svg>
   );
 }
