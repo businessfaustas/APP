@@ -59,6 +59,8 @@ export const report: Pick<Messages, "report"> = {
     rerun: "Analizuoti iš naujo",
     moreActions: "Daugiau veiksmų",
     downloadPdf: "Atsisiųsti PDF",
+    pdfPreparing: "Ruošiamas PDF…",
+    pdfFailed: "Nepavyko sukurti PDF. Bandykite dar kartą.",
     failed: "Nepavyko",
     watchRemoved: "Pašalinta iš stebimų",
     watchAdded: "Įtraukta į stebimus — priminsime likus 2 valandoms iki aukciono",
@@ -166,8 +168,7 @@ export const report: Pick<Messages, "report"> = {
     rebuiltChange: "Keisti vertės procentą",
     rebuiltReset: "Grįžti į 100 %",
     rebuiltKeep: "Palikti 100 %",
-    rebuiltUsHint:
-      "JAV automobilis su rebuilt dokumentu dažnai parduodamas pigiau nei su švariu. Jei parduodate ten, paspauskite „Keisti vertės procentą“ ir sumažinkite.",
+    rebuiltUsHint: "JAV automobilis su rebuilt dokumentu dažnai parduodamas pigiau nei su švariu, todėl jei parduodate ten, sumažinkite procentą.",
     rebuiltExportHint:
       "Eksportui pradedama nuo 100 %: sutvarkytas automobilis parduodamas už tiek pat, kiek ir bet kuris kitas. Mažinkite tik tada, jei tikitės mažiau.",
     mvOverride: "Rinkos vertė su švariu dokumentu (tikėtina)",

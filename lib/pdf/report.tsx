@@ -11,6 +11,8 @@ import { linePrice } from "@/lib/calc/repair";
 import type { SelfCheckResult } from "@/lib/calc/selfCheck";
 import type { CalculationResult } from "@/lib/calc/types";
 
+import { resaleBasisText, type ResaleBasis } from "./basis";
+
 // ── Text the built-in Helvetica can draw ─────────────────────────────────────
 // Helvetica only covers WinAnsi (Western European). Anything else a listing or a report carries (typographic dashes, Lithuanian
 // letters, arrows) is turned into its plain ASCII form instead of printing as a box.
@@ -250,6 +252,8 @@ export interface ReportPdfProps {
   ended?: boolean;
   /** The audit of the numbers (see `selfCheck`): a pass is one line at the end, a failure replaces the verdict and warns. */
   audit?: SelfCheckResult | null;
+  /** What the expected resale is made of (the clean-title market value used and the rebuilt-title percentage); one line on the first page. */
+  basis?: ResaleBasis | null;
   generatedAt?: Date;
 }
 
@@ -262,6 +266,7 @@ export function ReportPdf({
   atPrice = null,
   ended = false,
   audit = null,
+  basis = null,
   generatedAt = new Date(),
 }: ReportPdfProps) {
   const l = view.listing!;
@@ -471,6 +476,8 @@ export function ReportPdf({
             </View>
             <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 9 }}>{`${score} / 100`}</Text>
           </View>
+
+          {basis ? <Text style={{ fontSize: 7.5, color: c.muted, marginTop: 4 }}>{pdfText(resaleBasisText(basis))}</Text> : null}
 
           {audit && audit.ok ? (
             <Text style={{ fontSize: 7.5, color: c.muted, marginTop: 4 }}>

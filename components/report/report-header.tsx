@@ -36,7 +36,7 @@ import { Term, type TermKey } from "./terms";
 const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function ReportHeader() {
-  const { view } = useReport();
+  const { view, assumptions, lineItems } = useReport();
   const router = useRouter();
   const t = useT();
   const l = view.listing;
@@ -60,6 +60,35 @@ export function ReportHeader() {
       toast.error(err instanceof Error ? err.message : t("report.failed"));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /**
+   * The PDF is made from what is on screen, not from what was last saved: the page sends its current What-if choices (the clean
+   * market value, the rebuilt-title percentage, the repair lines), so a change that was not saved with "Save to report" is in it.
+   */
+  async function downloadPdf() {
+    const toastId = toast.loading(t("report.pdfPreparing"));
+    try {
+      const res = await fetch(`/api/analyses/${view.id}/pdf`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ assumptions, lineItems }),
+      });
+      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? t("report.pdfFailed"));
+      const blob = await res.blob();
+      const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "report.pdf";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      toast.dismiss(toastId);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("report.pdfFailed"), { id: toastId });
     }
   }
 
@@ -186,10 +215,8 @@ export function ReportHeader() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                  <a href={`/api/analyses/${view.id}/pdf`}>
-                    <FileDownIcon /> {t("report.downloadPdf")}
-                  </a>
+                <DropdownMenuItem onSelect={() => void downloadPdf()} data-testid="download-pdf">
+                  <FileDownIcon /> {t("report.downloadPdf")}
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={`/app/journal?analysisId=${view.id}`}>
