@@ -6,6 +6,7 @@ import { handleApiError, json, unauthorized, consentRequired } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import { getLocale } from "@/lib/i18n/server";
+import { BUY_PURPOSES, MAX_CUSTOM_MARGIN_BPS } from "@/lib/analysis/purpose";
 import { ManualListingSchema } from "@/lib/pipeline/types";
 
 /** The analysis runs after the response is sent, inside this route's time limit, so it gets the longest one the plan allows. */
@@ -19,6 +20,10 @@ const CreateSchema = z.object({
   url: z.string().url().max(2000).nullish(),
   /** Where the buyer sells the car (ISO code, "US" for the American market); left out, the saved settings decide. */
   marketCountry: z.string().length(2).nullish(),
+  /** Why the buyer wants the car (resell, keep it, or a margin of their own); left out, their saved choice decides. */
+  purpose: z.enum(BUY_PURPOSES).nullish(),
+  /** With purpose CUSTOM: the margin wanted, in basis points. */
+  marginBps: z.number().int().min(0).max(MAX_CUSTOM_MARGIN_BPS).nullish(),
 });
 
 export async function POST(req: Request) {
@@ -34,6 +39,8 @@ export async function POST(req: Request) {
       photos: body.photos,
       url: body.url ?? null,
       marketCountry: body.marketCountry ?? null,
+      purpose: body.purpose ?? null,
+      marginBps: body.marginBps ?? null,
       locale: await getLocale(),
     });
     return json({ id }, { status: 201 });

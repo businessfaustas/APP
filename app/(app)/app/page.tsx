@@ -77,7 +77,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     prisma.analysis.findMany({ where: { userId: user.id, createdAt: { gte: since } }, select: { createdAt: true } }),
   ]);
   // Until they answer the three setup questions, reports are built on US defaults: say so, once, with a way to fix it.
-  const settingsRow = await prisma.userSettings.findUnique({ where: { userId: user.id }, select: { onboardedAt: true } });
+  const settingsRow = await prisma.userSettings.findUnique({ where: { userId: user.id }, select: { onboardedAt: true, buyPurpose: true } });
   const needsSetup = !user.isDemo && settingsRow?.onboardedAt == null;
   // Where this car is sold decides which prices it is compared with: the buyer picks it next to the analyze box.
   const marketCodes = await marketChoices(user.id);
@@ -140,6 +140,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 onAccent
                 markets={markets}
                 defaultMarket={savedMarket}
+                defaultPurpose={settingsRow?.buyPurpose ?? "RESELL"}
               />
             </div>
             <HeroScan photo={heroLot?.visual.photo ?? null} label={heroLot?.title} />

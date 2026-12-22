@@ -4,6 +4,7 @@ export const app: Pick<
   Messages,
   | "dash"
   | "analyze"
+  | "purpose"
   | "parse"
   | "demoLots"
   | "fields"
@@ -75,6 +76,27 @@ export const app: Pick<
     tryDemo: "Išbandykite demonstracinį lotą:",
     blocked: "Nepavyksta nuskaityti? Atidarykite lotą, paspauskite {ctrlA}, {ctrlC} ir įklijuokite tekstą čia — arba naudokite {extension}.",
     extension: "naršyklės plėtinį",
+  },
+  purpose: {
+    question: "Kodėl perkate?",
+    RESELL: "Perparduoti",
+    PERSONAL: "Sau",
+    CUSTOM: "Kita",
+    hintResell: "Maksimalus statymas palieka pelno tikslą iš jūsų nustatymų.",
+    hintPersonal:
+      "Maksimalus statymas yra sąžininga kaina: daugiausia, kiek galite mokėti, kad sutvarkytas automobilis kainuotų maždaug {pct}% pigiau nei švarus. Tai ne pelno kaina.",
+    customLabel: "Norima marža",
+    customHint: "nuo perpardavimo vertės, tik šiai ataskaitai.",
+    customInvalid: "Įveskite skaičių nuo 0 iki {max}.",
+    settingsLabel: "Pradėdami analizę, kodėl perkate automobilį?",
+    settingsResellHint: "Perparduoti: žemiau esantis pelno tikslas yra marža, kurią palieka maksimalus statymas.",
+    settingsPersonalHint:
+      "Sau: maksimalus statymas reikalauja tik nedidelio sutaupymo, palyginti su švariu automobiliu, o ne žemiau nurodyto pelno tikslo. Kiekvienai analizei vis tiek galite pasirinkti Perparduoti.",
+    reportPersonal:
+      "Perkate sau: maksimalus statymas yra sąžininga kaina, daugiausia, kiek galite mokėti, kad sutvarkytas automobilis kainuotų maždaug {pct}% pigiau nei švarus. Tai ne pelno kaina.",
+    reportCustom: "Šiai ataskaitai pasirinkta marža: {pct}% nuo perpardavimo vertės, be minimumo doleriais.",
+    targetSavings: "Norimas sutaupymas (% vertės)",
+    minSavings: "Mažiausias sutaupymas",
   },
   parse: {
     empty: "Įklijuokite nuorodą, VIN arba skelbimo tekstą",

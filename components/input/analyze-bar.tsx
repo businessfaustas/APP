@@ -15,6 +15,7 @@ import { useT } from "@/lib/i18n/client";
 import { trText } from "@/lib/i18n/generated";
 import { demoLotLabel, parsedLabel, parsedWarnings } from "@/lib/i18n/labels";
 import { rich } from "@/lib/i18n/rich";
+import { BUY_PURPOSES, MAX_CUSTOM_MARGIN_BPS, PERSONAL_MARGIN_BPS, type BuyPurpose, type SavedPurpose } from "@/lib/analysis/purpose";
 import { parseInput } from "@/lib/input/parseInput";
 import type { ManualListing } from "@/lib/pipeline/types";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ export function AnalyzeBar({
   onAccent = false,
   markets = [],
   defaultMarket = "US",
+  defaultPurpose = "RESELL",
 }: {
   demoLots: DemoLot[];
   initialInput?: string;
@@ -46,6 +48,8 @@ export function AnalyzeBar({
   markets?: MarketChoice[];
   /** Where the buyer sells by default (their saved settings). */
   defaultMarket?: string;
+  /** Why the buyer wants the car by default (their saved choice). */
+  defaultPurpose?: SavedPurpose;
   /** On the orange tile: a black input and black chips, dark text around them. */ onAccent?: boolean;
 }) {
   const router = useRouter();
@@ -57,10 +61,14 @@ export function AnalyzeBar({
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [market, setMarket] = useState(defaultMarket);
+  const [purpose, setPurpose] = useState<BuyPurpose>(defaultPurpose);
+  const [customPct, setCustomPct] = useState("10");
+  const customBps = Math.round(Number(customPct.replace(",", ".")) * 100);
+  const customOk = Number.isFinite(customBps) && customBps >= 0 && customBps <= MAX_CUSTOM_MARGIN_BPS;
   const box = useRef<HTMLTextAreaElement>(null);
   const parsed = useMemo(() => parseInput(input), [input]);
   const manualFilled = Object.values(manual).some((v) => v !== null && v !== undefined && v !== "");
-  const canSubmit = parsed.type !== "INVALID" || manualFilled || photos.length > 0;
+  const canSubmit = (parsed.type !== "INVALID" || manualFilled || photos.length > 0) && (purpose !== "CUSTOM" || customOk);
 
   useEffect(() => {
     // "New analysis" in the top bar while this page is open: start over, ready to type.
@@ -103,6 +111,9 @@ export function AnalyzeBar({
           url: p.type === "TEXT" && url ? url : null,
           // the country shown in the list is the one this report is priced for, whatever the saved settings say
           ...(markets.length > 1 ? { marketCountry: market } : {}),
+          // why the car is wanted decides the margin this report prices in
+          purpose,
+          ...(purpose === "CUSTOM" ? { marginBps: customBps } : {}),
         }),
       });
       const body = (await res.json()) as { id?: string; error?: string };
@@ -124,6 +135,58 @@ export function AnalyzeBar({
 
   return (
     <div className={cn("space-y-3", onAccent && "on-accent")}>
+      <div className="space-y-2" data-testid="purpose-choice">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={cn("text-xs font-medium", !onAccent && "text-muted-foreground")} id="purpose-label">
+            {t("purpose.question")}
+          </span>
+          <div role="radiogroup" aria-labelledby="purpose-label" className="flex flex-wrap gap-1.5">
+            {BUY_PURPOSES.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="radio"
+                aria-checked={purpose === p}
+                data-testid={`purpose-${p}`}
+                onClick={() => setPurpose(p)}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs transition-colors",
+                  purpose === p
+                    ? onAccent
+                      ? "border-transparent bg-[#0f0f0f] text-white"
+                      : "bg-foreground text-background border-transparent"
+                    : onAccent
+                      ? "border-black/30 text-[#111] hover:border-black"
+                      : "bg-background hover:border-foreground",
+                )}
+              >
+                {t(`purpose.${p}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+        {purpose === "CUSTOM" ? (
+          <label className="flex flex-wrap items-center gap-2 text-xs">
+            <span>{t("purpose.customLabel")}</span>
+            <Input
+              data-testid="purpose-margin"
+              inputMode="decimal"
+              value={customPct}
+              onChange={(e) => setCustomPct(e.target.value)}
+              aria-invalid={!customOk}
+              className="h-8 w-20 rounded-full px-3 text-xs md:text-xs"
+            />
+            <span>%</span>
+            <span className={cn(!customOk && "text-stop")}>
+              {customOk ? t("purpose.customHint") : t("purpose.customInvalid", { max: MAX_CUSTOM_MARGIN_BPS / 100 })}
+            </span>
+          </label>
+        ) : (
+          <p className={cn("text-xs", !onAccent && "text-muted-foreground")} data-testid="purpose-hint">
+            {purpose === "PERSONAL" ? t("purpose.hintPersonal", { pct: PERSONAL_MARGIN_BPS / 100 }) : t("purpose.hintResell")}
+          </p>
+        )}
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();

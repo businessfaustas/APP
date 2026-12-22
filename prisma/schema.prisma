@@ -85,6 +85,13 @@ enum ExitStrategy {
   EXPORT
 }
 
+/// Why the buyer wants the car, which decides the margin a report prices in: RESELL keeps their own profit target; PERSONAL asks only
+/// for a small saving against buying a clean one (a "fair price"). A single report can also use a margin typed in the analysis bar.
+enum BuyPurpose {
+  RESELL
+  PERSONAL
+}
+
 model User {
   id               String             @id // Supabase auth user id (or the demo user id)
   email            String             @unique
@@ -155,6 +162,7 @@ model UserSettings {
   listToSaleBps          Int          @default(9600)
   targetProfitBps        Int          @default(1500)
   targetProfitMin        Int          @default(2500)
+  buyPurpose             BuyPurpose   @default(RESELL)
   transportCentsPerMile  Int          @default(150)
   transportMin           Int          @default(150)
   titleRegInspection     Int          @default(300)

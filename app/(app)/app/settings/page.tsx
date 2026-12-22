@@ -50,6 +50,7 @@ export default async function SettingsPage() {
           listToSaleBps: row.listToSaleBps,
           targetProfitBps: row.targetProfitBps,
           targetProfitMin: row.targetProfitMin,
+          buyPurpose: row.buyPurpose,
           transportCentsPerMile: row.transportCentsPerMile,
           transportMin: row.transportMin,
           titleRegInspection: row.titleRegInspection,

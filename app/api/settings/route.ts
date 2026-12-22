@@ -5,6 +5,7 @@ import { z } from "zod";
 import { handleApiError, json, limited, unauthorized } from "@/lib/api";
 import { getSessionUser, hashToken } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
+import { SAVED_PURPOSES } from "@/lib/analysis/purpose";
 import { BuyerTypeSchema, ExitStrategySchema, PartSourceSchema } from "@/lib/domain/schemas";
 
 const money = z.number().int().min(0).max(1_000_000);
@@ -23,6 +24,7 @@ const SettingsPatch = z
     listToSaleBps: bps,
     targetProfitBps: bps,
     targetProfitMin: money,
+    buyPurpose: z.enum(SAVED_PURPOSES),
     transportCentsPerMile: money,
     transportMin: money,
     titleRegInspection: money,

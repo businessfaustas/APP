@@ -57,6 +57,27 @@ export const app = {
     blocked: "Fetching blocked? Open the lot, press {ctrlA}, {ctrlC} and paste the text here — or use the {extension}.",
     extension: "browser extension",
   },
+  purpose: {
+    question: "Why are you buying it?",
+    RESELL: "To resell",
+    PERSONAL: "For myself",
+    CUSTOM: "Other",
+    hintResell: "The max bid leaves the profit target from your settings.",
+    hintPersonal:
+      "The max bid is a fair price: the most you can pay so the finished car costs you about {pct}% less than a clean one. It is not a profit price.",
+    customLabel: "Margin I want",
+    customHint: "of the resale value, kept for this report only.",
+    customInvalid: "Enter a number from 0 to {max}.",
+    settingsLabel: "When you start an analysis, why are you buying the car?",
+    settingsResellHint: "To resell: the profit target below is the margin the max bid keeps for you.",
+    settingsPersonalHint:
+      "For myself: the max bid asks only for a small saving against a clean car, not the profit target below. You can still switch to Resell on each analysis.",
+    reportPersonal:
+      "Bought for yourself: the max bid is a fair price, the most you can pay so the finished car costs you about {pct}% less than a clean one. It is not a profit price.",
+    reportCustom: "Margin chosen for this report: {pct}% of the resale value, with no minimum in dollars.",
+    targetSavings: "Saving wanted (% of value)",
+    minSavings: "Minimum saving",
+  },
   parse: {
     empty: "Paste a link, a VIN or the listing text",
     lotOn: "Listing on {host}",

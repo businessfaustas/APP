@@ -18,6 +18,7 @@ import { loadSettings } from "@/lib/settings";
 import { normalizeCountry } from "@/lib/geo/countries";
 
 import { settingsForMarket } from "./marketCountry";
+import { applyPurpose, isBuyPurpose, type BuyPurpose } from "./purpose";
 
 export class InputError extends Error {
   constructor(message: string) {
@@ -39,6 +40,10 @@ export interface CreateAnalysisInput {
   locale?: Locale;
   /** Where the buyer sells the car, as an ISO country code ("US" for the American market): this report is priced for it, whatever the saved settings say. */
   marketCountry?: string | null;
+  /** Why the buyer wants the car; left out, the choice saved in their settings decides. */
+  purpose?: BuyPurpose | null;
+  /** With purpose CUSTOM: the margin wanted, in basis points. */
+  marginBps?: number | null;
 }
 
 function shortHash(s: string): string {
@@ -123,6 +128,9 @@ export async function createAnalysis(user: SessionUser, req: CreateAnalysisInput
     if (!priced) throw new InputError("We have no import costs for that country yet. Add it in the setup first.");
     snapshot = priced;
   }
+  // the margin for this report: the buyer's own profit target for a resale, a small saving for a car they keep, or the one they typed
+  const purpose: BuyPurpose = req.purpose ?? (isBuyPurpose(saved.buyPurpose) ? saved.buyPurpose : "RESELL");
+  snapshot = applyPurpose(snapshot, purpose, req.marginBps);
 
   const analysis = await prisma.analysis.create({
     data: {

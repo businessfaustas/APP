@@ -142,12 +142,17 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
   const saveDefaults = useCallback(async () => {
     setSaving(true);
     const patch: Record<string, unknown> = {};
-    for (const k of SETTINGS_KEYS) patch[k] = assumptions[k];
+    // a car kept for oneself (or a margin typed for this report) must not overwrite the buyer's resale profit target
+    const keys =
+      view.settings.buyPurpose === "PERSONAL" || view.settings.buyPurpose === "CUSTOM"
+        ? SETTINGS_KEYS.filter((k) => k !== "targetProfitBps" && k !== "targetProfitMin")
+        : SETTINGS_KEYS;
+    for (const k of keys) patch[k] = assumptions[k];
     try {
       const res = await fetch("/api/settings", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(patch) });
       if (!res.ok) throw new Error(((await res.json()) as { error?: string }).error ?? t("report.saveFailed"));
       const nextDefaults: Assumptions = { ...defaults };
-      for (const k of SETTINGS_KEYS) (nextDefaults as unknown as Record<string, unknown>)[k] = assumptions[k];
+      for (const k of keys) (nextDefaults as unknown as Record<string, unknown>)[k] = assumptions[k];
       setDefaults(nextDefaults);
       toast.success(t("report.savedDefaults"));
     } catch (err) {
@@ -155,7 +160,7 @@ export function ReportProvider({ view, children }: { view: AnalysisView; childre
     } finally {
       setSaving(false);
     }
-  }, [assumptions, defaults, t]);
+  }, [assumptions, defaults, view.settings.buyPurpose, t]);
 
   const value: ReportState = {
     view,

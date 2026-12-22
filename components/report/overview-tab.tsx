@@ -18,6 +18,7 @@ import { MarketTile } from "./market-tile";
 import { AiPhotosTile, MoneyTile, RangeTile, RepairTiles } from "./overview-tiles";
 import { ScoreBuiltTile, ToGoTile, WhyTile } from "./overview-why";
 import { PreBidChecklist } from "./prebid-checklist";
+import { PurposeNote } from "./purpose-note";
 import { useReport } from "./report-context";
 
 const LEVEL_META: Record<RiskFlag["level"], { Icon: typeof InfoIcon; cls: string; pill: string }> = {
@@ -171,6 +172,7 @@ export function OverviewTab({ onOpenTab }: { onOpenTab?: (tab: string) => void }
 
   return (
     <div className="space-y-2.5">
+      <PurposeNote />
       {!marketMissing && <EndedAuctionNote />}
       {!marketMissing && (
         <>

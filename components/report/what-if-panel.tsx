@@ -320,9 +320,17 @@ export function WhatIfControls({ compact = false, actions = true }: { compact?: 
           </div>
         </Section>
         <Section title={t("report.secProfit")} open={!compact}>
-          <SliderRow label={t("report.targetProfit")} value={a.targetProfitBps} min={0} max={4000} step={100} format={pct} onChange={set("targetProfitBps")} />
           <SliderRow
-            label={t("report.minProfit")}
+            label={view.settings.buyPurpose === "PERSONAL" ? t("purpose.targetSavings") : t("report.targetProfit")}
+            value={a.targetProfitBps}
+            min={0}
+            max={4000}
+            step={100}
+            format={pct}
+            onChange={set("targetProfitBps")}
+          />
+          <SliderRow
+            label={view.settings.buyPurpose === "PERSONAL" ? t("purpose.minSavings") : t("report.minProfit")}
             value={a.targetProfitMin}
             min={0}
             max={10000}

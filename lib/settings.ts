@@ -6,12 +6,15 @@ import { placeholderFeeSchedule } from "@/lib/calc/placeholderFees";
 import { prisma } from "@/lib/db/prisma";
 import type { AuctionSource, BuyerType } from "@/lib/domain/schemas";
 import type { UserSettings } from "@/lib/generated/prisma/client";
+import type { BuyPurpose } from "@/lib/analysis/purpose";
 
 export interface SettingsSnapshot extends SettingsLike {
   listToSaleBps: number;
   homeZip: string;
   currency: string;
   exportProfileId: string | null;
+  /** Why the buyer wants the car; reports made before this existed have none and count as a resale. */
+  buyPurpose?: BuyPurpose;
 }
 
 export function toSnapshot(s: UserSettings): SettingsSnapshot {
@@ -20,6 +23,7 @@ export function toSnapshot(s: UserSettings): SettingsSnapshot {
     homeZip: s.homeZip,
     currency: s.currency,
     exportProfileId: s.exportProfileId,
+    buyPurpose: s.buyPurpose,
     buyerType: s.buyerType,
     laborRate: s.laborRate,
     paintMaterialsPerHour: s.paintMaterialsPerHour,

@@ -349,6 +349,19 @@ This replaces "Rebuilt-title share: 100% to start with, adjustable" above, which
 - **The sample lot moves with it.** Because the sample (Audi A3) is computed with default settings, the landing page, the e2e suite and the demo account now show max bid $7,950 / comfort $6,975 / break-even $10,425 / GO / score 68 / profit at the max bid $2,662. The specification's hand-worked $3,100 / $2,375 / $5,500 / score 73 is the same lot at 70%: it stays asserted in `lib/calc/__tests__/reference.test.ts` and in an e2e test that lowers the value to 70% with the slider (and then raises labor to $100/h to reach $2,375 and BE CAUTIOUS).
 - **A warning worth keeping in mind.** A US resale of a rebuilt-title car usually sells for less than the same car with a clean title, so 100% gives a higher max bid than the earlier 70% did for the same lot (the Audi's goes from $3,100 to $7,950). The hint under the percentage says so, and the percentage is one press away. The picture of a report in the e-mail templates still shows the older figures ($3,100, score 73); it is an illustration.
 
+## Why the buyer wants the car: Resell, For myself, Other (21 December 2026)
+
+A buyer asked why a heavily damaged 2018 Audi S3 gets a max bid of $2,600 when such a car sells for $5,000 to $7,000. Part of the gap was the profit target (15% of the resale value, at least $2,500), which only makes sense for someone reselling. So the analysis box now asks "Why are you buying it?" before the link is pasted.
+
+- **To resell** (the default): unchanged. The buyer's own profit target from Settings, so every existing report and figure stays as it was.
+- **For myself**: the car is kept, so there is no profit to chase. The max bid asks only for a 5% saving against a clean car (`PERSONAL_MARGIN_BPS = 500`, no minimum in dollars). It is a fair price, not a bargain one; the report says so in one line on the Overview and the What-if panel calls the sliders "Saving wanted" and "Minimum saving".
+- **Other**: a margin typed for that one report (0 to 40% of the resale value, no minimum in dollars).
+- The choice only moves two numbers, `targetProfitBps` and `targetProfitMin`, in that report's settings snapshot (`lib/analysis/purpose.ts`, applied in `createAnalysis`), and stores `buyPurpose` there. The calculation itself is untouched, so the max bid, comfort bid, break-even, verdict and score all follow from the same engine. Break-even is the same under every purpose.
+- **Saved starting choice.** Settings has a "To resell / For myself" switch (`UserSettings.buyPurpose`, default `RESELL`, migration `20261221090000_buy_purpose`), which preselects the box. "Other" is typed per report and cannot be saved. Nobody's saved profit target changes.
+- **"Save as my defaults"** in the report skips the two profit fields for a "For myself" or "Other" report, so a 5% saving never overwrites a reseller's target.
+- **Re-pricing for another country** keeps the report's purpose (and its typed margin).
+- Not done on purpose: the PDF and the deal journal still say "profit"; they carry the same numbers.
+
 ## The PDF shows what is on screen (19 December 2026)
 
 - **The Download PDF button sends the report's current What-if choices** (`POST /api/analyses/{id}/pdf` with the assumptions and repair lines as on screen) and saves the answer as a file. Before, the button opened `GET /api/analyses/{id}/pdf`, which only knows what was last saved with "Save to report", so a clean market value or a rebuilt-title percentage typed but not saved was missing from the PDF. `GET` still serves the saved report (a stable link). The body is validated with the same schema as the saved overrides; nothing is stored by the POST.

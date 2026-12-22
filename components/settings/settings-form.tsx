@@ -41,6 +41,7 @@ export interface SettingsValues {
   listToSaleBps: number;
   targetProfitBps: number;
   targetProfitMin: number;
+  buyPurpose: "RESELL" | "PERSONAL";
   transportCentsPerMile: number;
   transportMin: number;
   titleRegInspection: number;
@@ -262,6 +263,19 @@ export function SettingsForm({
           </SectionTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-4">
+          <div className="space-y-1.5 sm:col-span-4" data-testid="settings-purpose">
+            <Label>{t("purpose.settingsLabel")}</Label>
+            <SegmentedControl
+              ariaLabel={t("purpose.settingsLabel")}
+              value={v.buyPurpose}
+              onValueChange={(x) => set("buyPurpose", x)}
+              options={[
+                { value: "RESELL", label: t("purpose.RESELL") },
+                { value: "PERSONAL", label: t("purpose.PERSONAL") },
+              ]}
+            />
+            <p className="text-muted-foreground text-xs">{v.buyPurpose === "PERSONAL" ? t("purpose.settingsPersonalHint") : t("purpose.settingsResellHint")}</p>
+          </div>
           <NumField
             id="s-tp"
             label={t("settings.targetProfit")}
