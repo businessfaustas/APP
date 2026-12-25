@@ -400,3 +400,14 @@ Billing: hosted Stripe Checkout for the five packs, signature-checked webhook th
 - **VAT and invoices.** Stripe Tax can add the right VAT at checkout and put it on the invoice, collect a business buyer's VAT number and apply the reverse charge for EU businesses. It is off until `STRIPE_AUTOMATIC_TAX` is set and Stripe Tax is switched on and registrations are added in Stripe. Which countries to register in, how invoices are numbered and what they must say is a question for a tax adviser; the app only shows the tax Stripe reports.
 - **Refund policy wording** (the page is a template), and **who answers refund requests**.
 - **Team billing, automatic top-ups, billing analytics for the admin:** whether, and in which order, against the product phases above.
+
+## Icons and motion: one dot
+
+The interface used lucide's outline icons, a spinner and glossy icon plates, which look like every other app. It now has its own set, `components/icons.tsx`.
+
+- **The idea:** flat solid blocks (the shapes of the app's tiles), a second block at 38% behind them, and one orange dot, which is the dot of the "i" in the logo. The dot carries the meaning (the gauge's tip, the eye's pupil, the map pin's hole) and is usually what moves. On an orange ground it turns white (`--ic-dot`, `--ic-ground` in `app/globals.css`). Status icons are one colour, because there the colour is the message. Arrows, chevrons, close, plus and tick stay with lucide: they should be ordinary.
+- **The verdict is a flag:** raised for GO, half way for BE CAUTIOUS, at the foot for WALK AWAY (`VerdictFlag`), so it reads without the colour. It climbs its pole once when a report opens.
+- **Waiting:** `BidLoader`, the dot hopping up three bid steps, replaces every spinner.
+- **Motion rules:** an icon plays once, when pointed at or focused or when its page or tab becomes the current one; nothing loops except waiting signs, empty lists, the 404 and the dashboard's dial. Movement on scroll and on tab changes moves things but never fades them, so text is readable from the first frame. It is all CSS (no animation library), and people who asked for reduced motion get still pictures (the waiting sign fades gently instead).
+- **The scan beam** is `--scan-beam` (orange, white on the orange tile). It used the text colour before, which is black on the light theme, and drew a dark smear over the car.
+- **A new icon** goes in the same file: 24-unit grid, solid shapes, at most one dot, `ic-*` class on the part that moves.

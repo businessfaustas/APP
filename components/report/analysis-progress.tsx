@@ -1,10 +1,21 @@
 "use client";
 
-import { CheckIcon, Loader2Icon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import {
+  BidLoader,
+  CalculatorIcon,
+  ClipboardListIcon,
+  FileSearchIcon,
+  type IconProps,
+  ScanSearchIcon,
+  SparklesIcon,
+  TrendingUpIcon,
+  WrenchIcon,
+} from "@/components/icons";
 import { EndedFields, ManualFields, QuickFields } from "@/components/input/manual-fields";
 import { CountTo } from "@/components/motion/count-to";
 import { PhotoUpload } from "@/components/input/photo-upload";
@@ -22,6 +33,16 @@ import { trText } from "@/lib/i18n/generated";
 import { PROGRESS_STEPS } from "@/lib/pipeline/types";
 import type { ManualListing } from "@/lib/pipeline/types";
 import { cn } from "@/lib/utils";
+
+const STEP_ICON: Record<(typeof PROGRESS_STEPS)[number]["key"], (p: IconProps) => React.ReactNode> = {
+  "fetch-listing": FileSearchIcon,
+  "decode-and-check": ClipboardListIcon,
+  "vision-audit": ScanSearchIcon,
+  "market-valuation": TrendingUpIcon,
+  "repair-estimate": WrenchIcon,
+  calculate: CalculatorIcon,
+  narrate: SparklesIcon,
+};
 
 export function AnalysisProgress({ view }: { view: AnalysisView }) {
   const t = useT();
@@ -80,27 +101,37 @@ export function AnalysisProgress({ view }: { view: AnalysisView }) {
             <p className="text-muted-foreground mt-1 text-sm">{t.dyn(`gen.steps.${step}`, undefined, view.stepLabel)}</p>
           </div>
           <Progress value={view.progress} aria-label={t("report.progressAria")} />
-          <ol className="space-y-1">
+          <ol>
             {PROGRESS_STEPS.map((s, i) => {
               const done = view.progress >= s.at && view.currentStep !== s.key;
               const active = view.currentStep === s.key || (!done && view.progress >= s.at - 15 && view.progress < s.at);
               const label = s.key === "vision-audit" && photoCount ? t("report.analyzingPhotos", { n: photoCount }) : t(`report.progressStep.${s.key}`);
+              const Icon = STEP_ICON[s.key];
               return (
-                <li
-                  key={s.key}
-                  className={cn("rise flex items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm transition-colors", active && "bg-primary/8")}
-                  style={{ ["--i" as string]: i }}
-                >
+                <li key={s.key} className="rise relative flex items-center gap-3.5 pb-3 text-sm last:pb-0" style={{ ["--i" as string]: i }}>
+                  {/* the line to the next step fills up once this one is done */}
+                  {i < PROGRESS_STEPS.length - 1 && (
+                    <span aria-hidden="true" className="bg-border absolute top-9 bottom-0 left-[1.0625rem] w-0.5 overflow-hidden">
+                      <span className={cn("bg-foreground block h-full origin-top transition-transform duration-700", done ? "scale-y-100" : "scale-y-0")} />
+                    </span>
+                  )}
                   <span
                     className={cn(
-                      "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-300",
-                      done && "border-go bg-go text-background",
-                      active && "border-primary",
+                      "relative isolate grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-500",
+                      done
+                        ? "bg-foreground text-background [--ic-ground:var(--foreground)]"
+                        : active
+                          ? "bg-brand text-[#111]"
+                          : "bg-muted text-muted-foreground [--ic-dot:currentColor]",
                     )}
                   >
-                    {done ? <CheckIcon className="size-3" /> : active ? <Loader2Icon className="text-primary size-3 animate-spin" /> : null}
+                    {active && (
+                      <span aria-hidden="true" className="ping bg-brand/40 absolute inset-0 -z-10 rounded-full" style={{ ["--ping" as string]: 1.5 }} />
+                    )}
+                    <Icon className="size-[1.15rem]" />
                   </span>
                   <span className={cn(active ? "font-medium" : !done && "text-muted-foreground")}>{label}</span>
+                  {active ? <BidLoader className="ml-auto size-5" /> : done ? <CheckIcon className="text-go ml-auto size-4" aria-hidden="true" /> : null}
                 </li>
               );
             })}
@@ -217,7 +248,7 @@ export function NeedsInputForm({ view, onResumed }: { view: AnalysisView; onResu
         <p className="text-muted-foreground text-xs">{t("report.photoHint")}</p>
         <PhotoUpload value={photos} onChange={setPhotos} />
         <Button onClick={() => void submit()} disabled={busy} className="w-full sm:w-auto">
-          {busy && <Loader2Icon className="animate-spin" />} {t("report.analyzeThisLot")}
+          {busy && <BidLoader />} {t("report.analyzeThisLot")}
         </Button>
       </CardContent>
     </Card>

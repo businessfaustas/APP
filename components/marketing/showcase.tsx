@@ -1,8 +1,8 @@
 "use client";
 
-import { ScanLineIcon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
+import { ScanLineIcon } from "@/components/icons";
 import { scoreTone } from "@/components/report/deal-card";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import type { BodyType } from "@/components/vehicle/car-art";

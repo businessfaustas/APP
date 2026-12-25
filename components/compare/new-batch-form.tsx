@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader2Icon, LayoutGridIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader, LayoutGridIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
@@ -66,8 +66,7 @@ export function NewBatchForm({ demoLots }: { demoLots: DemoLot[] }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => void submit(lines)} disabled={busy || lines.length === 0 || lines.length > 10 || invalid.length > 0}>
-            {busy ? <Loader2Icon className="animate-spin" /> : <LayoutGridIcon />}{" "}
-            {lines.length ? t("compare.compareN", { n: lines.length }) : t("compare.compareLots")}
+            {busy ? <BidLoader /> : <LayoutGridIcon />} {lines.length ? t("compare.compareN", { n: lines.length }) : t("compare.compareLots")}
           </Button>
           {demoLots.length > 0 && (
             <Button variant="outline" disabled={busy} onClick={() => void submit(demoLots.slice(0, 3).map((d) => d.url))}>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
+import { ClipboardCheckIcon, CoinsIcon, ScanSearchIcon, TruckIcon } from "@/components/icons";
 import { countKinds, STEP_KINDS, stepKind, type StepKind } from "@/lib/flags/checklistKinds";
 import { trText } from "@/lib/i18n/generated";
 import { useT } from "@/lib/i18n/client";
@@ -21,50 +22,11 @@ const KIND_KEY = {
   logistics: "report.kindLogistics",
 } as const;
 
-/** Tiny pictures for the four kinds of step (24-unit grid, drawn with the current colour). */
+const KIND_ICON = { inspect: ScanSearchIcon, paperwork: ClipboardCheckIcon, money: CoinsIcon, logistics: TruckIcon } satisfies Record<StepKind, unknown>;
+/** The four kinds of step, each with its own icon. */
 function Glyph({ kind, className }: { kind: StepKind; className?: string }) {
-  const body: Record<StepKind, ReactNode> = {
-    inspect: (
-      <>
-        <circle cx={10.5} cy={10.5} r={5.8} />
-        <path d="m15 15 5.5 5.5" />
-        <path d="M8 10.5h5M10.5 8v5" opacity={0.6} />
-      </>
-    ),
-    paperwork: (
-      <>
-        <path d="M6 3h8l4.5 4.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" />
-        <path d="m8.8 13.4 2.4 2.4 4-4.6" />
-      </>
-    ),
-    money: (
-      <>
-        <ellipse cx={12} cy={6.5} rx={7} ry={3} />
-        <path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
-      </>
-    ),
-    logistics: (
-      <>
-        <path d="M2.5 6.5h11.5v10H2.5zM14 9.5h4l3 3.2v3.8h-7" />
-        <circle cx={7} cy={17.5} r={2} fill="var(--card)" />
-        <circle cx={17.5} cy={17.5} r={2} fill="var(--card)" />
-      </>
-    ),
-  };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={cn("size-4", className)}
-    >
-      {body[kind]}
-    </svg>
-  );
+  const Icon = KIND_ICON[kind];
+  return <Icon className={cn("size-4", className)} />;
 }
 
 /**

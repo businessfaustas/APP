@@ -1,7 +1,6 @@
 "use client";
 
-import { RadioIcon } from "lucide-react";
-
+import { RadioIcon } from "@/components/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Disclosure } from "@/components/ui/misc";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";

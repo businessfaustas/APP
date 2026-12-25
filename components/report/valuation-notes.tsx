@@ -1,7 +1,6 @@
 "use client";
 
-import { InfoIcon, TriangleAlertIcon } from "lucide-react";
-
+import { InfoIcon, TriangleAlertIcon } from "@/components/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { applyBps } from "@/lib/calc/money";
 import { traceGapBps, valuationTrace, type ValuationBasis } from "@/lib/providers/market/valuationTrace";

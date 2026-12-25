@@ -126,7 +126,9 @@ export function CarArt({
           >
             <div
               className="scan absolute inset-y-0 left-0 w-[45%]"
-              style={{ background: "linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 34%, transparent) 50%, transparent)" }}
+              style={{
+                background: "linear-gradient(90deg, transparent, var(--scan-beam, color-mix(in oklab, var(--brand) 42%, transparent)) 92%, transparent)",
+              }}
             />
           </div>
         )}
@@ -185,7 +187,7 @@ export function CarVisual({
           />
           {scanning && (
             <div className="scan absolute inset-0" aria-hidden="true">
-              <div className="via-primary/40 h-full w-1/3 bg-gradient-to-r from-transparent to-transparent" />
+              <div className="via-brand/45 h-full w-1/3 bg-gradient-to-r from-transparent to-transparent" />
             </div>
           )}
         </>

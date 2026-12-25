@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRightIcon, ChevronDownIcon, Loader2Icon, SparklesIcon } from "lucide-react";
+import { ArrowRightIcon, ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader, SparklesIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -253,7 +254,7 @@ export function AnalyzeBar({
               {t("analyze.moreOptions")} <ChevronDownIcon className={cn("transition-transform", more && "rotate-180")} />
             </Button>
             <Button type="submit" disabled={!canSubmit || busy} size="sm" className="min-w-28">
-              {busy ? <Loader2Icon className="animate-spin" /> : <ArrowRightIcon />}
+              {busy ? <BidLoader /> : <ArrowRightIcon />}
               {busy ? t("analyze.starting") : t("analyze.analyze")}
             </Button>
           </div>

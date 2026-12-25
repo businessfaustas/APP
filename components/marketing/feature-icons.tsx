@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
  * FlagBid's own icon set: two-tone drawings on a 48-unit grid, each one a small picture of the thing it stands for
  * (a receipt with a wrench, a ship carrying containers, a shield against the flood) instead of a generic outline glyph.
  * Strokes take the current text colour; soft fills use the same colour at low opacity; one small detail per icon
- * uses a warm amber accent so the set reads as a family. Decorative: always aria-hidden.
+ * is the brand orange so the set reads as a family. Decorative: always aria-hidden.
  */
-const ACCENT = "var(--icon-accent, #dd9a0b)";
+const ACCENT = "var(--brand)";
 /** Matches the plate behind the icon, so a shape drawn over another one hides what is under it. */
 const BG = "var(--icon-bg, var(--card, #fff))";
 
@@ -31,7 +31,7 @@ function Svg({ children, className }: { children: ReactNode; className?: string 
 }
 
 const soft = { fill: "currentColor", fillOpacity: 0.16, stroke: "none" } as const;
-const spark = { fill: ACCENT, stroke: "none" } as const;
+const spark = { fill: ACCENT, stroke: "none", className: "ic-press" } as const;
 
 /** A repair estimate: a torn-off receipt with line items and a wrench across the corner. */
 function Estimate({ className }: { className?: string }) {
@@ -252,18 +252,14 @@ export const FEATURE_ICONS = { 1: Estimate, 2: Market, 3: Risk, 4: WhatIf, 5: Co
 export const STEP_ICONS = { 1: Paste, 2: Scan, 3: Limit } as const;
 
 /**
- * The tile an icon sits on: a lit plate that tilts a little when its card is hovered, with the card's number
- * stamped beside it. The card must have the `group` class.
+ * The tile an icon sits on: a flat ink tile (paper on the dark theme) that turns a little when its card is hovered.
+ * The card must have the `group` class.
  */
 export function IconPlate({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span
       className={cn(
-        "relative isolate flex size-16 items-center justify-center rounded-[1.35rem] p-2 text-[var(--t,var(--primary))] transition-transform duration-300 [--icon-bg:color-mix(in_oklab,var(--t,var(--primary))_16%,var(--card))] group-hover:scale-105 group-hover:-rotate-3",
-        "bg-[linear-gradient(145deg,color-mix(in_oklab,var(--t,var(--primary))_26%,transparent),color-mix(in_oklab,var(--t,var(--primary))_7%,transparent))]",
-        "ring-1 ring-[color-mix(in_oklab,var(--t,var(--primary))_32%,transparent)] ring-inset",
-        "shadow-[0_10px_24px_-12px_color-mix(in_oklab,var(--t,var(--primary))_75%,transparent),inset_0_1px_0_rgb(255_255_255/0.22)]",
-        "after:absolute after:-inset-1 after:-z-10 after:rounded-[1.25rem] after:border after:border-dashed after:border-[color-mix(in_oklab,var(--t,var(--primary))_28%,transparent)] after:opacity-0 after:transition-opacity group-hover:after:opacity-100",
+        "bg-foreground text-background relative flex size-16 items-center justify-center rounded-[1.35rem] p-2.5 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] [--icon-bg:var(--foreground)] group-hover:scale-105 group-hover:-rotate-6 motion-reduce:transition-none",
         className,
       )}
     >

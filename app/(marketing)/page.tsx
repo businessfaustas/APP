@@ -1,7 +1,8 @@
-import { ArrowRightIcon, ClipboardCheckIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ClipboardCheckIcon } from "@/components/icons";
 import { FEATURE_ICONS, IconPlate, STEP_ICONS } from "@/components/marketing/feature-icons";
 import { PricingTable } from "@/components/marketing/pricing-table";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -253,7 +254,7 @@ export default async function LandingPage() {
               return (
                 <li
                   key={n}
-                  className={cn("surface tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-6", TONE_VARS[STEP_TONES[n]])}
+                  className={cn("reveal surface tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-6", TONE_VARS[STEP_TONES[n]])}
                 >
                   <span
                     className="display pointer-events-none absolute -top-3 right-3 text-8xl text-[color-mix(in_oklab,var(--t)_16%,transparent)] select-none"
@@ -312,7 +313,7 @@ export default async function LandingPage() {
                 <div
                   key={n}
                   className={cn(
-                    "surface surface-link tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-5",
+                    "reveal surface surface-link tone-tint top-line bg-card group relative overflow-hidden rounded-2xl border p-5",
                     TONE_VARS[toneAt(n - 1)],
                   )}
                 >

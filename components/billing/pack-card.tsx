@@ -1,6 +1,7 @@
-import { CheckIcon, GiftIcon, TicketIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { GiftIcon, TicketIcon } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { BUNDLE_ORDER, PACKS, pricePerReport, SINGLE_PACK, type PackId, type PackInfo } from "@/lib/billing/plans";
 import type { Translator } from "@/lib/i18n/translate";

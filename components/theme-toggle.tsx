@@ -1,8 +1,8 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 
+import { MoonIcon, SunIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/client";
 

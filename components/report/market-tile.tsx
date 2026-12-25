@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLinkIcon, Loader2Icon } from "lucide-react";
+import { ExternalLinkIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader } from "@/components/icons";
 import { TileTitle } from "@/components/dashboard/widgets";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -247,7 +248,7 @@ function MarketPicker() {
         ))}
       </NativeSelect>
       <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void reprice()}>
-        {busy && <Loader2Icon className="animate-spin" />}
+        {busy && <BidLoader />}
         {t("ov.mk.priceForButton", { country: target.name })}
       </Button>
       <p className="text-muted-foreground basis-full text-xs">{t("ov.mk.priceForHint")}</p>

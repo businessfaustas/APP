@@ -1,8 +1,8 @@
 "use client";
 
-import { WifiOffIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { WifiOffIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
 
 /** Tells people when the connection drops instead of letting forms spin forever. */

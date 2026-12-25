@@ -1,6 +1,6 @@
-import { EyeIcon } from "lucide-react";
 import type { Metadata } from "next";
 
+import { EyeIcon } from "@/components/icons";
 import { EmptyState, PageContainer, PageHeader } from "@/components/page-header";
 import { WatchlistClient, type WatchItemView } from "@/components/watchlist/watchlist-client";
 import { lotPhoto, lotVisual } from "@/lib/analysis/visual";

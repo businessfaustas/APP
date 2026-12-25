@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangleIcon, CheckCircle2Icon, SearchIcon, XOctagonIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { AlertTriangleIcon, SearchIcon, VerdictFlag } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -192,7 +192,6 @@ export function DealCard() {
 }
 
 const VERDICT_FILL = { GO: "var(--go-fill)", BE_CAUTIOUS: "var(--caution-fill)", WALK_AWAY: "var(--stop-fill)" } as const;
-const VERDICT_ICON = { GO: CheckCircle2Icon, BE_CAUTIOUS: AlertTriangleIcon, WALK_AWAY: XOctagonIcon } as const;
 
 /** One figure: a label, the number (glides when it changes) and a short line. */
 function Figure({
@@ -278,18 +277,17 @@ function PriceTile({
 
 function VerdictTile({ calc, reasons, unconfirmed = false }: { calc: CalculationResult; reasons: number; unconfirmed?: boolean }) {
   const t = useT();
-  const VIcon = unconfirmed ? AlertTriangleIcon : VERDICT_ICON[calc.verdict];
   return (
     <div
       className="flex flex-col justify-between gap-6 rounded-[1.75rem] p-6 text-[#111] sm:p-8"
       style={{ background: unconfirmed ? "var(--caution-fill)" : VERDICT_FILL[calc.verdict] }}
     >
-      <div className="flex items-center justify-between text-sm font-medium">
+      <div className="flex items-start justify-between text-sm font-medium">
         <span className="flex items-center gap-2.5">
           <span aria-hidden="true" className="size-2 bg-[#111]" />
           {t("report.verdictLabel")}
         </span>
-        <VIcon aria-hidden="true" className="size-6" />
+        {unconfirmed ? <AlertTriangleIcon className="size-9" /> : <VerdictFlag key={calc.verdict} verdict={calc.verdict} raise className="size-12" />}
       </div>
       <div className="space-y-4">
         <FitText

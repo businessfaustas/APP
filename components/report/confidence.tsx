@@ -1,7 +1,6 @@
 "use client";
 
-import { BatteryWarningIcon, EyeOffIcon } from "lucide-react";
-
+import { BatteryWarningIcon, EyeOffIcon } from "@/components/icons";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BAND_ORDER, confidenceBand, repairReliability, type ConfidenceBand } from "@/lib/calc/confidence";
 import type { RepairLineItem } from "@/lib/domain/schemas";

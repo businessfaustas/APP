@@ -1,7 +1,7 @@
-import { CalendarClockIcon, FileSearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CalendarClockIcon, FileSearchIcon } from "@/components/icons";
 import { HeroScan } from "@/components/dashboard/hero-scan";
 import { ScoreGauge, SegmentBar } from "@/components/dashboard/charts";
 import { ActivityChart, CountInt, KpiTile, LotCard, TileTitle, VerdictMix, type LotCardData } from "@/components/dashboard/widgets";

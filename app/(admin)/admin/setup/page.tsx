@@ -1,6 +1,7 @@
-import { CircleCheckIcon, CircleDashedIcon, ExternalLinkIcon, FlaskConicalIcon } from "lucide-react";
+import { CircleDashedIcon, ExternalLinkIcon, FlaskConicalIcon } from "lucide-react";
 import type { Metadata } from "next";
 
+import { CircleCheckIcon } from "@/components/icons";
 import { TestButton, VarChip } from "@/components/admin/setup-client";
 import { StripeTools } from "@/components/admin/stripe-tools";
 import { ScoreRing } from "@/components/report/deal-card";

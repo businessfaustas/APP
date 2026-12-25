@@ -1,24 +1,12 @@
 "use client";
 
-import {
-  BookPlusIcon,
-  CalendarClockIcon,
-  CheckIcon,
-  ChevronLeftIcon,
-  CopyIcon,
-  EllipsisIcon,
-  ExternalLinkIcon,
-  EyeIcon,
-  FileDownIcon,
-  Link2Icon,
-  MapPinIcon,
-  RefreshCwIcon,
-} from "lucide-react";
+import { CheckIcon, ChevronLeftIcon, CopyIcon, EllipsisIcon, ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { BookPlusIcon, CalendarClockIcon, EyeIcon, FileDownIcon, Link2Icon, MapPinIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";

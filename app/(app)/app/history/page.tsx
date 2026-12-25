@@ -1,7 +1,7 @@
-import { HistoryIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { HistoryIcon } from "@/components/icons";
 import { HistorySelection, RowBox, RowTrash, SelectAllBox, SelectionBar } from "@/components/history/selection";
 import { EmptyState, PageContainer, PageHeader } from "@/components/page-header";
 import { VerdictBadge } from "@/components/report/verdict-badge";

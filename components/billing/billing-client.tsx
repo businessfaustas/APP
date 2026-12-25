@@ -1,9 +1,9 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader } from "@/components/icons";
 import { PackCard, PackStage, packSequence, SingleCheck } from "@/components/billing/pack-card";
 import { Button } from "@/components/ui/button";
 import { PACKS, SINGLE_PACK, type PlanId } from "@/lib/billing/plans";
@@ -59,7 +59,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
                       disabled={!stripeEnabled || busy !== null}
                       onClick={() => void run(id, () => go("/api/stripe/checkout", { item: id }))}
                     >
-                      {busy === id && <Loader2Icon className="animate-spin" />} {t("billing.buyPack", { n: p.reports })}
+                      {busy === id && <BidLoader />} {t("billing.buyPack", { n: p.reports })}
                     </Button>
                   )}
                 />
@@ -75,7 +75,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
                 disabled={!stripeEnabled || busy !== null}
                 onClick={() => void run(SINGLE_PACK, () => go("/api/stripe/checkout", { item: SINGLE_PACK }))}
               >
-                {busy === SINGLE_PACK && <Loader2Icon className="animate-spin" />} {t("pricing.buySingle")}
+                {busy === SINGLE_PACK && <BidLoader />} {t("pricing.buySingle")}
               </Button>
             )}
           />

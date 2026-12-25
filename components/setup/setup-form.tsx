@@ -1,11 +1,11 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -297,7 +297,7 @@ export function SetupForm({
           )}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={!ready || busy} data-testid="setup-save">
-              {busy && <Loader2Icon className="animate-spin" />} {busy ? t("setup.saving") : t("setup.save")}
+              {busy && <BidLoader />} {busy ? t("setup.saving") : t("setup.save")}
             </Button>
             <Button type="button" variant="ghost" asChild>
               <Link href="/app">{t("setup.skip")}</Link>

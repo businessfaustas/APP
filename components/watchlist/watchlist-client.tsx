@@ -1,7 +1,8 @@
 "use client";
 
+import { BellIcon } from "@/components/icons";
 import { formatSaleDate } from "@/lib/time/zones";
-import { BellIcon, Trash2Icon } from "lucide-react";
+import { Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

@@ -1,7 +1,6 @@
 "use client";
 
-import { InfoIcon } from "lucide-react";
-
+import { InfoIcon } from "@/components/icons";
 import { PERSONAL_MARGIN_BPS } from "@/lib/analysis/purpose";
 import { useT } from "@/lib/i18n/client";
 

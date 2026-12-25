@@ -12,8 +12,15 @@ export default async function NotFound() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       <Logo className="text-2xl" />
+      {/* the code, with the logo's dot looking around inside the zero */}
+      <p className="display flex items-center gap-2 text-[8rem] leading-none" aria-label={t("notFound.code")}>
+        <span aria-hidden="true">4</span>
+        <span aria-hidden="true" className="border-foreground grid h-[5.6rem] w-[5.6rem] place-items-center rounded-full border-[1.15rem]">
+          <span className="lost bg-brand size-6 rounded-full" />
+        </span>
+        <span aria-hidden="true">4</span>
+      </p>
       <div className="space-y-2">
-        <p className="text-primary text-sm font-semibold tracking-widest">{t("notFound.code")}</p>
         <h1 className="font-display text-3xl font-semibold tracking-tight">{t("notFound.title")}</h1>
         <p className="text-muted-foreground text-sm">{t("notFound.body")}</p>
       </div>

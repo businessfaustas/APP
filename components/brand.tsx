@@ -16,11 +16,11 @@ export function LogoArt({ className, tone }: { className?: string; tone?: "onOra
       viewBox={LOGO_VIEWBOX}
       role="img"
       aria-label={BRAND_NAME}
-      className={cn("h-[1.4em] w-auto shrink-0", tone === "onOrange" && "[--logo-dot:#f3f2ee] [--logo:#111111]", className)}
+      className={cn("h-[1.4em] w-auto shrink-0 overflow-visible", tone === "onOrange" && "[--logo-dot:#f3f2ee] [--logo:#111111]", className)}
       style={{ aspectRatio: LOGO_ASPECT }}
     >
       <path d={LOGO_LETTERS} fillRule="evenodd" style={{ fill: "var(--logo, currentColor)" }} />
-      <circle cx={LOGO_DOT.cx} cy={LOGO_DOT.cy} r={LOGO_DOT.r} style={{ fill: "var(--logo-dot, #ff5a1f)" }} />
+      <circle className="logo-dot" cx={LOGO_DOT.cx} cy={LOGO_DOT.cy} r={LOGO_DOT.r} style={{ fill: "var(--logo-dot, #ff5a1f)" }} />
     </svg>
   );
 }

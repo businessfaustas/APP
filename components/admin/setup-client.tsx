@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckIcon, CopyIcon, Loader2Icon, PlugZapIcon } from "lucide-react";
+import { CheckIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader, PlugZapIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +31,7 @@ export function TestButton({ integration }: { integration: string }) {
   return (
     <div className="flex max-w-sm flex-col items-start gap-2 md:items-end">
       <Button size="sm" variant="outline" onClick={() => void run()} disabled={busy} data-testid={`test-${integration}`}>
-        {busy ? <Loader2Icon className="animate-spin" /> : <PlugZapIcon />} Test
+        {busy ? <BidLoader /> : <PlugZapIcon />} Test
       </Button>
       {result && (
         <span className={cn("text-xs leading-snug break-words whitespace-pre-line md:text-right", result.ok ? "text-go" : "text-stop")} role="status">

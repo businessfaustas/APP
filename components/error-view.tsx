@@ -1,9 +1,9 @@
 "use client";
 
-import { TriangleAlertIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 
+import { TriangleAlertIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { reportClientError } from "@/lib/analytics/client";
 import { useT } from "@/lib/i18n/client";
@@ -21,8 +21,8 @@ export function ErrorView({ error, retry, scope }: { error: Error & { digest?: s
   const app = scope === "app";
   return (
     <div role="alert" className="mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center gap-5 px-4 py-16 text-center">
-      <span className="bg-stop-soft text-stop grid size-12 place-items-center rounded-full">
-        <TriangleAlertIcon className="size-6" aria-hidden="true" />
+      <span className="bg-stop-soft text-stop grid size-20 place-items-center rounded-full">
+        <TriangleAlertIcon className="size-10" aria-hidden="true" />
       </span>
       <div className="space-y-2">
         <h1 className="font-display text-2xl font-semibold tracking-tight">{app ? t("errors.appTitle") : t("errors.title")}</h1>

@@ -1,8 +1,8 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { SearchIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
 import { cn, formatBps, formatUsd } from "@/lib/utils";
 

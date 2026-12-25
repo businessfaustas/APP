@@ -1,6 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useState } from "react";
+
 import {
   BookOpenIcon,
   CalculatorIcon,
@@ -12,10 +15,7 @@ import {
   SlidersHorizontalIcon,
   TrendingUpIcon,
   WrenchIcon,
-} from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
-
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
@@ -177,7 +177,7 @@ const REPORT_TABS = [
 const TAB_LIST =
   "bg-surface-2 border-foreground/20 h-auto w-full gap-1.5 rounded-[1.4rem] border-2 p-1.5 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.6)] snap-x pr-8 sm:pr-1.5";
 const TAB =
-  "text-foreground/80 hover:bg-foreground/10 hover:text-foreground data-[state=active]:bg-brand data-[state=active]:text-[#111] data-[state=active]:shadow-sm h-11 snap-start gap-1.5 rounded-2xl px-3.5 text-[0.92rem] font-semibold [&_svg]:size-[1.1rem] [&_svg]:opacity-100";
+  "text-foreground/80 hover:bg-foreground/10 hover:text-foreground data-[state=active]:bg-brand data-[state=active]:text-[#111] data-[state=active]:[--ic-dot:#fff] data-[state=active]:[--ic-ground:var(--brand)] data-[state=active]:shadow-sm h-11 snap-start gap-1.5 rounded-2xl px-3.5 text-[0.92rem] font-semibold [&_svg]:size-[1.1rem] [&_svg]:opacity-100";
 
 function CompletedReport() {
   const [tab, setTab] = useState("overview");

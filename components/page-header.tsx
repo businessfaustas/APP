@@ -26,13 +26,29 @@ export function PageContainer({ children, className }: { children: React.ReactNo
   return <div className={cn("mx-auto w-full max-w-[1280px] space-y-2.5 px-3 py-3 sm:px-4", className)}>{children}</div>;
 }
 
+const WAVE = Array.from({ length: 13 * 5 }, (_, i) => ({ x: i % 13, y: Math.floor(i / 13) }));
+
+/**
+ * What a list shows before anything is in it: the page's icon on an ink disc, in front of a small field of dots (the dashboard's
+ * chart dots) with a wave running out from behind it.
+ */
 export function EmptyState({ icon, title, children }: { icon?: React.ReactNode; title: string; children?: React.ReactNode }) {
   return (
-    <div className="relative isolate flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[1.75rem] border border-dashed px-6 py-16 text-center">
-      <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(50%_60%_at_50%_40%,black,transparent)]" />
+    <div className="flex flex-col items-center justify-center gap-2 rounded-[1.75rem] border border-dashed px-6 py-14 text-center">
       {icon && (
-        <div className="bg-primary/12 text-primary mb-2 grid size-14 place-items-center rounded-2xl shadow-[0_0_0_8px_color-mix(in_oklab,var(--color-primary)_6%,transparent)] [&_svg]:size-6">
-          {icon}
+        <div className="group relative mb-5 grid place-items-center">
+          <div aria-hidden="true" className="grid grid-cols-[repeat(13,0.5rem)] gap-2.5 [mask-image:radial-gradient(60%_90%_at_50%_50%,black_30%,transparent)]">
+            {WAVE.map(({ x, y }) => (
+              <span
+                key={`${x}-${y}`}
+                className="dot-wave bg-foreground/20 size-2 rounded-full"
+                style={{ ["--i" as string]: Math.abs(x - 6) + Math.abs(y - 2) }}
+              />
+            ))}
+          </div>
+          <div className="bg-foreground text-background absolute grid size-[5.5rem] place-items-center rounded-full [--ic-ground:var(--foreground)] [&_svg]:size-11">
+            {icon}
+          </div>
         </div>
       )}
       <div className="text-lg font-semibold tracking-tight">{title}</div>

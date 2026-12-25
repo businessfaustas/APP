@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDownIcon, CircleAlertIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 
+import { CircleAlertIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon } from "@/components/icons";
 import { TileTitle } from "@/components/dashboard/widgets";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";

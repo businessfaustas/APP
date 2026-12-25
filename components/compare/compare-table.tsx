@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDownUpIcon, EyeIcon, Loader2Icon } from "lucide-react";
+import { ArrowDownUpIcon } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader, EyeIcon } from "@/components/icons";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -139,7 +140,7 @@ export function CompareTable({ batchId, initial }: { batchId: string; initial: C
                   </Link>
                 ) : (
                   <span className="inline-flex items-center gap-2">
-                    <Loader2Icon className="size-3.5 animate-spin" /> {t("compare.analyzing", { pct: r.progress })}
+                    <BidLoader className="size-3.5" /> {t("compare.analyzing", { pct: r.progress })}
                   </span>
                 )}
               </TableCell>

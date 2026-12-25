@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { DotColumns, SegmentBar, scoreFill, type Day } from "@/components/dashboard/charts";
+import { VerdictFlag } from "@/components/icons";
 import { CountTo } from "@/components/motion/count-to";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { Badge } from "@/components/ui/badge";
@@ -107,7 +108,9 @@ export function VerdictMix({ counts }: { counts: Partial<Record<"GO" | "BE_CAUTI
           const n = counts[v.key] ?? 0;
           return (
             <li key={v.key} className="flex items-center gap-3 py-2.5">
-              <span className="size-3 shrink-0 rounded-full" style={{ background: v.color }} aria-hidden="true" />
+              <span className="grid size-6 shrink-0 place-items-center rounded-full text-[#111]" style={{ background: v.color }} aria-hidden="true">
+                <VerdictFlag verdict={v.key} className="size-3.5" />
+              </span>
               <span className="flex-1 text-sm">{t(`domain.verdict.${v.key}`)}</span>
               <span className="num text-muted-foreground text-xs">{Math.round((n / total) * 100)}%</span>
               <span className="display w-12 text-right text-2xl">{n}</span>

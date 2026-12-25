@@ -1,9 +1,10 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
-import { CheckIcon, EyeIcon, EyeOffIcon, MailCheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
+import { EyeIcon, EyeOffIcon, MailCheckIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

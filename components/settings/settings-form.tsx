@@ -1,22 +1,22 @@
 "use client";
 
+import { CopyIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+
 import {
+  BidLoader,
   CheckCircle2Icon,
-  CopyIcon,
   GlobeIcon,
   KeyRoundIcon,
-  Loader2Icon,
   MapPinIcon,
   PlugIcon,
   ReceiptIcon,
   TrendingUpIcon,
   WrenchIcon,
   XCircleIcon,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { toast } from "sonner";
-
+} from "@/components/icons";
 import { RebuiltValueField } from "@/components/report/what-if-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -393,7 +393,7 @@ export function SettingsForm({
         <div className="bg-card/85 flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur-xl sm:px-5">
           <p className="text-muted-foreground text-sm">{t("settings.saveHint")}</p>
           <Button onClick={() => void save()} disabled={busy} className="shrink-0">
-            {busy && <Loader2Icon className="animate-spin" />} {t("settings.save")}
+            {busy && <BidLoader />} {t("settings.save")}
           </Button>
         </div>
       </div>

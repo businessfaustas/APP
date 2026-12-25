@@ -1,21 +1,10 @@
 "use client";
 
-import {
-  BookOpenIcon,
-  CalculatorIcon,
-  CreditCardIcon,
-  EyeIcon,
-  GaugeIcon,
-  HistoryIcon,
-  LayoutGridIcon,
-  LogOutIcon,
-  PlusIcon,
-  SettingsIcon,
-  ShieldIcon,
-} from "lucide-react";
+import { LogOutIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { BookOpenIcon, CalculatorIcon, CreditCardIcon, EyeIcon, GaugeIcon, HistoryIcon, LayoutGridIcon, SettingsIcon, ShieldIcon } from "@/components/icons";
 import { LogoArt } from "@/components/brand";
 import { requestNewAnalysis } from "@/components/input/new-analysis-event";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -73,12 +62,23 @@ function NavPill({ item, active, label }: { item: NavItem; active: boolean; labe
       aria-current={active ? "page" : undefined}
       title={label}
       className={cn(
-        "flex h-10 items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors",
-        active ? "bg-brand text-brand-foreground px-4" : "text-muted-foreground hover:text-foreground hover:bg-foreground/10 w-9 lg:w-10",
+        "flex h-10 items-center rounded-full text-sm font-medium whitespace-nowrap transition-[padding,background-color,color] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+        active ? "bg-brand text-brand-foreground px-2 lg:px-4" : "text-muted-foreground hover:text-foreground hover:bg-foreground/10 px-2 lg:px-2.5",
       )}
     >
-      <item.icon className="size-[18px] shrink-0" />
-      <span className={active ? "" : "sr-only"}>{label}</span>
+      <item.icon className="size-5 shrink-0" />
+      {/* the name unrolls from the icon (a grid column from 0 to 1fr), and stays readable to a screen reader while it is closed.
+          On a tablet there is only room for the icons. */}
+      <span
+        className={cn(
+          "grid transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+          active ? "grid-cols-[0fr] lg:grid-cols-[1fr]" : "grid-cols-[0fr]",
+        )}
+      >
+        <span className="min-w-0 overflow-hidden">
+          <span className="pl-2">{label}</span>
+        </span>
+      </span>
     </Link>
   );
 }
@@ -113,9 +113,9 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
             >
               <span aria-hidden="true" className="bg-brand size-2 rounded-full" />
               <span className="num font-medium">{user.creditsRemaining}</span>
-              <span className="text-muted-foreground hidden lg:inline">{t(`pricing.plans.${planId(user.plan)}.name`)}</span>
+              <span className="text-muted-foreground hidden xl:inline">{t(`pricing.plans.${planId(user.plan)}.name`)}</span>
             </Link>
-            <Button asChild className="hidden h-12 w-12 p-0 md:inline-flex lg:w-auto lg:px-5" aria-label={t("nav.newAnalysis")}>
+            <Button asChild className="hidden h-12 w-12 p-0 md:inline-flex xl:w-auto xl:px-5" aria-label={t("nav.newAnalysis")}>
               <Link
                 href="/app"
                 onClick={(e) => {
@@ -127,14 +127,14 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
                 }}
               >
                 <PlusIcon />
-                <span className="hidden lg:inline">{t("nav.newAnalysis")}</span>
+                <span className="hidden xl:inline">{t("nav.newAnalysis")}</span>
               </Link>
             </Button>
-            <div className="bg-card hidden h-12 items-center gap-1 rounded-full border px-2 lg:flex">
+            <div className="bg-card hidden h-12 items-center gap-1 rounded-full border px-2 xl:flex">
               <LanguageSwitcher />
               <ThemeToggle />
             </div>
-            <div className="bg-card hidden h-12 items-center gap-1 rounded-full border px-1.5 lg:flex">
+            <div className="bg-card hidden h-12 items-center gap-1 rounded-full border px-1.5 xl:flex">
               <span
                 className="bg-foreground text-background grid size-9 shrink-0 place-items-center rounded-full text-xs font-semibold"
                 title={user.name ?? user.email}
@@ -157,13 +157,13 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
                 </button>
               </form>
             </div>
-            {/* below the large breakpoint the account, language and theme fold into one menu */}
+            {/* below 1280px the account, language and theme fold into one menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label={user.name ?? user.email}
-                  className="bg-card grid size-12 cursor-pointer place-items-center rounded-full border lg:hidden"
+                  className="bg-card grid size-12 cursor-pointer place-items-center rounded-full border xl:hidden"
                 >
                   <span className="bg-foreground text-background grid size-9 place-items-center rounded-full text-xs font-semibold">
                     {initials(user.name, user.email)}

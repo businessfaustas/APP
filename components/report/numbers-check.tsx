@@ -1,8 +1,9 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, ShieldAlertIcon, ShieldCheckIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react";
 import { useMemo } from "react";
 
+import { ShieldAlertIcon, ShieldCheckIcon } from "@/components/icons";
 import { selfCheck, type SelfCheckResult } from "@/lib/calc/selfCheck";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";

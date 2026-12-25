@@ -1,8 +1,9 @@
 "use client";
 
-import { RotateCcwIcon, WandSparklesIcon } from "lucide-react";
+import { RotateCcwIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { WandSparklesIcon } from "@/components/icons";
 import { CostWaterfall } from "@/components/report/charts";
 import { DealSummary } from "@/components/report/deal-card";
 import { MoneyInput, RebuiltValueField, SliderRow } from "@/components/report/what-if-panel";

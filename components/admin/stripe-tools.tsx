@@ -1,8 +1,9 @@
 "use client";
 
-import { CheckIcon, CopyIcon, Loader2Icon, PackagePlusIcon, WebhookIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, PackagePlusIcon, WebhookIcon } from "lucide-react";
 import { useState } from "react";
 
+import { BidLoader } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 interface PriceRow {
@@ -66,10 +67,10 @@ export function StripeTools() {
       </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => void run("create-prices")} disabled={busy !== null} data-testid="stripe-create-prices">
-          {busy === "prices" ? <Loader2Icon className="animate-spin" /> : <PackagePlusIcon />} Create prices
+          {busy === "prices" ? <BidLoader /> : <PackagePlusIcon />} Create prices
         </Button>
         <Button size="sm" variant="outline" onClick={() => void run("create-webhook")} disabled={busy !== null} data-testid="stripe-create-webhook">
-          {busy === "webhook" ? <Loader2Icon className="animate-spin" /> : <WebhookIcon />} Create webhook
+          {busy === "webhook" ? <BidLoader /> : <WebhookIcon />} Create webhook
         </Button>
       </div>
       {error && (

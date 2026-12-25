@@ -1,9 +1,10 @@
 "use client";
 
-import { ImagePlusIcon, Loader2Icon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { BidLoader, ImagePlusIcon } from "@/components/icons";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +60,7 @@ export function PhotoUpload({ value, onChange, className }: { value: string[]; o
           drag && "border-primary bg-primary/5",
         )}
       >
-        {busy ? <Loader2Icon className="size-5 animate-spin" /> : <ImagePlusIcon className="size-5" />}
+        {busy ? <BidLoader className="size-5" /> : <ImagePlusIcon className="size-5" />}
         <span>{busy ? t("photos.uploading") : t("photos.add")}</span>
       </button>
       <input
