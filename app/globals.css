@@ -947,6 +947,10 @@
   [class*="ic-"] {
     animation: none !important;
   }
+  /* A beam that does not move is only a stain on the car. */
+  .scan {
+    visibility: hidden;
+  }
   /* Still reads as busy, without anything moving. */
   .bid-loader {
     animation: bid-fade 2.4s ease-in-out infinite;

@@ -10,5 +10,17 @@
     "package": "effect",
     "reason": "Reached only through the Prisma CLI's config loader (prisma > @prisma/config > effect). Build-time tooling on our own config; no untrusted regex input. Forcing effect 3.22 breaks the loader (tried and reverted); waiting for a Prisma release.",
     "reviewBy": "2027-01-31"
+  },
+  {
+    "ghsa": "GHSA-42h4-gpjh-8xhf",
+    "package": "domutils",
+    "reason": "cheerio > domutils removeSubsets() is only slow when it is given thousands of nodes at once; cheerio's selectors call it with the one node we search from. Measured with hostile pages (20,000 table rows, 2,000 nested blocks): about 1 ms in total. The fix needs domutils 4, which breaks cheerio 1.2.0's selectors (tried and reverted); waiting for a cheerio release.",
+    "reviewBy": "2027-01-31"
+  },
+  {
+    "ghsa": "GHSA-67qx-9g9r-35qr",
+    "package": "domutils",
+    "reason": "Concerns getFeed() (RSS and Atom parsing), which neither this app nor cheerio calls. The fix needs domutils 4, which breaks cheerio 1.2.0's selectors (tried and reverted); waiting for a cheerio release.",
+    "reviewBy": "2027-01-31"
   }
 ]
