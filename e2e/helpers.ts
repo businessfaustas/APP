@@ -6,10 +6,14 @@ export const LOTS = {
   civic: "https://www.copart.com/lot/90000005",
 } as const;
 
-/** Navigates and waits until React has hydrated, so clicks and typing reach the handlers. */
+/**
+ * Navigates and waits until React has hydrated, so clicks and typing reach the handlers, and until the streamed part of the page has been
+ * swapped in: until then a hidden copy of it (`<div hidden id="S:0">`) sits in the document and a locator can match everything twice.
+ */
 export async function open(page: Page, path: string) {
   await page.goto(path);
   await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  await expect(page.locator('div[hidden][id^="S:"]')).toHaveCount(0);
 }
 
 /** Waits for a client-side navigation, failing fast with the toast text if the app shows an error instead. */

@@ -411,3 +411,22 @@ The interface used lucide's outline icons, a spinner and glossy icon plates, whi
 - **Motion rules:** an icon plays once, when pointed at or focused or when its page or tab becomes the current one; nothing loops except waiting signs, empty lists, the 404 and the dashboard's dial. Movement on scroll and on tab changes moves things but never fades them, so text is readable from the first frame. It is all CSS (no animation library), and people who asked for reduced motion get still pictures (the waiting sign fades gently instead).
 - **The scan beam** is `--scan-beam` (orange, white on the orange tile). It used the text colour before, which is black on the light theme, and drew a dark smear over the car.
 - **A new icon** goes in the same file: 24-unit grid, solid shapes, at most one dot, `ic-*` class on the part that moves.
+
+## Machined metal, one orange light, and rendered objects (27 December 2026)
+
+**Why.** The owner turned down a calmer version of the flat tiles and then marked eight parts of the app to redo (the home page's figures and sample report, the navigation icons, the dashboard's hero, credits and statistics, the report's bid chart and score breakdown) with three references: a black and copper metal object on an orange field, charcoal panels with orange charts, and black screens with a lit edge. This replaces the materials of "Flat tiles in black, white and orange"; its layout, corners, type and accent stay.
+
+**The materials** (`app/globals.css`). `.metal` is every dark tile: charcoal with a soft light on the top edge. It is applied to `[data-slot="card"]` inside `.dark`, so ink tiles have it in both themes and all cards have it in the dark theme. `.screen-in` is a groove or screen cut into it, `.plate` is a raised plate on it, `.lit-edge` runs an orange light round the one thing to look at (at most one per tile), `.ember` is the orange hero tile. The dark theme's page is near black so the metal stands off it.
+
+**Colour in charts.** Orange is the measured value. White and grey are what it is compared with. Green, amber and red are only for verdicts and losses. The score arc is therefore orange at every score: the verdict next to it already says good or bad.
+
+**What each part became.**
+
+- _Dashboard statistics:_ seven tiles showed four facts, and the same fourteen days were drawn three times. They are now four tiles: reports with their days as bars (`DayBars`), the average score as an arc over the verdict split, the profit in GO deals, the upcoming sales.
+- _Dashboard hero:_ the latest finished lot with its own photo, on a screen that links to its report, with the three steps of an analysis running under it. With no photo yet, the metal flag stands alone.
+- _Bid chart:_ the expected case is the thick orange line and only its profit is filled. Best and worst are thin, told apart by dashes. The marks (now, safe, max, break-even) are named under the axis.
+- _Score breakdown:_ a waterfall from 100 to the score, so each reason lines up with what was left before it.
+- _Bid scale_ (`PriceLine`) _and the home page's ruler:_ one groove, filled to the safe bid, dimmer to the max, hatched to break-even. The amounts are in a row under it and cannot collide.
+- _Navigation:_ plain outline icons from lucide, with the name shown under the bar on hover and focus. The set in `components/icons.tsx` stays everywhere else.
+
+**The objects** are our own renders (`scripts/make-metal-art.py`, Blender Cycles), 40 to 55 KB each, shown with `MetalObject`. A light passes over them; with reduced motion nothing moves and the last step's name stays.

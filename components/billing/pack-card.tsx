@@ -19,7 +19,7 @@ const TONES: Record<PackId, Tone> = { PACK_1: "ink", PACK_5: "paper", PACK_10: "
 
 /** The buy button for a tile: orange on black, black on white and on orange. */
 export const CTA_ON_INK = "h-12 w-full rounded-full bg-brand! text-[#111]! font-medium hover:brightness-105";
-export const CTA_ON_LIGHT = "h-12 w-full rounded-full bg-[#111]! text-white! font-medium hover:bg-black!";
+export const CTA_ON_LIGHT = "h-12 w-full rounded-full bg-[#111]! bg-none! text-white! font-medium hover:bg-black!";
 export const ctaFor = (tone: Tone) => (tone === "ink" ? CTA_ON_INK : CTA_ON_LIGHT);
 
 const WHO = { 5: "who5", 10: "who10", 30: "who30", 100: "who100" } as const;

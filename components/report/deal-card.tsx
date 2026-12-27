@@ -31,50 +31,6 @@ export function scoreTone(score: number): "go" | "caution" | "stop" {
 /** The ink of a tone, as a CSS colour. */
 const TONE_VAR = { go: "var(--go)", caution: "var(--caution)", stop: "var(--stop)" } as const;
 
-/**
- * The deal score on a 0 to 100 ruler with a flag planted at the score, the same sign as on the price line. The two verdict
- * thresholds (40 and 70) are marked on the scale, so the number says which side it falls on. Replaces the ring gauge.
- */
-export function ScoreMeter({ score, className }: { score: number; className?: string }) {
-  const t = useT();
-  const tone = scoreTone(score);
-  const s = Math.max(0, Math.min(100, score));
-  return (
-    <div className={cn("space-y-2", className)} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score} aria-label={t("report.dealScore")}>
-      <div className="flex items-end justify-between gap-3">
-        <span className="label">{t("report.dealScore")}</span>
-        <span className="display text-[2rem]">
-          {score}
-          <span className="text-muted-foreground ml-0.5 text-base font-semibold">/100</span>
-        </span>
-      </div>
-      <div className="relative h-9">
-        <div className="bg-foreground/25 absolute inset-x-0 top-[0.6rem] h-px" />
-        <div className="grow-x absolute top-2 h-2 rounded-[1px]" style={{ width: `${s}%`, background: TONE_VAR[tone] }} />
-        <span aria-hidden="true" className="absolute top-0 h-[1.1rem] w-0.5 -translate-x-1/2" style={{ left: `${s}%`, background: TONE_VAR[tone] }} />
-        {Array.from({ length: 11 }, (_, i) => i * 10).map((v) => (
-          <span
-            key={v}
-            aria-hidden="true"
-            className={cn("bg-foreground/40 absolute top-[1.05rem] w-px", v === 40 || v === 70 ? "h-2.5" : "h-1.5")}
-            style={{ left: `${v}%` }}
-          />
-        ))}
-        {[40, 70].map((v) => (
-          <span
-            key={v}
-            aria-hidden="true"
-            className="num text-muted-foreground absolute top-[1.55rem] -translate-x-1/2 text-[0.68rem]"
-            style={{ left: `${v}%` }}
-          >
-            {v}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Deal score as a ring gauge (0–100). */
 export function ScoreRing({ score, size = 76, label, caption }: { score: number; size?: number; label?: string; caption?: string }) {
   const t = useT();
@@ -283,10 +239,7 @@ function VerdictTile({ calc, reasons, unconfirmed = false }: { calc: Calculation
       style={{ background: unconfirmed ? "var(--caution-fill)" : VERDICT_FILL[calc.verdict] }}
     >
       <div className="flex items-start justify-between text-sm font-medium">
-        <span className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="size-2 bg-[#111]" />
-          {t("report.verdictLabel")}
-        </span>
+        <span className="flex items-center gap-2.5">{t("report.verdictLabel")}</span>
         {unconfirmed ? <AlertTriangleIcon className="size-9" /> : <VerdictFlag key={calc.verdict} verdict={calc.verdict} raise className="size-12" />}
       </div>
       <div className="space-y-4">
@@ -317,7 +270,7 @@ function ProfitTile({ calc }: { calc: CalculationResult }) {
   const target = calc.targetProfit;
   const share = profit === null || target <= 0 ? 0 : Math.max(0, Math.min(1, profit / target));
   return (
-    <Card tone="paper" className="gap-0 px-6 sm:px-8 sm:py-8" data-testid="profit-tile">
+    <Card className="gap-0 px-6 sm:px-8 sm:py-8" data-testid="profit-tile">
       <TileTitle>{t("report.expectedProfit")}</TileTitle>
       <div className={cn("display mt-5 text-[3rem] sm:text-[3.6rem]", (profit ?? 0) < 0 && "text-stop")}>
         {profit === null ? "—" : <CountTo value={profit} format={formatUsd} />}
@@ -378,11 +331,11 @@ export function DealSummary({
         <div className="min-h-[16rem] md:col-span-2">{photo}</div>
         <div className="grid gap-2.5 md:col-span-5 md:grid-cols-3">
           <VerdictTile calc={calc} reasons={2} unconfirmed={unconfirmed} />
-          <Card tone="ink" className="px-6">
+          <Card tone="ink" className="px-6 sm:px-8 sm:py-8">
             <TileTitle>
               <Term k="score">{t("report.dealScore")}</Term>
             </TileTitle>
-            <ScoreGauge value={calc.dealScore} label={t("report.dealScore")} size="md" />
+            <ScoreGauge value={calc.dealScore} label={t("report.dealScore")} titled className="m-auto" />
           </Card>
           <ProfitTile calc={calc} />
         </div>
@@ -395,11 +348,11 @@ export function DealSummary({
       <div className="grid gap-2.5 md:col-span-2">
         <VerdictTile calc={calc} reasons={0} />
         <Card tone="ink" className="px-6">
-          <ScoreGauge value={calc.dealScore} label={t("report.dealScore")} size="md" />
+          <ScoreGauge value={calc.dealScore} label={t("report.dealScore")} />
         </Card>
       </div>
 
-      <Card tone="paper" className="gap-6 px-6 sm:px-8 sm:py-8 md:col-span-5">
+      <Card tone="ink" className="gap-6 px-6 sm:px-8 sm:py-8 md:col-span-5">
         {calc.verdictReasons.length > 0 && (
           <ul className="divide-border divide-y" aria-label={t("report.whyVerdict")}>
             {calc.verdictReasons.slice(0, 3).map((r) => (

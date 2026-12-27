@@ -60,7 +60,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
   return (
     <div
       className={cn(
-        "dark text-foreground top-line relative isolate aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0a0c14] shadow-2xl sm:aspect-[5/4]",
+        "dark text-foreground top-line relative isolate aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0c0c0c] shadow-2xl sm:aspect-[5/4]",
         className,
       )}
     >
@@ -102,7 +102,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
       </div>
 
       <div className="rise absolute bottom-4 left-4 sm:bottom-5 sm:left-5" style={{ ["--i" as string]: 3 }}>
-        <div className="float rounded-2xl border border-white/10 bg-[#11131d]/85 p-3.5 shadow-xl backdrop-blur sm:p-4">
+        <div className="float rounded-2xl border border-white/10 bg-[#1a1a19]/85 p-3.5 shadow-xl backdrop-blur sm:p-4">
           <div key={car.src} className="fade-in">
             <VerdictBadge verdict={car.verdict} />
             <div className="label mt-2.5 max-w-[8.5rem] leading-snug">{t("report.doNotBidAbove")}</div>
@@ -114,7 +114,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
       <div className="rise absolute right-4 bottom-4 flex items-end gap-3 sm:right-5 sm:bottom-5" style={{ ["--i" as string]: 5 }}>
         {top.length > 0 && (
           <div
-            className="float hidden w-40 rounded-2xl border border-white/10 bg-[#11131d]/85 p-3.5 shadow-xl backdrop-blur md:block"
+            className="float hidden w-40 rounded-2xl border border-white/10 bg-[#1a1a19]/85 p-3.5 shadow-xl backdrop-blur md:block"
             style={{ animationDelay: "0.9s" }}
           >
             <div className="label">{t("report.damageCard")}</div>
@@ -142,7 +142,7 @@ export function Showcase({ data, className }: { data: ShowcaseData; className?: 
             </div>
           </div>
         )}
-        <div className="float w-[7rem] rounded-xl border border-white/10 bg-[#11131d]/85 p-3 shadow-xl backdrop-blur" style={{ animationDelay: "1.7s" }}>
+        <div className="float w-[7rem] rounded-xl border border-white/10 bg-[#1a1a19]/85 p-3 shadow-xl backdrop-blur" style={{ animationDelay: "1.7s" }}>
           <div className="label">{t("report.dealScore")}</div>
           <div className="display mt-0.5 text-[2.6rem]">{car.score}</div>
           <div className="relative mt-1.5 h-1.5 bg-white/15" aria-hidden="true">

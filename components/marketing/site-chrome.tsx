@@ -35,7 +35,7 @@ export async function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
-          <LanguageSwitcher className="group-data-[hero=true]/hdr:bg-white/15 group-data-[hero=true]/hdr:[&_button]:text-white/75 group-data-[hero=true]/hdr:[&_button[aria-pressed=true]]:bg-white group-data-[hero=true]/hdr:[&_button[aria-pressed=true]]:text-[#2d2e8e]" />
+          <LanguageSwitcher className="group-data-[hero=true]/hdr:bg-white/15 group-data-[hero=true]/hdr:[&_button]:text-white/75 group-data-[hero=true]/hdr:[&_button[aria-pressed=true]]:bg-white group-data-[hero=true]/hdr:[&_button[aria-pressed=true]]:text-[#111]" />
           <span className="hidden sm:inline-flex">
             <ThemeToggle className="group-data-[hero=true]/hdr:text-white group-data-[hero=true]/hdr:hover:bg-white/10 group-data-[hero=true]/hdr:hover:text-white" />
           </span>
@@ -47,11 +47,7 @@ export async function SiteHeader() {
           >
             <Link href="/login">{t("common.signIn")}</Link>
           </Button>
-          <Button
-            asChild
-            size="sm"
-            className="px-3 group-data-[hero=true]/hdr:rounded-full group-data-[hero=true]/hdr:bg-white group-data-[hero=true]/hdr:text-[#2d2e8e] group-data-[hero=true]/hdr:hover:bg-white/90 sm:px-4"
-          >
+          <Button asChild size="sm" className="px-3 sm:px-4">
             <Link href="/app">{t("common.analyzeLot")}</Link>
           </Button>
         </div>

@@ -270,7 +270,7 @@ export function RangeTile() {
   ];
   const maxMove = Math.max(1, ...moves.map((m) => Math.abs(m.v)));
   return (
-    <Card tone="paper" className="rise gap-6 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 0 }} data-testid="scenario-card">
+    <Card className="rise gap-6 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 0 }} data-testid="scenario-card">
       <div className="flex items-start justify-between gap-3">
         <TileTitle>{t("ov.rangeTitle", { amount: formatUsd(calc.maxBid) })}</TileTitle>
         <span className="text-muted-foreground text-xs">{t("ov.rangeHint")}</span>

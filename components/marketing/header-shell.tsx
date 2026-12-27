@@ -44,7 +44,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
         // at the very top it floats clear over the hero; once the page moves it gets a tinted, blurred back so text scrolling under it stays out of the way
         overHero
           ? scrolled
-            ? "border-white/10 bg-[#2d2e8e]/80 text-white backdrop-blur-xl"
+            ? "border-white/10 bg-[#0e0e0e]/85 text-white backdrop-blur-xl"
             : "border-transparent bg-transparent text-white"
           : "bg-background/80 supports-[backdrop-filter]:bg-background/60 backdrop-blur-xl",
       )}

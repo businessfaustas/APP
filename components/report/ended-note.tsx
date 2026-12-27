@@ -40,7 +40,7 @@ export function EndedAuctionNote() {
   }
 
   return (
-    <Card tone="paper" className="rise gap-5 px-6 sm:px-8 sm:py-8" data-testid="ended-note">
+    <Card className="rise gap-5 px-6 sm:px-8 sm:py-8" data-testid="ended-note">
       <TileTitle>{t("report.endedTitle")}</TileTitle>
       {rational && (
         <div className="space-y-2" data-testid="ended-rational-block">

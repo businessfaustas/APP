@@ -186,7 +186,7 @@ export function OverviewTab({ onOpenTab }: { onOpenTab?: (tab: string) => void }
       )}
       <div className="grid items-stretch gap-2.5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <AiPhotosTile onOpenTab={onOpenTab} />
-        <Card tone="paper" className="rise gap-4 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 1 }}>
+        <Card className="rise gap-4 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 1 }}>
           <div className="flex items-center justify-between gap-3">
             <TileTitle>{t("ov.risksTitle")}</TileTitle>
             {serious > 0 && <Badge variant="caution">{t("report.toCheckN", { n: serious })}</Badge>}

@@ -2,14 +2,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * The brand's indigo field: the hero panels of the home page, the dashboard and the sign-in page. It is the same indigo in light
- * and dark mode, with film grain and two faint arcs, and its children are drawn in the dark theme's colours (`dark`), so inputs,
+ * and dark mode, with film grain (and two faint arcs with `arcs`), and its children are drawn in the dark theme's colours (`dark`), so inputs,
  * badges and muted text keep working on it. Put the content inside; it sits above the decoration.
  */
 export function IndigoField({
   children,
   className,
   as: Tag = "div",
-  arcs = true,
+  arcs = false,
   flip = false,
   id,
 }: {

@@ -340,7 +340,7 @@ export function MarketTile() {
   const region = regions.find((r) => r.code === code) ?? regions[0];
   if (!region) return null;
   return (
-    <Card tone="paper" className="rise gap-5 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 5 }} data-testid="market-tile">
+    <Card className="rise gap-5 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 5 }} data-testid="market-tile">
       <TileTitle>{t("ov.mk.title")}</TileTitle>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {regions.length > 1 && (

@@ -1,10 +1,22 @@
 "use client";
 
-import { LogOutIcon, PlusIcon } from "lucide-react";
+import {
+  CalculatorIcon,
+  Columns2Icon,
+  EyeIcon,
+  HistoryIcon,
+  HouseIcon,
+  LogOutIcon,
+  type LucideIcon,
+  NotebookPenIcon,
+  PlusIcon,
+  ShieldIcon,
+  SlidersHorizontalIcon,
+  WalletIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { BookOpenIcon, CalculatorIcon, CreditCardIcon, EyeIcon, GaugeIcon, HistoryIcon, LayoutGridIcon, SettingsIcon, ShieldIcon } from "@/components/icons";
 import { LogoArt } from "@/components/brand";
 import { requestNewAnalysis } from "@/components/input/new-analysis-event";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -25,17 +37,17 @@ export interface ShellUser {
 }
 
 type NavKey = "dashboard" | "compare" | "calculator" | "watchlist" | "history" | "journal" | "settings" | "billing";
-type NavItem = { href: string; key: NavKey; icon: typeof GaugeIcon; exact?: boolean };
+type NavItem = { href: string; key: NavKey; icon: LucideIcon; exact?: boolean };
 
 const ITEMS: Record<NavKey, NavItem> = {
-  dashboard: { href: "/app", key: "dashboard", icon: GaugeIcon, exact: true },
-  compare: { href: "/app/compare", key: "compare", icon: LayoutGridIcon },
+  dashboard: { href: "/app", key: "dashboard", icon: HouseIcon, exact: true },
+  compare: { href: "/app/compare", key: "compare", icon: Columns2Icon },
   calculator: { href: "/app/calculator", key: "calculator", icon: CalculatorIcon },
   watchlist: { href: "/app/watchlist", key: "watchlist", icon: EyeIcon },
   history: { href: "/app/history", key: "history", icon: HistoryIcon },
-  journal: { href: "/app/journal", key: "journal", icon: BookOpenIcon },
-  settings: { href: "/app/settings", key: "settings", icon: SettingsIcon },
-  billing: { href: "/app/billing", key: "billing", icon: CreditCardIcon },
+  journal: { href: "/app/journal", key: "journal", icon: NotebookPenIcon },
+  settings: { href: "/app/settings", key: "settings", icon: SlidersHorizontalIcon },
+  billing: { href: "/app/billing", key: "billing", icon: WalletIcon },
 };
 
 const MOBILE_NAV = [ITEMS.dashboard, ITEMS.compare, ITEMS.watchlist, ITEMS.history, ITEMS.settings];
@@ -51,8 +63,8 @@ function initials(name: string | null, email: string): string {
 }
 
 /**
- * The app's frame: no sidebar. A top bar of three pieces on the grey canvas: the logo on a white tile, a black pill of icons (the page you
- * are on opens into an orange pill with its name) and, on the right, the credits, the New analysis button and the account. On a phone the
+ * The app's frame: no sidebar. A top bar of three pieces on the grey canvas: the logo on a white tile, a metal bar of icons (the page you
+ * are on opens into an orange key with its name; the others show theirs under the bar) and, on the right, the credits, the New analysis button and the account. On a phone the
  * same black pill sits at the bottom.
  */
 function NavPill({ item, active, label }: { item: NavItem; active: boolean; label: string }) {
@@ -60,13 +72,12 @@ function NavPill({ item, active, label }: { item: NavItem; active: boolean; labe
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      title={label}
       className={cn(
-        "flex h-10 items-center rounded-full text-sm font-medium whitespace-nowrap transition-[padding,background-color,color] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
-        active ? "bg-brand text-brand-foreground px-2 lg:px-4" : "text-muted-foreground hover:text-foreground hover:bg-foreground/10 px-2 lg:px-2.5",
+        "group/nav focus-visible:ring-ring relative flex h-10 items-center rounded-full text-sm font-medium whitespace-nowrap transition-[padding,background-color,color] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] outline-none focus-visible:ring-2 motion-reduce:transition-none",
+        active ? "nav-key text-brand-foreground px-2.5 lg:px-4" : "text-muted-foreground hover:text-foreground px-2.5 hover:bg-white/8 lg:px-3",
       )}
     >
-      <item.icon className="size-5 shrink-0" />
+      <item.icon className="size-[1.15rem] shrink-0" strokeWidth={active ? 2.1 : 1.6} />
       {/* the name unrolls from the icon (a grid column from 0 to 1fr), and stays readable to a screen reader while it is closed.
           On a tablet there is only room for the icons. */}
       <span
@@ -78,6 +89,16 @@ function NavPill({ item, active, label }: { item: NavItem; active: boolean; labe
         <span className="min-w-0 overflow-hidden">
           <span className="pl-2">{label}</span>
         </span>
+      </span>
+      {/* the name of a closed one, under the bar, while the mouse or the keyboard is on it */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "metal text-foreground pointer-events-none absolute top-full left-1/2 mt-3 -translate-x-1/2 -translate-y-1 rounded-full border px-3 py-1.5 text-xs opacity-0 transition duration-200 group-hover/nav:translate-y-0 group-hover/nav:opacity-100 group-focus-visible/nav:translate-y-0 group-focus-visible/nav:opacity-100",
+          active && "lg:hidden",
+        )}
+      >
+        {label}
       </span>
     </Link>
   );
@@ -95,7 +116,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
             <LogoArt className="text-xl" />
           </Link>
 
-          <nav className="dark hidden h-12 items-center gap-1 rounded-full bg-[#0f0f0f] p-1 md:flex" aria-label={t("nav.main")}>
+          <nav className="dark metal hidden h-12 items-center gap-0.5 rounded-full border p-1 md:flex" aria-label={t("nav.main")}>
             {all.map((item) => (
               <NavPill key={item.href} item={item} active={isActive(pathname, item.href, item.exact)} label={t(`nav.${item.key}`)} />
             ))}
@@ -200,7 +221,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
       <main className="min-w-0 pb-28 md:pb-10">{children}</main>
 
       {/* phone: the same black pill at the bottom, with language and theme in the top bar's place */}
-      <nav className="dark pb-safe fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-1 rounded-full bg-[#0f0f0f] p-1.5 md:hidden" aria-label={t("nav.main")}>
+      <nav className="dark metal pb-safe fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-1 rounded-full border p-1.5 md:hidden" aria-label={t("nav.main")}>
         {MOBILE_NAV.map((item) => {
           const active = isActive(pathname, item.href, item.exact);
           return (
@@ -210,10 +231,10 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors",
-                active ? "bg-brand text-brand-foreground" : "text-muted-foreground",
+                active ? "nav-key text-brand-foreground" : "text-muted-foreground",
               )}
             >
-              <item.icon className="size-5" />
+              <item.icon className="size-5" strokeWidth={active ? 2.1 : 1.6} />
               {t(`nav.${item.key}`)}
             </Link>
           );

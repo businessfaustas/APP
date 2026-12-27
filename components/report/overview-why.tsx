@@ -49,7 +49,7 @@ export function WhyTile() {
   if (!calc || checks.length === 0) return null;
   const bad = checks.filter((c) => !c.ok).length;
   return (
-    <Card tone="paper" className="rise gap-4 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 2 }} data-testid="why-card">
+    <Card className="rise gap-4 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 2 }} data-testid="why-card">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <TileTitle>{t("ov.whyTitle")}</TileTitle>
         <span className={cn("text-xs font-semibold", bad ? "text-stop" : "text-go")}>
@@ -98,40 +98,63 @@ export function ToGoTile() {
   );
 }
 
-/** The score as 100 minus its reasons, one bar per reason. */
+/**
+ * The score as a waterfall on a 0 to 100 scale: every reason takes its piece off the end of what was left (or adds one back), and the last
+ * bar is what remains. The pieces are drawn where they fall, so they line up with the bar above them.
+ */
 export function ScoreBuiltTile() {
   const { calc, built } = useReport();
   const t = useT();
   const parts = useMemo(() => (calc && built ? scoreBreakdown(built.input, calc) : []), [calc, built]);
   if (!calc || parts.length === 0) return null;
-  const biggest = Math.max(1, ...parts.map((p) => Math.abs(p.points)));
+  const at = (v: number) => Math.max(0, Math.min(100, v));
+  const rows = parts.reduce<{ key: (typeof parts)[number]["key"]; n: number; gain: boolean; left: number; width: number; after: number }[]>((acc, p) => {
+    const before = acc.at(-1)?.after ?? 100;
+    const after = before + p.points;
+    const [lo, hi] = [at(Math.min(before, after)), at(Math.max(before, after))];
+    acc.push({ key: p.key, n: Math.round(Math.abs(p.points) * 10) / 10, gain: p.points > 0, left: Math.min(lo, 98), width: Math.max(2, hi - lo), after });
+    return acc;
+  }, []);
   return (
-    <Card tone="ink" className="rise gap-4 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 4 }} data-testid="score-built">
-      <TileTitle>
-        <Term k="score">{t("ov.scoreBuiltTitle", { n: calc.dealScore })}</Term>
-      </TileTitle>
-      <ul className="grid gap-3 text-sm">
-        <li className="flex items-center justify-between">
+    <Card tone="ink" className="rise gap-6 px-6 sm:px-8 sm:py-8" style={{ ["--i" as string]: 4 }} data-testid="score-built">
+      <div className="flex items-start justify-between gap-4">
+        <TileTitle>
+          <Term k="score">{t("ov.scoreBuiltTitle", { n: calc.dealScore })}</Term>
+        </TileTitle>
+        <div className="shrink-0 leading-none">
+          <span className="display text-[3rem]">{calc.dealScore}</span>
+          <span className="text-muted-foreground ml-1 text-sm">/100</span>
+        </div>
+      </div>
+      <ul className="grid gap-3.5 text-sm">
+        <li className="grid grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)] items-center gap-4">
           <span className="text-muted-foreground">{t("ov.scoreStart")}</span>
-          <span className="num font-semibold">100</span>
+          <div className="h-3 rounded-full bg-white/16" aria-hidden="true" />
         </li>
-        {parts.map((p) => {
-          const n = Math.round(Math.abs(p.points) * 10) / 10;
-          return (
-            <li key={p.key} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] items-center gap-3">
-              <span>{t(`ov.sc.${p.key}`, { n })}</span>
-              <div className="bg-foreground/10 h-2 overflow-hidden rounded-full" aria-hidden="true">
-                <div
-                  className="grow-x h-full rounded-full"
-                  style={{ width: `${Math.max(4, (Math.abs(p.points) / biggest) * 100)}%`, background: p.points > 0 ? "var(--go-fill)" : "var(--brand)" }}
-                />
-              </div>
-            </li>
-          );
-        })}
-        <li className="flex items-center justify-between border-t pt-3">
+        {rows.map((r, i) => (
+          <li key={r.key} className="grid grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)] items-center gap-4">
+            <span>{t(`ov.sc.${r.key}`, { n: r.n })}</span>
+            <div className="screen-in relative h-3 overflow-hidden rounded-full" aria-hidden="true">
+              <div
+                className="grow-x absolute inset-y-0 rounded-full"
+                style={{
+                  left: `${r.left}%`,
+                  width: `${r.width}%`,
+                  background: r.gain ? "var(--go-fill)" : "rgb(255 255 255 / 0.62)",
+                  ["--i" as string]: 2 + i * 2,
+                }}
+              />
+            </div>
+          </li>
+        ))}
+        <li className="grid grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)] items-center gap-4">
           <span className="font-medium">{t("ov.scoreTile")}</span>
-          <span className="num text-xl font-semibold">{calc.dealScore}</span>
+          <div className="screen-in relative h-3 overflow-hidden rounded-full" aria-hidden="true">
+            <div
+              className="grow-x absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#c93a08] to-[#ff7d42]"
+              style={{ width: `${at(calc.dealScore)}%`, ["--i" as string]: 3 + rows.length * 2 }}
+            />
+          </div>
         </li>
       </ul>
     </Card>

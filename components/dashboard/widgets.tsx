@@ -3,76 +3,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { DotColumns, SegmentBar, scoreFill, type Day } from "@/components/dashboard/charts";
-import { VerdictFlag } from "@/components/icons";
+import { DayBars, scoreFill, type Day } from "@/components/dashboard/charts";
 import { CountTo } from "@/components/motion/count-to";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { CarVisual } from "@/components/vehicle/car-art";
 import type { LotVisual } from "@/lib/analysis/visual";
 import { useT } from "@/lib/i18n/client";
 import { cn, formatUsd } from "@/lib/utils";
 
-type Fmt = "int" | "usd";
-const FORMAT: Record<Fmt, (n: number) => string> = {
-  int: (n) => String(n),
-  usd: formatUsd,
-};
-
-/** A tile's title: a small square in the accent, then the name. The square is the one decoration every tile shares. */
+/** A tile's title: just its name. `onAccent` is for a title on the orange tile. */
 export function TileTitle({ children, className, onAccent }: { children: ReactNode; className?: string; onAccent?: boolean }) {
-  return (
-    <div className={cn("flex items-center gap-2.5 text-sm font-medium", className)}>
-      <span aria-hidden="true" className={cn("size-2 shrink-0", onAccent ? "bg-[#111]" : "bg-brand")} />
-      {children}
-    </div>
-  );
-}
-
-/** A figure tile: its title, an optional pill, the number (counts up from zero when the page opens), a line under it and an optional picture. */
-export function KpiTile({
-  label,
-  value,
-  format = "int",
-  sub,
-  href,
-  tone,
-  chip,
-  children,
-  className,
-}: {
-  label: string;
-  value: number | null;
-  format?: Fmt;
-  sub?: string;
-  href?: string;
-  tone?: "ink" | "paper" | "accent";
-  chip?: string;
-  children?: ReactNode;
-  className?: string;
-}) {
-  const body = (
-    <>
-      <div className="flex items-center justify-between gap-3">
-        <TileTitle onAccent={tone === "accent"}>{label}</TileTitle>
-        {chip && <span className="border-foreground/20 rounded-full border px-2.5 py-0.5 text-[11px]">{chip}</span>}
-      </div>
-      <div className="display mt-8 text-[3.2rem]">{value === null ? "—" : <CountTo value={value} from={0} format={FORMAT[format]} />}</div>
-      {sub && <div className="text-muted-foreground mt-1.5 text-xs">{sub}</div>}
-      {children && <div className="mt-5">{children}</div>}
-    </>
-  );
-  const cls = cn("block px-6", className);
-  return href ? (
-    <Card tone={tone} className={cn(cls, "gap-0 transition-transform hover:-translate-y-0.5")} asChild>
-      <Link href={href}>{body}</Link>
-    </Card>
-  ) : (
-    <Card tone={tone} className={cn(cls, "gap-0")}>
-      {body}
-    </Card>
-  );
+  return <div className={cn("flex items-center gap-2.5 text-sm font-medium", onAccent && "text-[#111]", className)}>{children}</div>;
 }
 
 /** A whole number that counts up from zero when the page opens (a client piece, so a server page can use it without passing a function). */
@@ -80,10 +22,15 @@ export function CountInt({ value }: { value: number }) {
   return <CountTo value={value} from={0} format={(n) => String(n)} />;
 }
 
-/** Analyses per day for the last two weeks, as columns of dots. */
-export function ActivityChart({ days, compact }: { days: Day[]; compact?: boolean }) {
+/** An amount in dollars that counts up from zero when the page opens. */
+export function CountUsd({ value }: { value: number }) {
+  return <CountTo value={value} from={0} format={formatUsd} />;
+}
+
+/** Analyses per day for the last two weeks. */
+export function ActivityChart({ days, className }: { days: Day[]; className?: string }) {
   const t = useT();
-  return <DotColumns days={days} ariaLabel={t("dash.activitySub")} valueLabel={(n) => t("dash.analysesN", { n })} compact={compact} rows={compact ? 4 : 6} />;
+  return <DayBars days={days} ariaLabel={t("dash.activitySub")} valueLabel={(n) => t("dash.analysesN", { n })} className={className} />;
 }
 
 const VERDICTS = [
@@ -92,33 +39,30 @@ const VERDICTS = [
   { key: "WALK_AWAY", color: "var(--stop-fill)" },
 ] as const;
 
-/** How the finished reports split between GO, caution and walk away: one segmented bar and a row for each. */
-export function VerdictMix({ counts }: { counts: Partial<Record<"GO" | "BE_CAUTIOUS" | "WALK_AWAY", number>> }) {
+/** How the finished reports split between GO, caution and walk away: a plate for each, with its share as the bar along the bottom. */
+export function VerdictMix({ counts, className }: { counts: Partial<Record<"GO" | "BE_CAUTIOUS" | "WALK_AWAY", number>>; className?: string }) {
   const t = useT();
   const total = VERDICTS.reduce((a, v) => a + (counts[v.key] ?? 0), 0);
-  if (total === 0) return <p className="text-muted-foreground text-sm">{t("dash.noData")}</p>;
+  if (total === 0) return <p className="text-muted-foreground text-center text-sm">{t("dash.noData")}</p>;
   return (
-    <div className="space-y-5">
-      <SegmentBar
-        slices={VERDICTS.map((v) => ({ key: v.key, label: t(`domain.verdict.${v.key}`), value: counts[v.key] ?? 0, color: v.color }))}
-        ariaLabel={t("dash.verdictMix")}
-      />
-      <ul className="divide-border divide-y" aria-label={t("dash.verdictMix")}>
-        {VERDICTS.map((v) => {
-          const n = counts[v.key] ?? 0;
-          return (
-            <li key={v.key} className="flex items-center gap-3 py-2.5">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full text-[#111]" style={{ background: v.color }} aria-hidden="true">
-                <VerdictFlag verdict={v.key} className="size-3.5" />
-              </span>
-              <span className="flex-1 text-sm">{t(`domain.verdict.${v.key}`)}</span>
-              <span className="num text-muted-foreground text-xs">{Math.round((n / total) * 100)}%</span>
-              <span className="display w-12 text-right text-2xl">{n}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <ul className={cn("grid grid-cols-3 gap-2", className)} aria-label={t("dash.verdictMix")}>
+      {VERDICTS.map((v, i) => {
+        const n = counts[v.key] ?? 0;
+        const share = Math.round((n / total) * 100);
+        return (
+          <li key={v.key} className="plate rounded-2xl p-3.5">
+            <div className="text-muted-foreground truncate text-[11px] font-medium">{t(`domain.verdict.${v.key}`)}</div>
+            <div className="mt-2 flex items-baseline justify-between gap-1">
+              <span className="display text-[1.9rem]">{n}</span>
+              <span className="num text-muted-foreground text-xs">{share}%</span>
+            </div>
+            <div className="screen-in mt-3 h-1.5 overflow-hidden rounded-full" aria-hidden="true">
+              {n > 0 && <div className="grow-x h-full rounded-full" style={{ width: `${share}%`, background: v.color, ["--i" as string]: 3 + i }} />}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

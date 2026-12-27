@@ -21,7 +21,6 @@ export const marketing = {
     heroTitle: "Know your max bid before you bid.",
     heroPill: "max bid",
     featuresEyebrow: "Features",
-    rulerRisk: "Risk zone",
     rulerAlt: "Bid scale: do not bid above {max}; the break-even bid is {breakEven}.",
     heroBody:
       "Paste a salvage auction link. FlagBid reads the VIN, title and every photo, prices the repair line by line with a confidence level on each, checks what the car sells for fixed, adds freight, duty and VAT for your country, and tells you exactly where to stop bidding.",
