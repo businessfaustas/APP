@@ -20,7 +20,7 @@ import { removePrefix } from "@/lib/storage/photos";
  * Invoices stay with Stripe: tax law requires the operator to keep them.
  */
 export async function deleteAccount(user: { id: string; stripeCustomerId?: string | null }): Promise<void> {
-  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { stripeCustomerId: true } });
+  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { stripeCustomerId: true, email: true } });
   const customerId = row?.stripeCustomerId ?? user.stripeCustomerId ?? null;
 
   if (customerId && features.stripe()) {
@@ -36,6 +36,7 @@ export async function deleteAccount(user: { id: string; stripeCustomerId?: strin
   }
 
   await removePrefix(`uploads/${user.id.replace(/[^\w-]/g, "")}`).catch((err: unknown) => log.warn("account.delete_files_failed", { err }));
+  if (row) await prisma.waitlistEntry.deleteMany({ where: { email: row.email.toLowerCase() } });
   await prisma.user.delete({ where: { id: user.id } });
 
   if (features.supabaseStorage()) {

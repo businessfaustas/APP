@@ -18,7 +18,18 @@ async function go(path: string, body?: unknown): Promise<void> {
   window.location.href = data.url;
 }
 
-export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: PlanId; stripeEnabled: boolean; hasCustomer: boolean }) {
+export function BillingClient({
+  plan,
+  stripeEnabled,
+  hasCustomer,
+  paused = false,
+}: {
+  plan: PlanId;
+  stripeEnabled: boolean;
+  hasCustomer: boolean;
+  /** The waitlist is on: nothing can be bought. */
+  paused?: boolean;
+}) {
   const t = useT();
   const intl = INTL_LOCALE[t.locale];
   const [busy, setBusy] = useState<string | null>(null);
@@ -33,6 +44,11 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
   };
   return (
     <div className="space-y-5">
+      {paused && (
+        <p className="bg-caution-soft rounded-md px-3 py-2 text-sm" data-testid="purchases-paused">
+          {t("waitlist.paused")}
+        </p>
+      )}
       {!stripeEnabled && (
         <p className="bg-muted text-muted-foreground rounded-md px-3 py-2 text-sm">{rich(t("billing.notConfigured"), { vars: <code>STRIPE_*</code> })}</p>
       )}
@@ -56,7 +72,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
                     <Button
                       size="lg"
                       className={cls}
-                      disabled={!stripeEnabled || busy !== null}
+                      disabled={!stripeEnabled || paused || busy !== null}
                       onClick={() => void run(id, () => go("/api/stripe/checkout", { item: id }))}
                     >
                       {busy === id && <BidLoader />} {t("billing.buyPack", { n: p.reports })}
@@ -72,7 +88,7 @@ export function BillingClient({ plan, stripeEnabled, hasCustomer }: { plan: Plan
             action={(cls) => (
               <Button
                 className={cls}
-                disabled={!stripeEnabled || busy !== null}
+                disabled={!stripeEnabled || paused || busy !== null}
                 onClick={() => void run(SINGLE_PACK, () => go("/api/stripe/checkout", { item: SINGLE_PACK }))}
               >
                 {busy === SINGLE_PACK && <BidLoader />} {t("pricing.buySingle")}

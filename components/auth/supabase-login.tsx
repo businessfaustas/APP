@@ -73,12 +73,15 @@ export function SupabaseLogin({
   next,
   google: showGoogle,
   initialMode = "signin",
+  signupsClosed = false,
 }: {
   supabaseUrl: string;
   anonKey: string;
   next: string;
   google: boolean;
   initialMode?: "signin" | "signup";
+  /** The waitlist is on: people can sign in, but not create an account. */
+  signupsClosed?: boolean;
 }) {
   const supabase = useMemo(() => createBrowserClient(supabaseUrl, anonKey), [supabaseUrl, anonKey]);
   const t = useT();
@@ -358,7 +361,7 @@ export function SupabaseLogin({
 
   return (
     <div className="space-y-4">
-      {mode !== "forgot" && (
+      {mode !== "forgot" && !signupsClosed && (
         <div role="tablist" aria-label={t("auth.title")} className="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1">
           {(["signin", "signup"] as const).map((m) => (
             <button
@@ -382,8 +385,8 @@ export function SupabaseLogin({
 
       <div
         id={`${uid}-panel`}
-        role={mode === "forgot" ? undefined : "tabpanel"}
-        aria-labelledby={mode === "forgot" ? undefined : `${uid}-tab-${mode}`}
+        role={mode === "forgot" || signupsClosed ? undefined : "tabpanel"}
+        aria-labelledby={mode === "forgot" || signupsClosed ? undefined : `${uid}-tab-${mode}`}
         className="space-y-4"
       >
         {mode === "forgot" && (
@@ -439,12 +442,14 @@ export function SupabaseLogin({
             <Button type="submit" className="w-full" size="lg" disabled={busy}>
               {busy ? t("auth.working") : t("auth.signIn")}
             </Button>
-            <p className="text-muted-foreground text-center text-sm">
-              {t("auth.noAccount")}{" "}
-              <button type="button" onClick={() => switchTo("signup")} className="text-primary font-medium underline-offset-4 hover:underline">
-                {t("auth.tabCreate")}
-              </button>
-            </p>
+            {!signupsClosed && (
+              <p className="text-muted-foreground text-center text-sm">
+                {t("auth.noAccount")}{" "}
+                <button type="button" onClick={() => switchTo("signup")} className="text-primary font-medium underline-offset-4 hover:underline">
+                  {t("auth.tabCreate")}
+                </button>
+              </p>
+            )}
           </form>
         )}
 

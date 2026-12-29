@@ -566,3 +566,20 @@ model ErrorGroup {
 
   @@index([lastSeen])
 }
+
+/// Addresses left on the waitlist while sign-ups are closed. One row per address, lower-cased.
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  locale    String   @default("en")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Switches an admin can flip without a new deploy. For now one row at most: key "waitlist", value "on" or "off".
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

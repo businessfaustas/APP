@@ -430,3 +430,18 @@ The interface used lucide's outline icons, a spinner and glossy icon plates, whi
 - _Navigation:_ plain outline icons from lucide, with the name shown under the bar on hover and focus. The set in `components/icons.tsx` stays everywhere else.
 
 **The objects** are our own renders (`scripts/make-metal-art.py`, Blender Cycles), 40 to 55 KB each, shown with `MetalObject`. A light passes over them; with reduced motion nothing moves and the last step's name stays.
+
+## The waitlist (29 December 2026)
+
+**Why.** The site is public but the product does not work well enough to take customers. Until it does, visitors leave an email address instead of creating an account.
+
+**While it is on** (`lib/waitlist.ts`):
+
+- The home page's buttons become a one-field form, the header and pricing buttons lead to `/waitlist`, and the pricing tables say nothing is on sale.
+- No new accounts: the sign-up tab is hidden, and the server refuses to create the app's own user row for a new sign-in (Google included), signs them out and shows the list.
+- No purchases: checkout answers 503 and the billing page's buttons are off.
+- People who already have an account, and the admins (`ADMIN_EMAILS` or an existing admin), carry on as before.
+
+**What switches it.** The admin's button (Admin → Waitlist), else `WAITLIST_MODE`, else on for the Vercel production site and off everywhere else, so tests and local work need nothing.
+
+**What is kept.** The address, the page's language and the date (`WaitlistEntry`, row-level security on). No email is sent on joining, so the form cannot be used to mail strangers, and it answers the same for a known address. The list is downloaded as CSV from the admin page; deleting an account removes its address too.

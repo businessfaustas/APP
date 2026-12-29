@@ -15,6 +15,7 @@ import { DEMO_COOKIE, DEMO_USER } from "@/lib/config/demo";
 import { env, features } from "@/lib/config/env";
 import { legalConfig } from "@/lib/config/legal";
 import { prisma } from "@/lib/db/prisma";
+import { waitlistOn } from "@/lib/waitlist";
 
 /** The free reports a new account gets (once per phone number and email address). */
 const FREE_TRIAL_CREDITS = PLANS.FREE.monthlyCredits;
@@ -69,6 +70,7 @@ function isAdminEmail(email: string): boolean {
 /**
  * Creates the app user (with default settings) on first sign-in. For someone who already exists it only fills in
  * what is still empty (a name or phone given at sign-up), never overwrites what they have since changed.
+ * Returns false when there is no account and none may be made (the waitlist is on).
  */
 export async function ensureUser(
   id: string,
@@ -77,7 +79,7 @@ export async function ensureUser(
   role?: "USER" | "ADMIN",
   phone?: string | null,
   country?: string | null,
-): Promise<void> {
+): Promise<boolean> {
   const existing = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, name: true, phone: true, country: true } });
   if (existing) {
     const data: { role?: "ADMIN"; name?: string; phone?: string; country?: string } = {};
@@ -86,11 +88,13 @@ export async function ensureUser(
     if (phone && !existing.phone) data.phone = phone;
     if (country && !existing.country) data.country = country;
     if (Object.keys(data).length) await prisma.user.update({ where: { id }, data });
-    return;
+    return true;
   }
+  const demo = id === DEMO_USER.id;
+  // While the waitlist is on there are no new accounts. The demo account and the admins are let through.
+  if (!demo && role !== "ADMIN" && !isAdminEmail(email) && (await waitlistOn())) return false;
   // The free reports go to one account per phone number and email address (lib/auth/trial.ts). No phone number yet (Google
   // sign-in) means none yet: they get them when they add one (POST /api/account/phone).
-  const demo = id === DEMO_USER.id;
   const trial: "GRANTED" | "NEEDS_PHONE" | "USED" = demo ? "GRANTED" : phone ? await claimFreeTrial(id, email, phone) : "NEEDS_PHONE";
   const credits = demo ? 500 : trial === "GRANTED" ? FREE_TRIAL_CREDITS : 0;
   try {
@@ -113,9 +117,10 @@ export async function ensureUser(
   } catch (err) {
     // Two requests can race to create the same new user (for example the page and an API call
     // fired together right after signing in). The loser finds the row the winner made.
-    if ((err as { code?: string }).code === "P2002") return;
+    if ((err as { code?: string }).code === "P2002") return true;
     throw err;
   }
+  return true;
 }
 
 async function loadSessionUser(): Promise<SessionUser | null> {
@@ -131,7 +136,8 @@ async function loadSessionUser(): Promise<SessionUser | null> {
     if (data.user?.email) {
       const { name, phone, country } = profileFromMetadata(data.user.user_metadata);
       identity = { id: data.user.id, email: data.user.email, name, isDemo: false };
-      await ensureUser(data.user.id, data.user.email, name, isAdminEmail(data.user.email) ? "ADMIN" : undefined, phone, country);
+      const account = await ensureUser(data.user.id, data.user.email, name, isAdminEmail(data.user.email) ? "ADMIN" : undefined, phone, country);
+      if (!account) return null;
     }
   }
   if (!identity) return null;

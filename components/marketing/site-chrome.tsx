@@ -8,9 +8,11 @@ import { CookieSettingsLink } from "@/components/marketing/cookie-settings-link"
 import { HeaderShell } from "@/components/marketing/header-shell";
 import { legalConfig } from "@/lib/config/legal";
 import { getT } from "@/lib/i18n/server";
+import { waitlistOn } from "@/lib/waitlist";
 
 export async function SiteHeader() {
   const t = await getT();
+  const waitlist = await waitlistOn();
   const nav = [
     { href: "/#how-it-works", label: t("site.howItWorks") },
     { href: "/#sample", label: t("site.sampleReport") },
@@ -48,7 +50,7 @@ export async function SiteHeader() {
             <Link href="/login">{t("common.signIn")}</Link>
           </Button>
           <Button asChild size="sm" className="px-3 sm:px-4">
-            <Link href="/app">{t("common.analyzeLot")}</Link>
+            <Link href={waitlist ? "/waitlist" : "/app"}>{waitlist ? t("waitlist.ctaShort") : t("common.analyzeLot")}</Link>
           </Button>
         </div>
       </div>
@@ -58,12 +60,15 @@ export async function SiteHeader() {
 
 export async function SiteFooter() {
   const t = await getT();
+  const waitlist = await waitlistOn();
   const product = [
     { href: "/#how-it-works", label: t("site.howItWorks") },
     { href: "/#sample", label: t("site.sampleReport") },
     { href: "/pricing", label: t("site.pricing") },
     { href: "/methodology", label: t("site.methodology") },
     { href: "/app/calculator", label: t("site.bidCalculator") },
+    // on a phone the header has no room for "Sign in", and with the waitlist on its main button no longer leads there
+    ...(waitlist ? [{ href: "/login", label: t("common.signIn") }] : []),
   ];
   const legal = [
     { href: "/terms", label: t("site.terms") },

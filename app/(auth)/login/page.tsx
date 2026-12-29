@@ -14,10 +14,11 @@ import { env, features } from "@/lib/config/env";
 import { demoShowcase } from "@/lib/demo/showcase";
 import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
+import { waitlistOn } from "@/lib/waitlist";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("auth.title") };
+  return { title: (await waitlistOn()) ? t("common.signIn") : t("auth.title") };
 }
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const demo = features.demoMode();
   const supa = features.supabaseAuth();
   const t = await getT();
+  const waitlist = await waitlistOn();
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.08fr_1fr]">
@@ -49,7 +51,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </ul>
           </div>
         </div>
-        <p className="text-xs text-white/80">{t("landing.freeNote")}</p>
+        <p className="text-xs text-white/80">{waitlist ? t("waitlist.body") : t("landing.freeNote")}</p>
       </IndigoField>
       <main className="flex flex-col items-center justify-center gap-6 px-4 py-10">
         <div className="flex w-full max-w-sm items-center justify-between">
@@ -60,10 +62,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <Card className="rise w-full max-w-sm">
           <CardHeader>
-            <CardTitle className="text-2xl">{t("auth.title")}</CardTitle>
+            <CardTitle className="text-2xl">{waitlist ? t("common.signIn") : t("auth.title")}</CardTitle>
             <CardDescription>{t("auth.tagline")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {waitlist && (
+              <div className="bg-caution-soft space-y-1 rounded-xl px-3 py-2.5 text-sm" data-testid="signups-closed">
+                <p>{t("waitlist.loginNote")}</p>
+                <a href="/waitlist" className="font-medium underline underline-offset-4">
+                  {t("waitlist.cta")}
+                </a>
+              </div>
+            )}
             {sp.error && (
               <p role="alert" className="bg-stop-soft text-stop rounded-md px-3 py-2 text-sm">
                 {sp.error === "expired"
@@ -79,7 +89,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 anonKey={env().NEXT_PUBLIC_SUPABASE_ANON_KEY!}
                 next={next}
                 google={features.googleAuth()}
-                initialMode={sp.mode === "signup" ? "signup" : "signin"}
+                initialMode={sp.mode === "signup" && !waitlist ? "signup" : "signin"}
+                signupsClosed={waitlist}
               />
             )}
             {supa && demo && (

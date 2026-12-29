@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 
 import { HeroStats } from "@/components/marketing/hero-stats";
 import { Showcase, type ShowcaseData } from "@/components/marketing/showcase";
+import { WaitlistForm } from "@/components/marketing/waitlist-form";
 import { Button } from "@/components/ui/button";
 import type { Translator } from "@/lib/i18n/translate";
 import { rulerLayout, tickLabel } from "@/lib/marketing/ruler";
@@ -85,7 +86,20 @@ function PriceRuler({ t, maxBid, breakEven }: { t: Translator; maxBid: number | 
  * and a price ruler along the bottom with a flag planted at the demo lot's max bid and the car stopping there.
  * The header floats over it (see HeaderShell), so the section reaches up under the 4rem bar.
  */
-export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator; showcase: ShowcaseData; maxBid: number | null; breakEven: number | null }) {
+export function LandingHero({
+  t,
+  showcase,
+  maxBid,
+  breakEven,
+  waitlist = false,
+}: {
+  t: Translator;
+  showcase: ShowcaseData;
+  maxBid: number | null;
+  breakEven: number | null;
+  /** Not open yet: the buttons give way to the waitlist form. */
+  waitlist?: boolean;
+}) {
   preload(FONT_LATIN, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   if (t.locale === "lt") preload(FONT_LATIN_EXT, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
@@ -105,24 +119,34 @@ export function LandingHero({ t, showcase, maxBid, breakEven }: { t: Translator;
           <p className="rise mx-auto mt-3 max-w-5xl text-base text-pretty text-white/90 sm:text-[1.05rem]" style={{ ["--i" as string]: 2 }}>
             {t("landing.heroBody")}
           </p>
-          <div className="rise mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-3" style={{ ["--i" as string]: 3 }}>
-            <Button asChild size="lg" className="h-13">
-              <Link href="/app">
-                {t("common.analyzeLot")} <ArrowRightIcon />
+          {waitlist ? (
+            <div className="rise mt-5 space-y-3" style={{ ["--i" as string]: 3 }}>
+              <p className="mx-auto max-w-xl text-sm font-medium text-pretty text-white">{t("waitlist.heroNote")}</p>
+              <WaitlistForm />
+              <Link href="#sample" className="inline-block text-sm text-white/85 underline underline-offset-4 hover:text-white">
+                {t("landing.seeSample")}
               </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="h-13 rounded-full border-white/40 bg-white/5 px-7 text-base text-white hover:bg-white/15 hover:text-white"
-            >
-              <Link href="#sample">{t("landing.seeSample")}</Link>
-            </Button>
-            <p className="rise max-w-[16rem] px-2 text-center text-sm text-white/85 sm:text-left" style={{ ["--i" as string]: 4 }}>
-              {t("landing.freeNote")}
-            </p>
-          </div>
+            </div>
+          ) : (
+            <div className="rise mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-3" style={{ ["--i" as string]: 3 }}>
+              <Button asChild size="lg" className="h-13">
+                <Link href="/app">
+                  {t("common.analyzeLot")} <ArrowRightIcon />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-13 rounded-full border-white/40 bg-white/5 px-7 text-base text-white hover:bg-white/15 hover:text-white"
+              >
+                <Link href="#sample">{t("landing.seeSample")}</Link>
+              </Button>
+              <p className="rise max-w-[16rem] px-2 text-center text-sm text-white/85 sm:text-left" style={{ ["--i" as string]: 4 }}>
+                {t("landing.freeNote")}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="relative mt-10 lg:mt-6">

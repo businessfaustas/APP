@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { FEATURE_ICONS, IconPlate, STEP_ICONS } from "@/components/marketing/feature-icons";
 import { PricingTable } from "@/components/marketing/pricing-table";
+import { WaitlistForm } from "@/components/marketing/waitlist-form";
 import { SampleReport } from "@/components/marketing/sample-report";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PACK_ORDER, PACKS, PLANS } from "@/lib/billing/plans";
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { runDemoFixtureOffline } from "@/lib/demo/offline";
 import { demoShowcase } from "@/lib/demo/showcase";
 import { getT } from "@/lib/i18n/server";
+import { waitlistOn } from "@/lib/waitlist";
 import { TONE_DOT, TONE_VARS, toneAt, type Tone } from "@/lib/ui/tones";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +55,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LandingPage() {
   const t = await getT();
+  const waitlist = await waitlistOn();
   const now = new Date();
   const sample = runDemoFixtureOffline("audi-a3", now);
   const base = appUrl();
@@ -82,7 +85,7 @@ export default async function LandingPage() {
   return (
     <>
       <JsonLd data={structured} />
-      <LandingHero t={t} showcase={demoShowcase(t, now)} maxBid={sample.calc.maxBid} breakEven={sample.calc.breakEvenBid} />
+      <LandingHero t={t} showcase={demoShowcase(t, now)} maxBid={sample.calc.maxBid} breakEven={sample.calc.breakEvenBid} waitlist={waitlist} />
 
       <section id="how-it-works" className="relative isolate scroll-mt-16 overflow-hidden border-b">
         <SectionGlow variant="a" />
@@ -217,12 +220,21 @@ export default async function LandingPage() {
       <section className="px-4 py-20">
         <IndigoField className="mx-auto flex max-w-6xl flex-col items-center gap-6 rounded-3xl px-6 py-16 text-center">
           <h2 className="font-display max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{t("landing.ctaTitle")}</h2>
-          <Button asChild size="lg" className="h-13">
-            <Link href="/app">
-              {t("common.analyzeLot")} <ArrowRightIcon />
-            </Link>
-          </Button>
-          <p className="text-sm text-white/85">{t("landing.freeNote")}</p>
+          {waitlist ? (
+            <>
+              <p className="max-w-xl text-pretty text-white/90">{t("waitlist.body")}</p>
+              <WaitlistForm />
+            </>
+          ) : (
+            <>
+              <Button asChild size="lg" className="h-13">
+                <Link href="/app">
+                  {t("common.analyzeLot")} <ArrowRightIcon />
+                </Link>
+              </Button>
+              <p className="text-sm text-white/85">{t("landing.freeNote")}</p>
+            </>
+          )}
         </IndigoField>
       </section>
     </>

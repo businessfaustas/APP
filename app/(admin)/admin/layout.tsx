@@ -12,6 +12,7 @@ const TABS = [
   { href: "/admin/references", label: "Parts & labor" },
   { href: "/admin/export-profiles", label: "Export profiles" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/waitlist", label: "Waitlist" },
   { href: "/admin/monitoring", label: "Monitoring" },
 ];
 

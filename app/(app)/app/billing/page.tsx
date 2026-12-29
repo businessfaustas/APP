@@ -5,6 +5,7 @@ import { BillingClient } from "@/components/billing/billing-client";
 import { CreditHistory, PaymentHistory } from "@/components/billing/history-tables";
 import { PageContainer, PageHeader } from "@/components/page-header";
 import { requireUser } from "@/lib/auth/session";
+import { waitlistOn } from "@/lib/waitlist";
 import { planPart } from "@/lib/billing/credits";
 import { lowCreditLevel, withBalances } from "@/lib/billing/history";
 import { PLANS } from "@/lib/billing/plans";
@@ -88,7 +89,12 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         {t("billing.totalAvailable", { n: total })}
       </p>
       <div id="packs" className="scroll-mt-24">
-        <BillingClient plan={user.plan} stripeEnabled={features.stripe()} hasCustomer={Boolean(account?.stripeCustomerId)} />
+        <BillingClient
+          plan={user.plan}
+          stripeEnabled={features.stripe()}
+          hasCustomer={Boolean(account?.stripeCustomerId)}
+          paused={user.role !== "ADMIN" && (await waitlistOn())}
+        />
       </div>
       <PaymentHistory
         rows={payments}

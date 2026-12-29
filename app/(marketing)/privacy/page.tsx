@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy Policy", alternates: { canon
 export default function PrivacyPage() {
   const legal = legalConfig();
   return (
-    <LegalPage title="Privacy Policy" updated="November 22, 2026">
+    <LegalPage title="Privacy Policy" updated="December 29, 2026">
       <p>
         This policy explains what FlagBid collects, why, who we share it with and the choices you have. The controller of your personal data is {legal.entity},{" "}
         {legal.address}. Contact: {legal.supportEmail}.
@@ -16,6 +16,10 @@ export default function PrivacyPage() {
 
       <h2>What we collect</h2>
       <ul>
+        <li>
+          <strong className="text-foreground">Waitlist</strong> — if you ask to be told when we open: your email address, the language you were reading in and
+          the date. We use it only to tell you about the opening, on the basis of your consent.
+        </li>
         <li>
           <strong className="text-foreground">Account data</strong> — your name, email address and phone number, plan and credit balance, the date you confirmed
           you are 18 or older and accepted these terms, and whether you unsubscribed from email.
@@ -89,6 +93,10 @@ export default function PrivacyPage() {
 
       <h2>Retention</h2>
       <ul>
+        <li>
+          A waitlist address is kept until we have told you that we are open, or until you ask us to remove it (write to {legal.supportEmail}), whichever comes
+          first.
+        </li>
         <li>Reports stay in your account until you delete them or your account.</li>
         <li>Stored copies of auction photos are deleted automatically after 90 days; the report keeps its numbers.</li>
         <li>Cached third-party responses expire on their own schedule; rate-limit records are kept for one day.</li>

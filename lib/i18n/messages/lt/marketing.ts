@@ -1,6 +1,28 @@
 import type { Messages } from "..";
 
-export const marketing: Pick<Messages, "site" | "landing" | "pricing" | "legal" | "auth" | "method"> = {
+export const marketing: Pick<Messages, "waitlist" | "site" | "landing" | "pricing" | "legal" | "auth" | "method"> = {
+  waitlist: {
+    cta: "Užsirašyti į sąrašą",
+    ctaShort: "Užsirašyti",
+    title: "FlagBid netrukus atsidarys",
+    body: "Dar ruošiame. Palikite el. paštą ir parašysime, kai galėsite naudotis.",
+    heroNote: "Dar neatidaryta: ruošiame. Palikite el. paštą ir parašysime, kai galėsite naudotis.",
+    emailLabel: "El. pašto adresas",
+    placeholder: "jusu@pastas.lt",
+    submit: "Pranešti man",
+    sending: "Įrašoma…",
+    done: "Jūs sąraše",
+    doneBody: "Kai FlagBid atsidarys, parašysime adresu {email}.",
+    consent: "Užsirašydami patvirtinate, kad jums yra 18 metų ar daugiau, ir sutinkate su {privacy}. Adresą naudosime tik pranešimui apie atidarymą.",
+    privacyLink: "privatumo politika",
+    invalid: "Įveskite teisingą el. pašto adresą.",
+    tooMany: "Per daug bandymų. Palaukite ir bandykite dar kartą.",
+    failed: "Nepavyko. Bandykite dar kartą.",
+    closedSignup: "Naujų paskyrų dar nekuriame. Užsirašykite į sąrašą ir mes jums parašysime.",
+    loginNote: "Naujų paskyrų kol kas nekuriame. Jau turite? Prisijunkite žemiau.",
+    pricingNote: "Dar neparduodame. Šios kainos galios atsidarius; šiandien nieko nusipirkti negalima.",
+    paused: "Pirkimai sustabdyti, kol ruošiame FlagBid. Pinigai nebus nuskaityti.",
+  },
   site: {
     howItWorks: "Kaip tai veikia",
     sampleReport: "Ataskaitos pavyzdys",

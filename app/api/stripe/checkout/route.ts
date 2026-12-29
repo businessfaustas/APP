@@ -8,6 +8,7 @@ import { taxSessionOptions } from "@/lib/billing/tax";
 import { env, features } from "@/lib/config/env";
 import { captureError } from "@/lib/observability/errors";
 import { log } from "@/lib/observability/log";
+import { waitlistOn } from "@/lib/waitlist";
 
 const Body = z.object({ item: z.enum(CHECKOUT_ITEMS) });
 
@@ -17,6 +18,8 @@ export async function POST(req: Request) {
   const blocked = await limited(req, "checkout", 20, 3600, user.id);
   if (blocked) return blocked;
   if (!user.consented) return consentRequired();
+  // nobody can pay for a site that isn't open yet; admins still can, to test payments
+  if (user.role !== "ADMIN" && (await waitlistOn())) return errorResponse("Purchases are paused while we get FlagBid ready. Nothing was charged.", 503);
   if (!features.stripe()) return errorResponse("Billing isn't configured on this server.", 503);
   if (user.isDemo) return errorResponse("The demo account can't buy credits — sign in with your own account.", 400);
   try {

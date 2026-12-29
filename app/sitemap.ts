@@ -9,7 +9,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "weekly" | "mont
   { path: "/methodology", priority: 0.6, changeFrequency: "monthly", lastModified: "2026-12-15" },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly", lastModified: "2026-11-22" },
   { path: "/refunds", priority: 0.3, changeFrequency: "yearly", lastModified: "2026-12-18" },
-  { path: "/privacy", priority: 0.3, changeFrequency: "yearly", lastModified: "2026-11-22" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly", lastModified: "2026-12-29" },
   { path: "/dmca", priority: 0.2, changeFrequency: "yearly", lastModified: "2026-11-22" },
 ];
 

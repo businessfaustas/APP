@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { getT } from "@/lib/i18n/server";
+import { waitlistOn } from "@/lib/waitlist";
 import { INTL_LOCALE } from "@/lib/i18n/locales";
 import { formatDate } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ type Key = Parameters<Awaited<ReturnType<typeof getT>>>[0];
 
 export default async function MethodologyPage() {
   const t = await getT();
+  const waitlist = await waitlistOn();
   const k = (key: string) => key as Key;
   const section = (n: number, paragraphs: string[], bullets: string[] = [], middle?: string) => (
     <section key={n} className="space-y-3">
@@ -56,7 +58,7 @@ export default async function MethodologyPage() {
       </div>
       <div className="mt-10 flex flex-wrap gap-3">
         <Button asChild>
-          <Link href="/app">{t("method.analyze")}</Link>
+          <Link href={waitlist ? "/waitlist" : "/app"}>{waitlist ? t("waitlist.cta") : t("method.analyze")}</Link>
         </Button>
         <Button asChild variant="outline">
           <Link href="/#sample">{t("method.backToSample")}</Link>
